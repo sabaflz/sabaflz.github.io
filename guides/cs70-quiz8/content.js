@@ -31,6 +31,7 @@ window.CS70 = {
     /* =================== 1. CONDITIONAL PROBABILITY =================== */
     {
       id: "conditional", name: "Conditional Probability",
+      videos: [ { t: "Conditional Probability with Venn Diagrams & Contingency Tables", by: "The Organic Chemistry Tutor", note: "Clear worked examples", url: "https://www.youtube.com/watch?v=sqDVrXq_eh0" } ],
       threshold: "The definition everything else is built on", allOrNothing: false,
       note: [
         { h: "The definition", body: "For events A, B with ℙ[B] &gt; 0, the probability of A <b>given</b> B is ℙ[A | B] = ℙ[A ∩ B] / ℙ[B]. You restrict the world to B, then ask how much of that world is also in A." },
@@ -89,6 +90,7 @@ window.CS70 = {
     /* =================== 3. TOTAL PROBABILITY & BAYES =================== */
     {
       id: "total-bayes", name: "Total Probability & Bayes",
+      videos: [ { t: "Bayes' Theorem with Tree Diagrams & Venn Diagrams", by: "The Organic Chemistry Tutor", note: "Total probability and Bayes, worked", url: "https://www.youtube.com/watch?v=OByl4RJxnKA" } ],
       threshold: "The flip-it-around rule. Expect a word problem.", allOrNothing: false,
       note: [
         { h: "Partition into cases", body: "Events A₁, …, Aₙ <b>partition</b> the sample space if they are mutually exclusive (no overlap) and together cover everything. The smallest partition is just A and its complement Ā." },

@@ -24,6 +24,7 @@ window.CS70 = {
     /* =================== 1. LOTUS =================== */
     {
       id: "lotus", name: "Expectation of a Function (LOTUS)",
+      videos: [ { t: "Probability Distribution: Mean, Variance & Expected Value", by: "The Organic Chemistry Tutor", note: "Expected value and variance of a distribution", url: "https://www.youtube.com/watch?v=KMLR_lOnVmI" } ],
       threshold: "The E[X²] step every variance problem starts with", allOrNothing: false,
       note: [
         { h: "The rule", body: "To get the expectation of a function of X, weight the function values the same way you weighted X: E[f(X)] = Σₓ f(x)·ℙ[X = x]. This is sometimes called LOTUS, the Law of the Unconscious Statistician." },
@@ -51,6 +52,7 @@ window.CS70 = {
     /* =================== 2. VARIANCE & STANDARD DEVIATION =================== */
     {
       id: "variance", name: "Variance & Standard Deviation",
+      videos: [ { t: "Probability Distribution: Mean, Variance & Expected Value", by: "The Organic Chemistry Tutor", note: "Expected value and variance of a distribution", url: "https://www.youtube.com/watch?v=KMLR_lOnVmI" } ],
       threshold: "The definition and the formula you actually use", allOrNothing: false,
       note: [
         { h: "What variance measures", body: "Variance is the expected squared distance from the mean: with μ = E[X], Var(X) = E[(X − μ)²]. It is large when X is usually far from its mean and small when X stays close." },
@@ -89,6 +91,7 @@ window.CS70 = {
     /* =================== 3. VARIANCE OF COMMON DISTRIBUTIONS =================== */
     {
       id: "variance-distributions", name: "Variance of Common Distributions",
+      videos: [ { t: "Binomial Distribution: Probability, Mean & Standard Deviation", by: "The Organic Chemistry Tutor", note: "Worked binomial problems", url: "https://www.youtube.com/watch?v=3PWKQiLK41M" }, { t: "Geometric Distribution: Probability, Mean, Variance & SD", by: "The Organic Chemistry Tutor", note: "Worked geometric problems", url: "https://www.youtube.com/watch?v=d5iAWPnrH6w" } ],
       threshold: "Recognize the distribution, recall its variance", allOrNothing: false,
       note: [
         { h: "The five to memorize", body: "Just like you learned the means on Quiz 9, learn these variances cold. <b>Bernoulli(p)</b>: p(1−p). <b>Binomial(n, p)</b>: np(1−p). <b>Uniform{1,…,n}</b>: (n²−1)/12. <b>Geometric(p)</b>: (1−p)/p². <b>Poisson(λ)</b>: λ." },
@@ -147,6 +150,7 @@ window.CS70 = {
     /* =================== 5. COVARIANCE =================== */
     {
       id: "covariance", name: "Covariance",
+      videos: [ { t: "Correlation Coefficient using the Covariance Formula", by: "The Organic Chemistry Tutor", note: "Covariance and correlation, worked", url: "https://www.youtube.com/watch?v=5wIiOFnXSYs" } ],
       threshold: "How two variables move together", allOrNothing: false,
       note: [
         { h: "The definition", body: "Covariance measures whether two variables tend to move together: cov(X, Y) = E[(X − μ_X)(Y − μ_Y)] = E[XY] − E[X]·E[Y]. Positive means they tend to be large together, negative means one is large when the other is small." },
@@ -185,6 +189,7 @@ window.CS70 = {
     /* =================== 6. CORRELATION =================== */
     {
       id: "correlation", name: "Correlation",
+      videos: [ { t: "Correlation Coefficient using the Covariance Formula", by: "The Organic Chemistry Tutor", note: "Covariance and correlation, worked", url: "https://www.youtube.com/watch?v=5wIiOFnXSYs" } ],
       threshold: "Covariance rescaled to live in [−1, 1]", allOrNothing: false,
       note: [
         { h: "The definition", body: "Correlation is covariance divided by the two standard deviations: Corr(X, Y) = cov(X, Y) / (σ(X)·σ(Y)). It is the covariance of the <b>standardized</b> versions of X and Y, which makes it unit-free." },

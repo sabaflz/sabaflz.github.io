@@ -118,6 +118,7 @@ window.CS70 = {
     /* =================== 4. CONTINUOUS RANDOM VARIABLES =================== */
     {
       id: "continuous", name: "Continuous Random Variables",
+      videos: [ { t: "Continuous Probability Distributions: Basic Introduction", by: "The Organic Chemistry Tutor", note: "Density functions and areas", url: "https://www.youtube.com/watch?v=QxqxdQ_g2uw" }, { t: "Continuous Uniform Distribution Problems", by: "The Organic Chemistry Tutor", note: "Worked uniform-distribution problems", url: "https://www.youtube.com/watch?v=KfunVw-0AH0" }, { t: "Exponential Distribution Problems", by: "The Organic Chemistry Tutor", note: "Continuous exponential, worked", url: "https://www.youtube.com/watch?v=J3KSjZFVbis" } ],
       threshold: "Densities, areas, and two key distributions", allOrNothing: false,
       note: [
         { h: "Density instead of a PMF", body: "A continuous X is described by a <b>probability density function</b> f(x) with f(x) ≥ 0 and ∫ f = 1. Probabilities are areas: ℙ[a ≤ X ≤ b] = ∫ₐᵇ f(x) dx. A single point has ℙ[X = a] = 0, so ≤ and &lt; make no difference." },
@@ -148,6 +149,7 @@ window.CS70 = {
     /* =================== 5. NORMAL (GAUSSIAN) DISTRIBUTION =================== */
     {
       id: "normal", name: "The Normal (Gaussian) Distribution",
+      videos: [ { t: "Standard Normal Distribution, Z-Scores & the Empirical Rule", by: "The Organic Chemistry Tutor", note: "Standardizing and the 68-95-99.7 rule", url: "https://www.youtube.com/watch?v=CjF_yQ2N638" } ],
       threshold: "The bell curve, and how to standardize it", allOrNothing: false,
       note: [
         { h: "The distribution", body: "X ~ N(μ, σ²) has the bell-shaped density f(x) = (1/√(2πσ²))·e^(−(x−μ)²/(2σ²)), symmetric about μ with width set by σ. Its mean is μ and its variance is σ². The special case N(0, 1) is the <b>standard normal</b>." },
@@ -187,6 +189,7 @@ window.CS70 = {
     /* =================== 6. CENTRAL LIMIT THEOREM =================== */
     {
       id: "clt", name: "The Central Limit Theorem",
+      videos: [ { t: "Central Limit Theorem: Sampling Distribution of Sample Means", by: "The Organic Chemistry Tutor", note: "CLT, worked examples", url: "https://www.youtube.com/watch?v=4YLtvNeRIrg" } ],
       threshold: "Why averages become normal", allOrNothing: false,
       note: [
         { h: "The statement", body: "Let X₁, X₂, … be i.i.d. with mean μ and variance σ², and Sₙ = X₁ + ⋯ + Xₙ. Then the standardized sum (Sₙ − nμ)/(σ√n) converges to the standard normal N(0, 1) as n → ∞. The average, or sum, of many i.i.d. variables is approximately normal, whatever the original distribution." },

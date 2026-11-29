@@ -26,6 +26,7 @@ window.CS70 = {
     /* =================== 1. RANDOM VARIABLES & DISTRIBUTIONS =================== */
     {
       id: "rv-distributions", name: "Random Variables & Distributions",
+      videos: [ { t: "Probability Distribution: Mean, Variance & Expected Value", by: "The Organic Chemistry Tutor", note: "Expected value and variance of a distribution", url: "https://www.youtube.com/watch?v=KMLR_lOnVmI" } ],
       threshold: "The object the whole quiz is about", allOrNothing: false,
       note: [
         { h: "What a random variable is", body: "A random variable X is a <b>function</b> X : Ω → ℝ that attaches a number to every outcome. The function is not random; what is random is which outcome ω occurs. So “X = a” is shorthand for the event { ω : X(ω) = a }." },
@@ -55,6 +56,7 @@ window.CS70 = {
     /* =================== 2. COMMON DISTRIBUTIONS =================== */
     {
       id: "common-distributions", name: "Common Distributions",
+      videos: [ { t: "Binomial Distribution: Probability, Mean & Standard Deviation", by: "The Organic Chemistry Tutor", note: "Worked binomial problems", url: "https://www.youtube.com/watch?v=3PWKQiLK41M" }, { t: "Geometric Distribution: Probability, Mean, Variance & SD", by: "The Organic Chemistry Tutor", note: "Worked geometric problems", url: "https://www.youtube.com/watch?v=d5iAWPnrH6w" } ],
       threshold: "Recognize the five, know each mean", allOrNothing: false,
       note: [
         { h: "The five to know cold", body: "Throughout, “success” is an event of probability p and trials are independent. <b>Bernoulli(p)</b>: one trial, 1 on success, E = p. <b>Binomial(n, p)</b>: number of successes in n trials, ℙ[X = k] = C(n,k) pᵏ (1−p)ⁿ⁻ᵏ, E = np. <b>Uniform{1,…,n}</b>: each value equally likely 1/n, E = (n+1)/2. <b>Geometric(p)</b>: number of trials up to and including the first success, ℙ[X = k] = (1−p)ᵏ⁻¹ p, E = 1/p. <b>Poisson(λ)</b>: count of rare events, its own topic, E = λ." },
@@ -93,6 +95,7 @@ window.CS70 = {
     /* =================== 3. POISSON DISTRIBUTION =================== */
     {
       id: "poisson", name: "The Poisson Distribution",
+      videos: [ { t: "Introduction to the Poisson Distribution", by: "The Organic Chemistry Tutor", note: "Poisson, worked examples", url: "https://www.youtube.com/watch?v=m0o-585xwW0" } ],
       threshold: "Rare-event counts, and why E = λ", allOrNothing: false,
       note: [
         { h: "Definition", body: "X ~ Poisson(λ) means ℙ[X = k] = λᵏ e⁻λ / k! for k = 0, 1, 2, … The single parameter λ is the average rate, and it completely determines the distribution." },
@@ -123,6 +126,7 @@ window.CS70 = {
     /* =================== 4. EXPECTATION =================== */
     {
       id: "expectation", name: "Expectation",
+      videos: [ { t: "Probability Distribution: Mean, Variance & Expected Value", by: "The Organic Chemistry Tutor", note: "Expected value and variance of a distribution", url: "https://www.youtube.com/watch?v=KMLR_lOnVmI" } ],
       threshold: "The weighted-average definition and its shortcuts", allOrNothing: false,
       note: [
         { h: "Definition", body: "The expectation of X is the probability-weighted average of its values: E[X] = Σₐ a·ℙ[X = a], equivalently E[X] = Σ_ω X(ω)·ℙ[ω]. It is the long-run average value." },
@@ -190,6 +194,7 @@ window.CS70 = {
     /* =================== 6. JOINT DISTRIBUTIONS & INDEPENDENCE =================== */
     {
       id: "joint-independence", name: "Joint Distributions & Independence",
+      videos: [ { t: "Marginal, Joint & Conditional Probabilities", by: "The Organic Chemistry Tutor", note: "Probability notation and joint tables", url: "https://www.youtube.com/watch?v=bddckR734aM" } ],
       threshold: "Two variables at once, and when they factor", allOrNothing: false,
       note: [
         { h: "Joint distribution", body: "The joint distribution of X and Y is the collection of probabilities ℙ[X = a, Y = b] for all a, b. It describes the two variables <b>together</b>, including how they move with each other." },
