@@ -39,7 +39,7 @@ window.COURSE = {
   /* minutes used for the time estimates */
   pace: { perCheckQuestion: 1.5, perDeepenProblem: 12, perPracticeProblem: 20 },
   /* Problems whose official solutions are not posted yet (no link shown). */
-  noSolutions: ["dis11", "hw11", "dis12", "hw12", "dis13", "hw13"],
+  noSolutions: ["dis13", "hw13"],
   units: [
     { title: "Proofs and logic", exam: "Midterm", topics: [
       { id: "direct-proofs", lecture: 1, date: "Thu 8/27", note: "0, 1", title: "Direct proofs", blurb: "Sets and notation, quantifiers, and proving a claim straight from the definitions.", quiz: "Quiz 0", est: 45,
@@ -98,12 +98,14 @@ window.COURSE = {
         practice: [["dis11", 1, "Binomial Variance"], ["dis11", 2, "Diversify Your Hand"], ["dis11", 5, "Coupon Collector Variance"], ["hw11", 2, "Independent Indicators Warm-Up"], ["hw11", 3, "Dice Intro"], ["hw11", 5, "Elevator Variance"]] },
       { id: "covariance", lecture: 22, date: "Thu 11/12", note: "22", title: "Covariance and correlation", blurb: "Standardizing, covariance, correlation, and the variance of a sum.", quiz: "Quiz 10", est: 50,
         practice: [["dis11", 3, "Covariance and Correlation Warm-Up"], ["dis11", 4, "Correlation and Independence"], ["hw11", 1, "Variance, Covariance, and Correlation Warm-Up"], ["hw11", 4, "Covariance"], ["hw11", 6, "Double-Check Your Intuition Again"], ["hw11", 7, "Various Variance Problems"], ["hw11", 8, "Indicators, Probabilities, and Positivity"]] },
-      { id: "concentration", lecture: 23, date: "Tue 11/17", note: "23", title: "Concentration inequalities", blurb: "Markov's and Chebyshev's inequalities, confidence intervals and the law of large numbers.", quiz: "Quiz 11", est: 50 }
+      { id: "concentration", lecture: 23, date: "Tue 11/17", note: "23", title: "Concentration inequalities", blurb: "Markov's and Chebyshev's inequalities, confidence intervals and the law of large numbers.", quiz: "Quiz 11", est: 50,
+        practice: [["dis12", 1, "Bounding the Lower Tail"], ["dis12", 2, "Inequality Practice"], ["dis12", 3, "How Much Do Students Sleep?"], ["dis12", 4, "Vegas"], ["hw12", 1, "Concentration Vitamin"], ["hw12", 3, "Estimating Pi with a Pie"], ["hw12", 4, "Tightness of Inequalities"]] }
     ]},
     { title: "Continuous probability and Markov chains", exam: "Final", topics: [
-      { id: "continuous", lecture: 24, date: "Thu 11/19", note: "slides", title: "Continuous probability", blurb: "Densities and CDFs, the uniform and exponential distributions, and joint densities.", quiz: "Quiz 11", est: 50 },
-      { id: "gaussian", lecture: 25, date: "Tue 11/24", note: "slides", title: "Gaussian distribution and the CLT", blurb: "The normal distribution, standardizing, and the central limit theorem.", quiz: "Quiz 11", est: 50 },
-      { id: "markov-chains", lecture: 26, date: "Tue 12/1", note: "slides", title: "Markov chains", blurb: "States and transition matrices, hitting times, and the stationary distribution.", est: 55 }
+      { id: "continuous", lecture: 24, date: "Thu 11/19", note: "24", title: "Continuous probability", blurb: "Densities and CDFs, the uniform and exponential distributions, and joint densities.", quiz: "Quiz 11", est: 50,
+        practice: [["hw12", 2, "Continuous Probability Vitamin"], ["hw12", 5, "Short Answer"], ["hw12", 6, "A Meeting of Three"]] },
+      { id: "gaussian", lecture: 25, date: "Tue 11/24", note: "25", title: "Gaussian distribution and the CLT", blurb: "The normal distribution, standardizing, and the central limit theorem.", quiz: "Quiz 11", est: 50 },
+      { id: "markov-chains", lecture: 26, date: "Tue 12/1", note: "26, 27", title: "Markov chains", blurb: "States and transition matrices, hitting times, and the stationary distribution.", est: 55 }
     ]},
     { title: "Final review", exam: "Final", topics: [
       { id: "final-review", title: "Mixed review", blurb: "Mixed exam-style questions across the whole course.", est: 60 }
