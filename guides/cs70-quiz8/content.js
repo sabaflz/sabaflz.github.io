@@ -61,6 +61,7 @@ window.CS70 = {
     /* =================== 2. PRODUCT RULE / CHAIN RULE =================== */
     {
       id: "product-rule", name: "Product Rule (Chain Rule)",
+      videos: [ { t: "Conditional Probability with Venn Diagrams & Contingency Tables", by: "The Organic Chemistry Tutor", note: "The product (chain) rule is this multiplication formula rearranged", url: "https://www.youtube.com/watch?v=sqDVrXq_eh0" } ],
       threshold: "Build a joint probability one stage at a time", allOrNothing: false,
       note: [
         { h: "The product rule", body: "Rearranging the definition of conditional probability gives ℙ[A ∩ B] = ℙ[A] · ℙ[B | A]. Instead of asking 'what fraction of the whole space is in both,' you walk it in stages: first A happens, then B happens given A." },
@@ -134,6 +135,7 @@ window.CS70 = {
     /* =================== 4. INDEPENDENCE =================== */
     {
       id: "independence", name: "Independence",
+      videos: [ { t: "Compound Probability of Independent Events - Coins & 52 Playing Cards", by: "The Organic Chemistry Tutor", note: "Independent events and the product rule, worked", url: "https://www.youtube.com/watch?v=EHU6pVSczb4" } ],
       threshold: "When you may multiply, and when you may not", allOrNothing: false,
       note: [
         { h: "The definition", body: "Events A and B are <b>independent</b> if ℙ[A ∩ B] = ℙ[A] · ℙ[B]. Equivalently (when ℙ[B] &gt; 0) ℙ[A | B] = ℙ[A]: knowing B happened tells you nothing about A." },
@@ -172,6 +174,7 @@ window.CS70 = {
     /* =================== 5. INCLUSION-EXCLUSION =================== */
     {
       id: "inclusion-exclusion", name: "Inclusion-Exclusion",
+      videos: [ { t: "Mutually Exclusive and Inclusive Events Using Addition Rule", by: "Mimi's Math Channel", note: "Addition rule and inclusion-exclusion for two events", url: "https://www.youtube.com/watch?v=D1-Ur09eAx4" } ],
       threshold: "Probability of a union, counting overlaps once", allOrNothing: false,
       note: [
         { h: "Two events", body: "ℙ[A ∪ B] = ℙ[A] + ℙ[B] − ℙ[A ∩ B]. Adding ℙ[A] and ℙ[B] counts the overlap twice, so subtract it once. (Same formula for set sizes: |A ∪ B| = |A| + |B| − |A ∩ B|.)" },
@@ -201,6 +204,7 @@ window.CS70 = {
     /* =================== 6. UNION BOUND =================== */
     {
       id: "union-bound", name: "Union Bound",
+      videos: [ { t: "Mutually Exclusive and Inclusive Events Using Addition Rule", by: "Mimi's Math Channel", note: "The union bound is the inequality form of this addition rule", url: "https://www.youtube.com/watch?v=D1-Ur09eAx4" } ],
       threshold: "A one-line upper bound on 'at least one'", allOrNothing: false,
       note: [
         { h: "The statement", body: "For any events A₁, …, Aₙ, ℙ[A₁ ∪ ⋯ ∪ Aₙ] ≤ ℙ[A₁] + ⋯ + ℙ[Aₙ]. Always true, no independence or any other assumption needed." },

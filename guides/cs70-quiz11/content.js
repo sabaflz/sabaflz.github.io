@@ -24,6 +24,7 @@ window.CS70 = {
     /* =================== 1. MARKOV'S INEQUALITY =================== */
     {
       id: "markov", name: "Markov's Inequality",
+      videos: [ { t: "Markov's Inequality Intuition", by: "Ben Lambert", note: "Builds the intuition for the bound, then the formula", url: "https://www.youtube.com/watch?v=4nHcPJsxyv8" } ],
       threshold: "A bound from the mean alone", allOrNothing: false,
       note: [
         { h: "The statement", body: "For a <b>nonnegative</b> random variable X with finite mean and any constant c &gt; 0, ℙ[X ≥ c] ≤ E[X]/c. It bounds the chance of a large value using only the mean." },
@@ -51,6 +52,7 @@ window.CS70 = {
     /* =================== 2. CHEBYSHEV'S INEQUALITY =================== */
     {
       id: "chebyshev", name: "Chebyshev's Inequality",
+      videos: [ { t: "Examples of Chebyshev's Inequality", by: "Engineering Funda", note: "Worked Chebyshev bound examples", url: "https://www.youtube.com/watch?v=MePKCf0U2-E" } ],
       threshold: "A much tighter bound using the variance", allOrNothing: false,
       note: [
         { h: "The statement", body: "For any random variable X with mean μ and any c &gt; 0, ℙ[|X − μ| ≥ c] ≤ Var(X)/c². It bounds the chance of landing far from the mean, in either direction, using the variance." },
@@ -89,6 +91,7 @@ window.CS70 = {
     /* =================== 3. LAW OF LARGE NUMBERS =================== */
     {
       id: "lln", name: "The Law of Large Numbers",
+      videos: [ { t: "Law of Large Numbers", by: "The Organic Chemistry Tutor", note: "What the LLN says, with examples", url: "https://www.youtube.com/watch?v=ihTpK6dXSas" } ],
       threshold: "Why averages converge to the mean", allOrNothing: false,
       note: [
         { h: "The statement", body: "Let X₁, X₂, … be i.i.d. with mean μ. Their running average Aₙ = (X₁ + ⋯ + Xₙ)/n satisfies ℙ[|Aₙ − μ| ≥ ε] → 0 as n → ∞, for every ε &gt; 0. Average enough samples and the average lands as close to μ as you like, with probability approaching 1." },

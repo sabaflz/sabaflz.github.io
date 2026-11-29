@@ -156,6 +156,7 @@ window.CS70 = {
     /* =================== 5. LINEARITY OF EXPECTATION & INDICATORS =================== */
     {
       id: "linearity", name: "Linearity of Expectation & Indicators",
+      videos: [ { t: "Lecture 9: Expectation, Indicator Random Variables, Linearity", by: "MIT OpenCourseWare", note: "MIT 6.042J, the CS 70 analog, covers indicators and linearity directly", url: "https://www.youtube.com/watch?v=LX2q356N2rU" } ],
       threshold: "The most useful tool on the quiz", allOrNothing: false,
       note: [
         { h: "The rule", body: "For any random variables X and Y and constants a, b, E[aX + bY] = a·E[X] + b·E[Y]. It extends to any number of terms: E[Σ Xᵢ] = Σ E[Xᵢ]. Crucially this holds <b>whether or not</b> the variables are independent." },

@@ -121,6 +121,7 @@ window.CS70 = {
     /* =================== 4. VARIANCE OF SUMS & INDEPENDENCE =================== */
     {
       id: "variance-sums", name: "Variance of Sums & Independence",
+      videos: [ { t: "Correlation Coefficient using the Covariance Formula", by: "The Organic Chemistry Tutor", note: "Covariance is the cross term in Var(X+Y); when variables are independent it is zero, so the variances just add", url: "https://www.youtube.com/watch?v=5wIiOFnXSYs" } ],
       threshold: "When variances add, and when they do not", allOrNothing: false,
       note: [
         { h: "The two independence facts", body: "For <b>independent</b> X and Y: the expectation of the product factors, E[XY] = E[X]·E[Y], and variances add, Var(X + Y) = Var(X) + Var(Y). Both of these need independence." },
