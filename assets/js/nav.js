@@ -201,6 +201,10 @@
   if (!window.Owner && !document.querySelector('script[src*="owner.js"]')) {
     var os = document.createElement("script"); os.src = base + "assets/js/owner.js?v=3"; document.head.appendChild(os);
   }
+  /* guidesync.js keeps study guide progress in sync across devices (owner only) */
+  if (owner && !document.querySelector('script[src*="guidesync.js"]')) {
+    var gs = document.createElement("script"); gs.src = base + "assets/js/guidesync.js?v=1"; document.head.appendChild(gs);
+  }
 
   /* Mount right away when the header is already in the page (scripts sit at the
      end of <body>), so page scripts that run after this see the final menu. */
