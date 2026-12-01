@@ -15,7 +15,13 @@
                           Owner.text(path)        a file from site-private, as text
                           Owner.json(path)        same, parsed as JSON
                           Owner.lockScreen(el, what)   the "this is private" card
-   You can also open any page with #owner at the end of the address to log in.
+   You can also open any page with #owner at the end of the address to log in, or use
+   the "Owner login" link this file adds to the page footer.
+
+   "Keep me signed in on this device" copies the login into localStorage (keys
+   sf_keep, sf_planner_tok, sf_planner_pw) so an installed app (Safari's Add to Dock)
+   stays signed in between launches. nav.js and planner/sync.js read it back the same
+   way. Logging out anywhere clears it.
 */
 (function () {
   "use strict";
@@ -25,11 +31,27 @@
   var ADMIN_URL = "/planner/data/admin.json";
   var SS_TOKEN = "sf_planner_tok", SS_PASS = "sf_planner_pw";   // shared with planner/sync.js
 
+  var LS_KEEP = "sf_keep";
+  function keeping() { try { return localStorage.getItem(LS_KEEP) === "1"; } catch (e) { return false; } }
+  /* Bring back a kept login into this tab before anything reads it. */
+  try {
+    if (keeping()) [SS_TOKEN, SS_PASS].forEach(function (k) { var v = localStorage.getItem(k); if (v && !sessionStorage.getItem(k)) sessionStorage.setItem(k, v); });
+  } catch (e) {}
   function ss(k, v) {
     try {
       if (v === undefined) return sessionStorage.getItem(k);
       if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v);
+      if (keeping()) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
     } catch (e) { return null; }
+  }
+  function setKeep(on) {
+    try {
+      if (on) localStorage.setItem(LS_KEEP, "1");
+      else { localStorage.removeItem(LS_KEEP); localStorage.removeItem(SS_TOKEN); localStorage.removeItem(SS_PASS); }
+    } catch (e) {}
+  }
+  function isApp() {
+    try { return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches; } catch (e) { return false; }
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function b64(s) { s = atob(String(s).replace(/\s/g, "")); var o = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) o[i] = s.charCodeAt(i); return o; }
@@ -45,7 +67,7 @@
 
   function signedIn() { return !!ss(SS_TOKEN); }
 
-  function logout() { ss(SS_TOKEN, null); ss(SS_PASS, null); location.reload(); }
+  function logout() { ss(SS_TOKEN, null); ss(SS_PASS, null); setKeep(false); location.reload(); }
 
   /* ---- read a file from the private repo ---------------------------------- */
   var cache = {};
@@ -80,6 +102,9 @@
     ".ow-btn{font:600 15px/1 var(--body,system-ui,sans-serif);padding:11px 16px;border-radius:999px;border:1.5px solid var(--ink,#16193A);background:var(--ink,#16193A);color:var(--bg,#fff);cursor:pointer}" +
     ".ow-btn.ghost{background:transparent;color:var(--ink,#16193A);border-color:var(--line,#D3D6DF)}" +
     ".ow-forgot{margin:14px 0 0;font-size:14px}.ow-forgot a{color:var(--saffron-ink,#7E5600)}" +
+    ".ow-keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14.5px;color:var(--ink,#16193A);cursor:pointer}.ow-keep input{width:auto;margin:0;accent-color:var(--saffron,#E9A400)}" +
+    ".ow-footlink{color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ow-footlink:hover{color:var(--ink,#16193A)}" +
+    ".ow-footrow{max-width:1100px;margin:0 auto;padding:24px clamp(20px,5vw,48px) 40px;color:var(--muted,#555A73);font-size:14px;text-align:center}" +
     ".ow-err{color:#B4531A;font-size:14px;margin:10px 0 0;min-height:1em}" +
     ".ow-lock{text-align:center;max-width:460px;margin:56px auto;padding:36px 24px;background:var(--surface,#fff);border:1.5px solid var(--line,#D3D6DF);border-radius:18px}" +
     ".ow-lock h2{font:700 24px/1.2 var(--display,system-ui,sans-serif);margin:0 0 8px}" +
@@ -97,6 +122,7 @@
       scrim.innerHTML = '<form class="ow-box" role="dialog" aria-modal="true" aria-labelledby="owH">' +
         '<h2 id="owH">Owner login</h2><p>Your planner admin password.</p>' +
         '<input id="owPw" type="password" autocomplete="current-password" aria-label="Password" required>' +
+        '<label class="ow-keep"><input type="checkbox" id="owKeep"' + (keeping() || isApp() ? " checked" : "") + '> Keep me signed in on this device</label>' +
         '<p class="ow-err" id="owErr" role="alert"></p>' +
         '<div class="ow-row"><button type="button" class="ow-btn ghost" id="owCancel">Cancel</button>' +
         '<button type="submit" class="ow-btn" id="owGo">Log in</button></div>' +
@@ -115,6 +141,7 @@
           if (!r.ok) throw new Error("setup");
           var file = await r.json();
           var tok = await decrypt(file.enc, pw.value);
+          setKeep(scrim.querySelector("#owKeep").checked);
           ss(SS_TOKEN, tok); ss(SS_PASS, pw.value);
           done(true);
           location.reload();
@@ -136,6 +163,22 @@
 
   window.Owner = { signedIn: signedIn, login: login, logout: logout, text: text, json: json, lockScreen: lockScreen, repo: PRIVATE };
 
+  /* An "Owner login" (or "Log out") link in the footer, so you can sign in without
+     editing the address, e.g. in the Dock app, which has no address bar. The Planner
+     has its own Admin link, so it's skipped there. */
+  function footerLink() {
+    if (document.getElementById("adminLink") || document.querySelector(".ow-footlink")) return;
+    injectCss();
+    var a = document.createElement("a");
+    a.href = "#"; a.className = "ow-footlink";
+    a.textContent = signedIn() ? "Log out" : "Owner login";
+    a.addEventListener("click", function (e) { e.preventDefault(); signedIn() ? logout() : login(); });
+    var foot = document.querySelector("main footer, body > footer, footer");
+    if (foot) { foot.appendChild(document.createTextNode(" ")); foot.appendChild(a); return; }
+    var row = document.createElement("div"); row.className = "ow-footrow"; row.appendChild(a);
+    document.body.appendChild(row);
+  }
+
   /* #owner at the end of any address opens the login */
   function checkHash() {
     if (location.hash === "#owner") {
@@ -143,5 +186,6 @@
       if (!signedIn()) login();
     }
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", checkHash); else checkHash();
+  function ready() { checkHash(); footerLink(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready); else ready();
 })();

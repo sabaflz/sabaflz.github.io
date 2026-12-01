@@ -51,8 +51,31 @@
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
-  function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  /* "Keep me signed in on this device" (set from the owner login, see assets/js/owner.js)
+     mirrors the login into localStorage so an installed app stays signed in. */
+  function keeping() { try { return localStorage.getItem("sf_keep") === "1"; } catch (e) { return false; } }
+  function setKeep(on) {
+    try {
+      if (on) localStorage.setItem("sf_keep", "1");
+      else { localStorage.removeItem("sf_keep"); localStorage.removeItem(SS_TOKEN); localStorage.removeItem(SS_PASS); }
+    } catch (e) {}
+  }
+  function isApp() {
+    try { return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches; } catch (e) { return false; }
+  }
+  function ssGet(k) {
+    try {
+      var v = sessionStorage.getItem(k);
+      if (!v && keeping()) { v = localStorage.getItem(k); if (v) sessionStorage.setItem(k, v); }
+      return v;
+    } catch (e) { return null; }
+  }
+  function ssSet(k, v) {
+    try {
+      if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v);
+      if (keeping()) { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+    } catch (e) {}
+  }
   var te = new TextEncoder(), td = new TextDecoder();
   function bytesToB64(b) { var s = ""; for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
   function b64ToBytes(s) { s = atob(s.replace(/\s/g, "")); var o = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) o[i] = s.charCodeAt(i); return o; }
@@ -232,7 +255,7 @@
     }
     if (e.target.id === "logoutBtn") {
       if (document.querySelector(".ab-status.mid") && !confirm("Changes are still saving. Log out anyway?")) return;
-      ssSet(SS_TOKEN, null); ssSet(SS_PASS, null); location.reload(); return;
+      ssSet(SS_TOKEN, null); ssSet(SS_PASS, null); setKeep(false); location.reload(); return;
     }
     if (e.target.id === "pwBtn") { changePassword(); return; }
     if (e.target.id === "rkBtn") { openRecoveryKey(); return; }
@@ -314,6 +337,7 @@
     if (!admin) return openSetup();
     var m = modal('<h2>Admin login</h2>' +
       '<label>Password<input id="pwIn" type="password" autocomplete="current-password"></label>' +
+      '<label style="display:flex;align-items:center;gap:8px;font-weight:400"><input id="keepIn" type="checkbox" style="width:auto;margin:0"' + (keeping() || isApp() ? " checked" : "") + '> Keep me signed in on this device</label>' +
       (errMsg ? '<p class="merr">' + esc(errMsg) + '</p>' : "") +
       '<div class="mrow"><button type="button" class="mbtn ghost" id="mCancel">Cancel</button><button type="button" class="mbtn" id="mGo">Log in</button></div>' +
       '<p class="mnote"><button type="button" class="mlink" id="mForgot">Forgot password?</button></p>');
@@ -322,12 +346,14 @@
     onEnter(m, "#pwIn", "#mGo");
     m.querySelector("#mGo").onclick = async function () {
       var pw = m.querySelector("#pwIn").value; if (!pw) return;
+      var keep = m.querySelector("#keepIn").checked;
       busy(this, "Checking…");
       var tok;
       try { tok = await decryptWith(admin.enc, pw, false); }
       catch (err) { return openLogin("Wrong password."); }
       try { await verifyToken(tok); }
       catch (err) { if (err.auth) return openRenewToken(pw); return openLogin(err.message); }
+      setKeep(keep);
       token = tok; password = pw; ssSet(SS_TOKEN, tok); ssSet(SS_PASS, pw);
       bootAdmin();
     };

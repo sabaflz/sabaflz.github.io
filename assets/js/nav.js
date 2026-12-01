@@ -16,6 +16,12 @@
      When you're logged in as owner (see owner.js), a "Private" menu appears
      with the pages only you can open. To add a page, edit these lists only. */
   var owner = false;
+  /* A login kept with "Keep me signed in on this device" (owner.js) comes back here. */
+  try {
+    if (localStorage.getItem("sf_keep") === "1") ["sf_planner_tok", "sf_planner_pw"].forEach(function (k) {
+      var v = localStorage.getItem(k); if (v && !sessionStorage.getItem(k)) sessionStorage.setItem(k, v);
+    });
+  } catch (e) {}
   try { owner = !!sessionStorage.getItem("sf_planner_tok"); } catch (e) {}
   var PRIVATE_PAGES = [
     { href: "planner/", label: "Planner", desc: "Degree plan &amp; grad plan", key: "planner" },
@@ -118,6 +124,7 @@
     panel.querySelector("[data-owner-logout]").addEventListener("click", function (e) {
       e.preventDefault();
       try { sessionStorage.removeItem("sf_planner_tok"); sessionStorage.removeItem("sf_planner_pw"); } catch (x) {}
+      try { localStorage.removeItem("sf_keep"); localStorage.removeItem("sf_planner_tok"); localStorage.removeItem("sf_planner_pw"); } catch (x) {}
       location.reload();
     });
 
@@ -192,7 +199,7 @@
 
   /* owner.js handles the login box (#owner) and reading private content */
   if (!window.Owner && !document.querySelector('script[src*="owner.js"]')) {
-    var os = document.createElement("script"); os.src = base + "assets/js/owner.js?v=2"; document.head.appendChild(os);
+    var os = document.createElement("script"); os.src = base + "assets/js/owner.js?v=3"; document.head.appendChild(os);
   }
 
   /* Mount right away when the header is already in the page (scripts sit at the
