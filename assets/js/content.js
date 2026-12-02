@@ -55,6 +55,13 @@ window.SITE = {
       links: []
     },
     {
+      title: "Moonflower Animator",
+      status: "CS 61A, UC Berkeley",
+      description: "A small animation language and editor I built in Gleam, from the parser and evaluator up. You write a drawing as code and watch it animate on a canvas. My Moonflower extension takes one petal and blooms it into a radially symmetric flower, each copy drawing its strokes in the order you wrote them. Draw one petal, turn it into six, add a vein in the editor, and watch that detail ripple around the whole flower.",
+      stack: ["Gleam", "Interpreters", "HTML canvas", "CodeMirror"],
+      links: [{ label: "Try Moonflower", url: "/projects/moonflower/" }]
+    },
+    {
       title: "Fung x KP Benefits",
       highlight: "In progress",
       status: "Fung Fellowship, UC Berkeley x Kaiser Permanente",
