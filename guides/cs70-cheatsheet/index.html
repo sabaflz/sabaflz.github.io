@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS 70 Cheat Sheet</title>
+<meta name="description" content="A full-course CS 70 cheat sheet for the cumulative final: every formula with a one line note on what it is for, worked examples, and the question types with steps to solve them. Print-ready.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='18' fill='%23E9A400'/><text x='50' y='66' font-size='44' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2316193A'>SF</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --surface2:#F5F6F9;
+  --ink:#16193A; --muted:#555A73; --faint:#7E8298; --line:#D3D6DF;
+  --saffron:#E9A400; --saffron-ink:#7E5600; --saffron-soft:#FBF0D6;
+  --indigo:#2E4C9E; --indigo-soft:#E8ECF8; --good:#1F7A4D; --good-soft:#E4F2EA;
+  --display:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --head:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+/* topbar */
+#topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1.5px solid var(--line)}
+#topbar .nav{display:flex;align-items:center;gap:14px;padding:13px 0}
+#topbar .mark{font:800 20px/1 var(--display);text-decoration:none;letter-spacing:-.02em}
+#topbar .crumbs{font:500 14px var(--body);color:var(--muted);display:flex;gap:8px;align-items:center;min-width:0}
+#topbar .crumbs a{text-decoration:none}
+#topbar .crumbs a:hover{color:var(--saffron-ink)}
+#topbar .crumbs b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .spacer{margin-left:auto}
+.t-btn{font:500 12.5px/1 var(--mono);background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.t-btn:hover{border-color:var(--saffron)}
+
+/* intro */
+.intro{padding:26px 0 2px}
+.intro h1{font:600 clamp(1.7rem,5vw,2.4rem)/1.05 var(--display);margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.intro .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--saffron-ink);margin:0 0 10px}
+.intro p.lede{color:var(--muted);max-width:68ch;margin:.3rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:.82rem}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.unitnav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 2px}
+.unitnav a{font:600 12px var(--head);text-decoration:none;color:var(--muted);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 11px}
+.unitnav a:hover{color:var(--saffron-ink);border-color:var(--saffron)}
+
+/* sections */
+section{padding:16px 0;scroll-margin-top:70px}
+.unit-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--saffron);padding-bottom:6px;margin-bottom:16px}
+.unit-head .num{font-family:var(--mono);font-weight:600;color:var(--saffron-ink);font-size:.95rem}
+.unit-head h2{font-family:var(--head);font-weight:700;font-size:1.4rem;margin:0;letter-spacing:-.01em}
+.unit-head .notes{margin-left:auto;font-size:.74rem;color:var(--faint);font-family:var(--mono)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.card h3{font-family:var(--head);font-size:.98rem;font-weight:600;margin:0 0 6px}
+.card p{margin:.3rem 0;font-size:.9rem}
+.use{color:var(--muted);font-size:.86rem;margin:.35rem 0 0}
+.use b{color:var(--ink);font-weight:600}
+
+.fml{font-family:var(--mono);font-size:.92rem;background:var(--surface2);border-left:3px solid var(--saffron);border-radius:0 7px 7px 0;padding:8px 11px;margin:.45rem 0;overflow-x:auto;line-height:1.7}
+.fml.alt{border-left-color:var(--indigo)}
+.lbl{display:inline-block;font-family:var(--head);font-size:.64rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--saffron-ink);margin-bottom:2px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .35em}
+.frac>span:last-child{padding:0 .35em}
+
+.ex{background:var(--indigo-soft);border:1.5px solid var(--line);border-left:3px solid var(--indigo);border-radius:0 7px 7px 0;padding:9px 12px;margin:.5rem 0;font-size:.88rem}
+.ex .lbl{color:var(--indigo)}
+.ex .fml{background:transparent;border-left:none;padding:4px 0;margin:.25rem 0}
+.exam{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:14px}
+.exam>.lbl{color:var(--good);font-size:.68rem;margin-bottom:8px}
+.exam .q{font-family:var(--head);font-weight:600;font-size:.92rem;margin:.6rem 0 .2rem}
+.exam ol{margin:.15rem 0 .2rem 1.1rem;padding:0;font-size:.87rem;color:var(--muted)}
+.exam ol li{margin:.15rem 0}
+.exam ol li b{color:var(--ink);font-weight:600}
+
+table.dist{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:4px}
+table.dist th,table.dist td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.dist th{background:var(--surface2);font-family:var(--head);font-weight:600}
+table.dist td:first-child{font-weight:600}
+.scrollx{overflow-x:auto}
+.mono{font-family:var(--mono)}
+footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px solid var(--line);margin-top:24px}
+@media (max-width:460px){.unit-head h2{font-size:1.2rem}}
+
+/* print: dense, ~9 pages, light, nothing split awkwardly */
+@media print{
+  @page{size:Letter;margin:0.32in;}
+  html,body{font-size:12.8px;line-height:1.42;background:#fff;color:#000}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  #topbar,.unitnav,.sf-theme-float,.print-btn{display:none !important}
+  .wrap{max-width:none;padding:0}
+  .intro{padding:4px 0 0}
+  .intro .eyebrow{display:none}
+  .intro h1{font-size:1.2rem;margin:0 0 4px}
+  .intro p.lede{font-size:.86rem;margin:.2rem 0;max-width:none}
+  .legend{margin-top:4px;font-size:.74rem;gap:8px}
+  section{padding:4px 0}
+  .unit-head{margin-bottom:6px;padding-bottom:3px;break-after:avoid;page-break-after:avoid}
+  .unit-head h2{font-size:1.05rem}
+  .grid{display:block;column-count:2;column-gap:10px}
+  .card{break-inside:avoid;page-break-inside:avoid;width:100%;margin:0 0 7px;padding:8px 10px;border-radius:9px}
+  .card h3{font-size:.87rem;margin-bottom:3px}
+  .card p,.use{font-size:.82rem;line-height:1.38;margin:.22rem 0 0}
+  .fml{font-size:.8rem;line-height:1.45;padding:5px 8px;margin:.3rem 0}
+  .ex{break-inside:avoid;page-break-inside:avoid;font-size:.8rem;padding:6px 9px;margin:.3rem 0;border-radius:7px}
+  .exam{break-inside:auto;page-break-inside:auto;padding:8px 11px;margin-top:8px;border-radius:9px}
+  .exam .q{font-size:.83rem;margin:.35rem 0 .1rem;break-after:avoid;page-break-after:avoid}
+  .exam ol{font-size:.8rem;line-height:1.4}
+  .exam ol li{break-inside:avoid}
+  #tables .grid{column-count:3;column-gap:9px}
+  #tables .grid>.card:first-child{column-span:all}
+  table.dist{font-size:.76rem}
+  table.dist th,table.dist td{padding:3px 6px}
+  footer{display:none}
+}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="../../" aria-label="Back to site">SF</a>
+    <div class="crumbs"><a href="../">Study Guides</a> <span>/</span> <b>CS 70 Cheat Sheet</b></div>
+    <span class="spacer"></span>
+    <button type="button" class="t-btn print-btn" onclick="window.print()" aria-label="Print this cheat sheet">print</button>
+    <button type="button" id="themeBtn" class="t-btn" aria-label="Toggle theme">theme</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="intro" id="top">
+    <p class="eyebrow">Reference · cumulative final</p>
+    <h1>CS 70 Final Cheat Sheet</h1>
+    <p class="lede">Everything from the whole course in one place, built for the cumulative final. Each formula has a one line note on what it is for and when to reach for it, key worked examples sit in the blue boxes, and every unit ends with the question types to expect plus the steps to solve them.</p>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--saffron)"></span>formula + how to use it</span>
+      <span><span class="dot" style="background:var(--indigo)"></span>worked example</span>
+      <span><span class="dot" style="background:var(--good)"></span>on the exam: question types &amp; steps</span>
+    </div>
+    <nav class="unitnav" aria-label="Jump to unit">
+      <a href="#logic">Logic</a>
+      <a href="#induction">Induction</a>
+      <a href="#numbertheory">Number Theory</a>
+      <a href="#polynomials">Polynomials</a>
+      <a href="#graphs">Graphs</a>
+      <a href="#matching">Matching</a>
+      <a href="#countability">Countability</a>
+      <a href="#counting">Counting</a>
+      <a href="#probability">Probability</a>
+      <a href="#rvs">Random Variables</a>
+      <a href="#variance">Variance</a>
+      <a href="#concentration">Concentration</a>
+      <a href="#continuous">Continuous</a>
+      <a href="#gaussian">Gaussian &amp; CLT</a>
+      <a href="#markov">Markov Chains</a>
+      <a href="#tables">Tables</a>
+    </nav>
+  </section>
+
+<section id="logic">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">01</span><h2>Propositional Logic &amp; Proofs</h2><span class="notes">Notes 1–3</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Implication and its relatives</h3>
+      <div class="fml">P ⟹ Q  ≡  ¬P ∨ Q<br>Contrapositive: ¬Q ⟹ ¬P  (≡ P⟹Q)<br>Converse: Q ⟹ P   Inverse: ¬P ⟹ ¬Q</div>
+      <p class="use"><b>Use:</b> an implication is only false when P is true and Q is false. The contrapositive is logically identical, so proving it proves the original. The converse is a different claim, do not assume it.</p>
+    </div>
+    <div class="card">
+      <h3>De Morgan &amp; equivalences</h3>
+      <div class="fml">¬(P ∧ Q) ≡ ¬P ∨ ¬Q<br>¬(P ∨ Q) ≡ ¬P ∧ ¬Q<br>P ⟺ Q ≡ (P⟹Q) ∧ (Q⟹P)</div>
+      <p class="use"><b>Use:</b> push a negation inward by flipping the connective. To prove an "if and only if", prove both directions separately.</p>
+    </div>
+    <div class="card">
+      <h3>Quantifiers &amp; their negation</h3>
+      <div class="fml">¬(∀x P(x)) ≡ ∃x ¬P(x)<br>¬(∃x P(x)) ≡ ∀x ¬P(x)</div>
+      <p class="use"><b>Use:</b> to disprove a "for all", find one counterexample. To disprove a "there exists", show it fails for every x. Negation swaps the quantifier and negates the inside.</p>
+    </div>
+    <div class="card">
+      <h3>Proof techniques</h3>
+      <p class="use"><b>Direct:</b> assume P, derive Q.<br><b>Contrapositive:</b> assume ¬Q, derive ¬P. Good when ¬Q is more concrete.<br><b>Contradiction:</b> assume P ∧ ¬Q, derive something false. Good for "no", "irrational", "infinite".<br><b>Cases:</b> split into exhaustive cases, prove each.<br><b>Constructive vs not:</b> build the object, or prove it must exist.</p>
+      <div class="ex"><span class="lbl">Example · √2 is irrational</span>
+      Assume √2 = a/b in lowest terms. Then a²=2b², so a is even, a=2k, so 2b²=4k², b²=2k², b even too. Both even contradicts lowest terms.</div>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Prove / disprove this statement."</div>
+    <ol><li><b>Classify it:</b> implication, iff, "for all", or "there exists".</li><li><b>Pick the method:</b> "there is no", "irrational", "infinitely many" lean to contradiction. A clean ¬Q leans to contrapositive.</li><li><b>Write the skeleton first:</b> state what you assume and what you must reach, then fill the algebra.</li></ol>
+    <div class="q">"Negate / find the contrapositive of this sentence."</div>
+    <ol><li><b>Rewrite</b> implications as ¬P ∨ Q if it helps.</li><li><b>Flip</b> each quantifier and push negations in with De Morgan.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== INDUCTION ===================== -->
+<section id="induction">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">02</span><h2>Induction</h2><span class="notes">Note 4</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Weak induction</h3>
+      <div class="fml">Base: P(n₀) holds.<br>Step: P(k) ⟹ P(k+1) for all k ≥ n₀.<br>∴ P(n) for all n ≥ n₀.</div>
+      <p class="use"><b>Use:</b> the default for a claim about all integers n ≥ some start. The inductive hypothesis (IH) is P(k); you get to assume it.</p>
+    </div>
+    <div class="card">
+      <h3>Strong induction</h3>
+      <div class="fml">Step: P(n₀) ∧ … ∧ P(k) ⟹ P(k+1)</div>
+      <p class="use"><b>Use:</b> when P(k+1) depends on smaller cases, not just the one before (factorizations, recursions, "every number splits into..."). Same proof shape, stronger IH.</p>
+    </div>
+    <div class="card">
+      <h3>Well-ordering principle</h3>
+      <p class="use">Every nonempty subset of ℕ has a least element. Equivalent to induction. <b>Use:</b> assume a smallest counterexample exists, then build a smaller one for the contradiction.</p>
+      <div class="ex"><span class="lbl">Example · sum formula</span>
+      P(n): 1+2+…+n = <span class="frac"><span>n(n+1)</span><span>2</span></span>. Base P(1): 1=1. Step: add (k+1) to both sides, <span class="frac"><span>k(k+1)</span><span>2</span></span>+(k+1) = <span class="frac"><span>(k+1)(k+2)</span><span>2</span></span>. ✓</div>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Prove by induction that ... for all n."</div>
+    <ol><li><b>State P(n)</b> as a precise proposition.</li><li><b>Base case:</b> check the smallest n, show both sides match.</li><li><b>IH:</b> write "assume P(k)" (or P(n₀)…P(k) for strong).</li><li><b>Step:</b> start from the P(k+1) side, substitute the IH, simplify to the target.</li><li><b>Conclude</b> with the "therefore for all n" line.</li></ol>
+    <div class="q">"What is wrong with this induction proof?"</div>
+    <ol><li><b>Check the base case</b> actually holds.</li><li><b>Check the step never divides by zero</b> or assumes the group is nonempty (the classic "all horses same color" bug is the k=1→k=2 gap).</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== NUMBER THEORY ===================== -->
+<section id="numbertheory">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">03</span><h2>Number Theory &amp; Cryptography</h2><span class="notes">Notes 5–7</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Modular arithmetic</h3>
+      <div class="fml">a ≡ b (mod m)  ⟺  m | (a − b)<br>(a+b) mod m, (a·b) mod m reduce termwise</div>
+      <p class="use"><b>Use:</b> replace any number by its remainder at any step. Lets you keep numbers small in RSA and CRT.</p>
+    </div>
+    <div class="card">
+      <h3>GCD &amp; Extended Euclid</h3>
+      <div class="fml">gcd(a,b) = gcd(b, a mod b),  gcd(a,0)=a<br>ext Euclid: find x,y with a·x + b·y = gcd(a,b)</div>
+      <p class="use"><b>Use:</b> Euclid gives the gcd fast. Extended Euclid gives Bézout coefficients, which is how you get a modular inverse.</p>
+    </div>
+    <div class="card">
+      <h3>Multiplicative inverse</h3>
+      <div class="fml">a⁻¹ mod m exists ⟺ gcd(a,m)=1<br>then a·x ≡ gcd = 1, so x = a⁻¹</div>
+      <p class="use"><b>Use:</b> division mod m. Run extended Euclid on (a,m); the x coefficient is the inverse. Only exists when a and m are coprime.</p>
+      <div class="ex"><span class="lbl">Example</span> 3⁻¹ mod 7: 3·5 = 15 ≡ 1, so 3⁻¹ = 5.</div>
+    </div>
+    <div class="card">
+      <h3>Fermat's Little Theorem</h3>
+      <div class="fml">p prime, gcd(a,p)=1 ⟹ a^(p−1) ≡ 1 (mod p)<br>⟹ a⁻¹ ≡ a^(p−2) (mod p)</div>
+      <p class="use"><b>Use:</b> collapse huge exponents mod a prime, and a second way to get inverses mod a prime.</p>
+    </div>
+    <div class="card">
+      <h3>Chinese Remainder Theorem</h3>
+      <div class="fml">moduli pairwise coprime, M = ∏ mᵢ<br>x ≡ aᵢ (mod mᵢ) has a unique solution mod M<br>x = Σ aᵢ·bᵢ·(M/mᵢ),  bᵢ = (M/mᵢ)⁻¹ mod mᵢ</div>
+      <p class="use"><b>Use:</b> solve a system of congruences, or split one big modulus into independent small ones.</p>
+    </div>
+    <div class="card">
+      <h3>RSA</h3>
+      <div class="fml">N = p·q,  e coprime to (p−1)(q−1)<br>d ≡ e⁻¹ (mod (p−1)(q−1))<br>Encrypt: E(x)=xᵉ mod N  Decrypt: D(y)=y^d mod N</div>
+      <p class="use"><b>Use:</b> public key (N,e), private d. Works because x^(ed) ≡ x (mod N). Security rests on factoring N being hard.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Find a⁻¹ mod m" or "solve a·x ≡ c (mod m)."</div>
+    <ol><li><b>Check</b> gcd(a,m)=1 (else no inverse).</li><li><b>Run extended Euclid</b> to get a⁻¹.</li><li><b>Multiply</b> both sides by a⁻¹ to isolate x.</li></ol>
+    <div class="q">"RSA: given p, q, e, encrypt / decrypt / find d."</div>
+    <ol><li><b>Compute</b> N = pq and (p−1)(q−1).</li><li><b>d = e⁻¹ mod (p−1)(q−1)</b> via extended Euclid.</li><li><b>Exponentiate mod N</b> (reduce at every multiply, or use FLT to shrink the exponent).</li></ol>
+    <div class="q">"Solve x ≡ a₁ (mod m₁), x ≡ a₂ (mod m₂)."</div>
+    <ol><li><b>Confirm moduli are coprime</b>, set M = m₁m₂.</li><li><b>Build</b> x = Σ aᵢ bᵢ (M/mᵢ) and reduce mod M.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== POLYNOMIALS ===================== -->
+<section id="polynomials">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">04</span><h2>Polynomials, Secret Sharing &amp; Codes</h2><span class="notes">Notes 8–9</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Two key properties</h3>
+      <div class="fml">1. A nonzero degree-d polynomial has ≤ d roots.<br>2. d+1 distinct points determine a unique<br>   polynomial of degree ≤ d.</div>
+      <p class="use"><b>Use:</b> everything in this unit rests on these. "d+1 points fix a degree-d curve" is the counting rule behind secret sharing and codes. Work over GF(p) (arithmetic mod a prime p).</p>
+    </div>
+    <div class="card">
+      <h3>Lagrange interpolation</h3>
+      <div class="fml">p(x) = Σ yᵢ·Δᵢ(x)<br>Δᵢ(x) = ∏<sub>j≠i</sub> <span class="frac"><span>(x − xⱼ)</span><span>(xᵢ − xⱼ)</span></span></div>
+      <p class="use"><b>Use:</b> reconstruct the polynomial from its points. Δᵢ is 1 at xᵢ and 0 at the other given points.</p>
+    </div>
+    <div class="card">
+      <h3>Secret sharing (Shamir)</h3>
+      <div class="fml">secret s = P(0), degree k−1 polynomial<br>give shares P(1),…,P(n) to n people</div>
+      <p class="use"><b>Use:</b> any <b>k</b> shares rebuild P and recover s; any k−1 shares reveal nothing. Choose degree = (threshold − 1).</p>
+    </div>
+    <div class="card">
+      <h3>Error-correcting codes (Reed–Solomon)</h3>
+      <div class="fml">message = n packets (degree n−1 poly)<br>k erasures: send n + k points<br>k general errors: send n + 2k points</div>
+      <p class="use"><b>Use:</b> redundancy sizing. Erasures (known-missing) cost 1 extra point each; general errors (unknown-wrong) cost 2 each.</p>
+    </div>
+    <div class="card">
+      <h3>Berlekamp–Welch</h3>
+      <div class="fml">error locator E(x): degree k, roots at error spots<br>Q(x) = P(x)·E(x): degree n−1+k<br>solve linear system  Q(i) = rᵢ·E(i),  then P = Q / E</div>
+      <p class="use"><b>Use:</b> decode when up to k of the received values are wrong. The unknowns are the coefficients of Q and E; set up and solve the linear equations, then divide.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"How many points / shares are needed?"</div>
+    <ol><li><b>Message length n</b> sets the polynomial degree to n−1.</li><li><b>Add k</b> for erasures or <b>2k</b> for general errors.</li></ol>
+    <div class="q">"Reconstruct the secret / polynomial from these points."</div>
+    <ol><li><b>Set degree</b> = (number of points − 1) or (threshold − 1).</li><li><b>Lagrange</b>, or set up P(x)=a₀+a₁x+… and solve the linear system at each point.</li><li><b>Evaluate P(0)</b> for the secret.</li></ol>
+    <div class="q">"Decode with errors (Berlekamp–Welch)."</div>
+    <ol><li><b>Write Q and E</b> with unknown coefficients (degrees n−1+k and k).</li><li><b>Form Q(i)=rᵢE(i)</b> at each received point, solve the linear system.</li><li><b>P = Q/E</b>; the roots of E mark the corrupted positions.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== GRAPHS ===================== -->
+<section id="graphs">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">05</span><h2>Graph Theory</h2><span class="notes">Notes 10</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Degrees &amp; handshake</h3>
+      <div class="fml">Σ<sub>v</sub> deg(v) = 2·|E|<br>⟹ the number of odd-degree vertices is even</div>
+      <p class="use"><b>Use:</b> every edge adds 2 to the total degree. First tool for counting edges or arguing about parity.</p>
+    </div>
+    <div class="card">
+      <h3>Complete graph &amp; basics</h3>
+      <div class="fml">Kₙ edges = <span class="frac"><span>n(n−1)</span><span>2</span></span></div>
+      <p class="use"><b>Use:</b> Kₙ connects every pair. Know: connected, components, walk vs path vs cycle, simple graph.</p>
+    </div>
+    <div class="card">
+      <h3>Trees</h3>
+      <div class="fml">connected + acyclic.  |E| = |V| − 1<br>unique path between any two vertices</div>
+      <p class="use"><b>Use:</b> any two of {connected, acyclic, n−1 edges} imply the third. Removing any edge disconnects a tree; adding any edge makes a cycle.</p>
+    </div>
+    <div class="card">
+      <h3>Eulerian walks &amp; tours</h3>
+      <div class="fml">Tour (closed): connected ∧ every vertex even degree<br>Walk (open): exactly 0 or 2 odd-degree vertices</div>
+      <p class="use"><b>Use:</b> "can you trace every edge once?" Count odd-degree vertices: 0 for a closed tour, 2 for an open walk, else impossible.</p>
+    </div>
+    <div class="card">
+      <h3>Hypercube</h3>
+      <div class="fml">n-dim: 2ⁿ vertices (n-bit strings), n·2^(n−1) edges<br>edge ⟺ strings differ in one bit</div>
+      <p class="use"><b>Use:</b> connected and bipartite (color by parity of 1s). Shows up in counting and induction problems.</p>
+    </div>
+    <div class="card">
+      <h3>Planar graphs &amp; Euler</h3>
+      <div class="fml">v − e + f = 2  (connected planar)<br>simple, v ≥ 3:  e ≤ 3v − 6<br>no triangles / bipartite:  e ≤ 2v − 4</div>
+      <p class="use"><b>Use:</b> prove a graph is <b>not</b> planar by violating the edge bound. K₅ and K₃,₃ are the two forbidden cores. f counts faces including the outer one.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Prove this graph property for all graphs of a type."</div>
+    <ol><li><b>Try handshake</b> for edge counts and parity.</li><li><b>Induct on vertices or edges</b> for trees and planar graphs (remove a leaf or an edge, apply IH, add it back).</li></ol>
+    <div class="q">"Is it planar / does an Euler tour exist?"</div>
+    <ol><li><b>Euler tour:</b> check connectivity and count odd-degree vertices.</li><li><b>Planar:</b> test e ≤ 3v−6 (or 2v−4 if bipartite); if it fails, not planar. Or find a K₅ / K₃,₃ structure.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== STABLE MATCHING ===================== -->
+<section id="matching">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">06</span><h2>Stable Matching</h2><span class="notes">Note 11</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Propose &amp; reject (Gale–Shapley)</h3>
+      <p class="use">Each morning every unmatched proposer proposes to their top remaining choice. Each receiver keeps their favorite so far on a string, rejects the rest. Repeat until everyone is matched.</p>
+      <div class="fml">terminates in ≤ n² days, output is a matching</div>
+    </div>
+    <div class="card">
+      <h3>Stability</h3>
+      <div class="fml">no rogue (blocking) pair: no (A,B) who both<br>prefer each other to their assigned partners</div>
+      <p class="use"><b>Use:</b> the algorithm always yields a stable matching. To check stability by hand, look for any pair that would both defect.</p>
+    </div>
+    <div class="card">
+      <h3>Optimality</h3>
+      <div class="fml">proposer-optimal &amp; receiver-pessimal</div>
+      <p class="use"><b>Use:</b> every proposer gets the best partner possible in <i>any</i> stable matching; every receiver gets their worst. The side that proposes wins.</p>
+      <div class="ex"><span class="lbl">Key lemmas</span> Improvement lemma: a receiver's partner only gets better over time. A proposer is never rejected by a valid partner.</div>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Run the algorithm / find the proposer-optimal matching."</div>
+    <ol><li><b>Simulate day by day:</b> proposals to top remaining choice, receivers hold the best.</li><li><b>Stop</b> when no rejections happen; read off the matching.</li></ol>
+    <div class="q">"Is this matching stable? / Prove a property."</div>
+    <ol><li><b>Scan for a rogue pair</b>: two people who prefer each other over their partners.</li><li><b>For proofs</b>, invoke the improvement lemma or proposer-optimality rather than re-deriving them.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== COUNTABILITY ===================== -->
+<section id="countability">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">07</span><h2>Countability &amp; Computability</h2><span class="notes">Notes 12–13</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Cardinality by bijection</h3>
+      <div class="fml">|A| = |B|  ⟺  a bijection A ↔ B exists<br>countable: bijection (or injection) with ℕ</div>
+      <p class="use"><b>Use:</b> to show a set is countable, list it as a sequence or inject into ℕ. ℤ, ℚ, ℕ×ℕ, and any countable union of countable sets are countable.</p>
+    </div>
+    <div class="card">
+      <h3>Cantor diagonalization</h3>
+      <p class="use"><b>Use:</b> prove a set is uncountable. Assume a list of all its elements, then build one that differs from row i in position i, so it is not on the list. Works for ℝ, infinite bit-strings, and the power set of ℕ.</p>
+      <div class="ex"><span class="lbl">Example</span> Reals in (0,1): flip the i-th digit of the i-th listed number to build a real that no row equals.</div>
+    </div>
+    <div class="card">
+      <h3>Halting problem</h3>
+      <div class="fml">TestHalt(P,x) deciding if P halts on x cannot exist</div>
+      <p class="use"><b>Use:</b> the canonical undecidable problem. Proof: build Turing(P) that loops iff TestHalt says P(P) halts, then ask about Turing(Turing) for a contradiction.</p>
+    </div>
+    <div class="card">
+      <h3>Reductions</h3>
+      <p class="use"><b>Use:</b> to show a new problem is undecidable, assume you could solve it, then use that to solve Halting. If solving the new one would solve Halting, it must be undecidable too.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Is this set countable or uncountable?"</div>
+    <ol><li><b>Countable:</b> give an explicit listing or injection into ℕ (finite strings, ℚ, pairs).</li><li><b>Uncountable:</b> set up diagonalization (infinite strings, real numbers, functions ℕ→ℕ, subsets of ℕ).</li></ol>
+    <div class="q">"Is this program-property decidable?"</div>
+    <ol><li><b>Suspect undecidable</b> if it asks about a program's behavior on inputs.</li><li><b>Reduce from Halting:</b> show a halt-decider would follow from a decider for this problem.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== COUNTING ===================== -->
+<section id="counting">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">08</span><h2>Counting (Combinatorics)</h2><span class="notes">Notes 14–15</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Product &amp; sum rules</h3>
+      <div class="fml">sequence of choices: n₁·n₂·…·nₖ<br>disjoint options: n₁ + n₂ + …</div>
+      <p class="use"><b>Use:</b> multiply independent stages, add mutually exclusive cases. The backbone of every counting problem.</p>
+    </div>
+    <div class="card">
+      <h3>Permutations &amp; combinations</h3>
+      <div class="fml">ordered k of n:  <span class="frac"><span>n!</span><span>(n−k)!</span></span><br>unordered k of n:  C(n,k) = <span class="frac"><span>n!</span><span>k!(n−k)!</span></span></div>
+      <p class="use"><b>Use:</b> permutations when order matters, combinations when it does not. "Choose" = C(n,k).</p>
+    </div>
+    <div class="card">
+      <h3>Stars and bars</h3>
+      <div class="fml">x₁+…+xₖ = n,  xᵢ ≥ 0 integers<br>count = C(n + k − 1, k − 1)</div>
+      <p class="use"><b>Use:</b> distributing n identical items into k distinct bins, or counting nonnegative integer solutions. For xᵢ ≥ 1, first give each bin one, then solve for n−k.</p>
+    </div>
+    <div class="card">
+      <h3>Binomial theorem &amp; Pascal</h3>
+      <div class="fml">(x+y)ⁿ = Σ<sub>k</sub> C(n,k) xᵏ y^(n−k)<br>C(n,k) = C(n−1,k−1) + C(n−1,k)</div>
+      <p class="use"><b>Use:</b> expand powers and prove identities. Pascal's rule is the engine of combinatorial (count-two-ways) proofs.</p>
+    </div>
+    <div class="card">
+      <h3>Inclusion-exclusion (counting)</h3>
+      <div class="fml">|A∪B| = |A| + |B| − |A∩B|<br>|A∪B∪C| = Σ|singles| − Σ|pairs| + |A∩B∩C|</div>
+      <p class="use"><b>Use:</b> count a union without double-counting overlaps. Add singles, subtract pairs, add triples, alternating.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"How many ways to ...?"</div>
+    <ol><li><b>Order matter?</b> yes → permutation, no → combination.</li><li><b>Identical items into bins?</b> → stars and bars.</li><li><b>"At least one" / overlaps?</b> → inclusion-exclusion, or count the complement and subtract.</li><li><b>Sanity check</b> on a tiny case.</li></ol>
+    <div class="q">"Prove this identity combinatorially."</div>
+    <ol><li><b>Describe one set</b> that both sides count.</li><li><b>Count it two ways</b>, one per side.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== PROBABILITY ===================== -->
+<section id="probability">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">09</span><h2>Discrete Probability</h2><span class="notes">Notes 16–18</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Sample space &amp; events</h3>
+      <div class="fml">Σ<sub>ω∈Ω</sub> P(ω) = 1,  P(A) = Σ<sub>ω∈A</sub> P(ω)<br>uniform: P(A) = <span class="frac"><span>|A|</span><span>|Ω|</span></span></div>
+      <p class="use"><b>Use:</b> set up Ω first. Uniform spaces turn probability into counting (this unit leans on Unit 08).</p>
+    </div>
+    <div class="card">
+      <h3>Conditional probability</h3>
+      <div class="fml">P(A | B) = <span class="frac"><span>P(A ∩ B)</span><span>P(B)</span></span></div>
+      <p class="use"><b>Use:</b> update probability once you know B happened. Rescales to the world where B is true.</p>
+    </div>
+    <div class="card">
+      <h3>Product (chain) rule</h3>
+      <div class="fml">P(A ∩ B) = P(A)·P(B | A)<br>P(A₁∩…∩Aₙ)=P(A₁)P(A₂|A₁)…P(Aₙ|A₁…Aₙ₋₁)</div>
+      <p class="use"><b>Use:</b> probability of a sequence of dependent steps, like drawing cards without replacement.</p>
+    </div>
+    <div class="card">
+      <h3>Total probability &amp; Bayes</h3>
+      <div class="fml">P(B) = Σ<sub>i</sub> P(B | Aᵢ) P(Aᵢ)   (Aᵢ a partition)<br>P(A | B) = <span class="frac"><span>P(B | A) P(A)</span><span>P(B)</span></span></div>
+      <p class="use"><b>Use:</b> total probability assembles P(B) from cases. Bayes flips a conditional, the key to "given a positive test, what is the chance of disease".</p>
+      <div class="ex"><span class="lbl">Example · Bayes</span> disease 1%, test 99% accurate both ways. P(sick|+) = <span class="frac"><span>.99(.01)</span><span>.99(.01)+.01(.99)</span></span> = 0.5. Low base rate matters.</div>
+    </div>
+    <div class="card">
+      <h3>Independence</h3>
+      <div class="fml">A,B independent ⟺ P(A∩B)=P(A)P(B)<br>⟺ P(A|B)=P(A)</div>
+      <p class="use"><b>Use:</b> lets you multiply. Pairwise independence (every pair) is weaker than mutual independence (every subset).</p>
+    </div>
+    <div class="card">
+      <h3>Union bound &amp; inclusion-exclusion</h3>
+      <div class="fml">P(A∪B) = P(A)+P(B)−P(A∩B)<br>P(∪ Aᵢ) ≤ Σ P(Aᵢ)   (union bound)</div>
+      <p class="use"><b>Use:</b> inclusion-exclusion is exact; the union bound is a quick upper bound when you only need "the chance something goes wrong is small".</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Find the probability of ..."</div>
+    <ol><li><b>Define Ω</b> and whether outcomes are uniform.</li><li><b>Sequence of steps?</b> chain rule. <b>Given information?</b> conditional / Bayes.</li><li><b>"At least one"?</b> use complement or union bound.</li></ol>
+    <div class="q">"Given a positive result, find the chance of the cause."</div>
+    <ol><li><b>Name events</b> and write the known conditionals and base rates.</li><li><b>Total probability</b> for the denominator, then <b>Bayes</b>.</li></ol>
+    <div class="q">"Are these events independent?"</div>
+    <ol><li><b>Test</b> P(A∩B) = P(A)P(B) directly; do not assume from wording.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== RANDOM VARIABLES ===================== -->
+<section id="rvs">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">10</span><h2>Random Variables &amp; Expectation</h2><span class="notes">Notes 19–20</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Expectation &amp; LOTUS</h3>
+      <div class="fml">E[X] = Σ<sub>a</sub> a·P(X=a)<br>E[g(X)] = Σ<sub>a</sub> g(a)·P(X=a)   (LOTUS)</div>
+      <p class="use"><b>Use:</b> the long-run average. LOTUS gives E of a function of X without finding g(X)'s distribution. Tail formula for X∈ℕ: E[X]=Σ<sub>k≥1</sub> P(X≥k).</p>
+    </div>
+    <div class="card">
+      <h3>Linearity of expectation</h3>
+      <div class="fml">E[aX + bY + c] = a·E[X] + b·E[Y] + c</div>
+      <p class="use"><b>Use:</b> the most useful tool in the course. Holds even when X,Y are dependent. Split a hard count into a sum of simple pieces.</p>
+    </div>
+    <div class="card">
+      <h3>Indicator trick</h3>
+      <div class="fml">I<sub>A</sub> = 1 if A happens else 0,  E[I<sub>A</sub>] = P(A)<br>X = Σ I<sub>Aᵢ</sub>  ⟹  E[X] = Σ P(Aᵢ)</div>
+      <p class="use"><b>Use:</b> to find E of a count ("how many fixed points / collisions / empty bins"), write it as a sum of indicators and take E of each.</p>
+      <div class="ex"><span class="lbl">Example · fixed points</span> random permutation of n: let Iᵢ = [i maps to i], P=1/n, so E[# fixed] = n·(1/n) = 1.</div>
+    </div>
+    <div class="card">
+      <h3>Independence of RVs</h3>
+      <div class="fml">X,Y independent ⟺ P(X=a,Y=b)=P(X=a)P(Y=b)<br>then E[XY] = E[X]·E[Y]</div>
+      <p class="use"><b>Use:</b> needed for variances of sums and for products of expectations. Linearity never needs it; products do.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Find the expected number of ..."</div>
+    <ol><li><b>Write X as a sum of indicators</b>, one per item/event.</li><li><b>Find P(each indicator = 1)</b>.</li><li><b>Sum by linearity</b>; dependence does not matter here.</li></ol>
+    <div class="q">"Find E[X] for a named distribution."</div>
+    <ol><li><b>Recognize it</b> (binomial, geometric, Poisson) and quote E from the table.</li><li><b>Or use LOTUS / the tail sum</b> if it is custom.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== VARIANCE ===================== -->
+<section id="variance">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">11</span><h2>Variance, Covariance &amp; Correlation</h2><span class="notes">Notes 21–22</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Variance</h3>
+      <div class="fml">Var(X) = E[(X−μ)²] = E[X²] − (E[X])²<br>SD(X) = √Var(X),   μ = E[X]</div>
+      <p class="use"><b>Use:</b> spread around the mean. The right form is almost always E[X²] − (E[X])²: find E[X²] with LOTUS.</p>
+    </div>
+    <div class="card">
+      <h3>Scaling</h3>
+      <div class="fml">Var(aX + b) = a²·Var(X)</div>
+      <p class="use"><b>Use:</b> shifting by b does not change spread; scaling by a multiplies the variance by a². Note the square, and that +b drops out.</p>
+    </div>
+    <div class="card">
+      <h3>Covariance</h3>
+      <div class="fml">Cov(X,Y) = E[XY] − E[X]E[Y]<br>independent ⟹ Cov = 0  (converse false)</div>
+      <p class="use"><b>Use:</b> measures how X and Y move together. It is the cross term when you expand the variance of a sum.</p>
+    </div>
+    <div class="card">
+      <h3>Variance of a sum</h3>
+      <div class="fml">Var(X+Y) = Var(X) + Var(Y) + 2·Cov(X,Y)<br>independent ⟹ Var(ΣXᵢ) = Σ Var(Xᵢ)</div>
+      <p class="use"><b>Use:</b> variances add only when the parts are independent (or uncorrelated). Otherwise keep the covariance terms, 2·Σ<sub>i&lt;j</sub>Cov(Xᵢ,Xⱼ).</p>
+      <div class="ex"><span class="lbl">Example · binomial</span> X = Σ independent Bernoulli(p). Var(X)=Σ p(1−p)=np(1−p).</div>
+    </div>
+    <div class="card">
+      <h3>Correlation</h3>
+      <div class="fml">ρ(X,Y) = <span class="frac"><span>Cov(X,Y)</span><span>SD(X)·SD(Y)</span></span> ∈ [−1, 1]</div>
+      <p class="use"><b>Use:</b> covariance rescaled to a unit-free number. ±1 means a perfect linear relationship, 0 means uncorrelated.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Find Var(X)."</div>
+    <ol><li><b>E[X²] via LOTUS</b>, then subtract (E[X])².</li><li><b>If X is a sum</b>, check independence: add variances, or add covariances too.</li></ol>
+    <div class="q">"Find Cov or correlation of X and Y."</div>
+    <ol><li><b>Compute E[XY], E[X], E[Y]</b>; Cov = E[XY] − E[X]E[Y].</li><li><b>Divide by SD(X)SD(Y)</b> for correlation.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== CONCENTRATION ===================== -->
+<section id="concentration">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">12</span><h2>Concentration &amp; Law of Large Numbers</h2><span class="notes">Note 23</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Markov's inequality</h3>
+      <div class="fml">X ≥ 0, a &gt; 0:  P(X ≥ a) ≤ <span class="frac"><span>E[X]</span><span>a</span></span></div>
+      <p class="use"><b>Use:</b> a crude upper bound when you only know the mean and X is nonnegative. Weakest of the three, needs the least info.</p>
+    </div>
+    <div class="card">
+      <h3>Chebyshev's inequality</h3>
+      <div class="fml">P(|X − μ| ≥ a) ≤ <span class="frac"><span>Var(X)</span><span>a²</span></span><br>P(|X − μ| ≥ kσ) ≤ <span class="frac"><span>1</span><span>k²</span></span></div>
+      <p class="use"><b>Use:</b> bound the chance of landing far from the mean, using the variance. Tighter than Markov. Works both tails at once.</p>
+    </div>
+    <div class="card">
+      <h3>Law of Large Numbers</h3>
+      <div class="fml">Aₙ = <span class="frac"><span>1</span><span>n</span></span> Σ Xᵢ  (i.i.d., mean μ)<br>P(|Aₙ − μ| ≥ ε) → 0 as n → ∞</div>
+      <p class="use"><b>Use:</b> the sample average converges to the true mean. Proof is just Chebyshev with Var(Aₙ)=σ²/n → 0.</p>
+    </div>
+    <div class="card">
+      <h3>Sample size / confidence</h3>
+      <div class="fml">to get |Aₙ − μ| &lt; ε with prob ≥ 1 − δ:<br>n ≥ <span class="frac"><span>σ²</span><span>ε²·δ</span></span>   (proportions: n ≥ <span class="frac"><span>1</span><span>4ε²δ</span></span>)</div>
+      <p class="use"><b>Use:</b> "how many samples for this accuracy and confidence?" From Chebyshev on Aₙ. For a proportion, σ² ≤ 1/4.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Bound the probability that X is far from its mean."</div>
+    <ol><li><b>Only mean known, X ≥ 0?</b> Markov.</li><li><b>Mean and variance known?</b> Chebyshev (tighter).</li><li><b>Plug in</b> and simplify; state which inequality you used.</li></ol>
+    <div class="q">"How many samples / trials are needed?"</div>
+    <ol><li><b>Identify ε (accuracy) and δ (failure prob)</b>.</li><li><b>Set Var(Aₙ)/ε² ≤ δ</b> and solve n ≥ σ²/(ε²δ).</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== CONTINUOUS ===================== -->
+<section id="continuous">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">13</span><h2>Continuous Probability</h2><span class="notes">Note 24</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>PDF &amp; CDF</h3>
+      <div class="fml">f(x) ≥ 0,  ∫ f = 1<br>P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx<br>F(x) = P(X ≤ x) = ∫<sub>−∞</sub><sup>x</sup> f,   f = F′</div>
+      <p class="use"><b>Use:</b> probability is area under the density. A single point has probability 0. The CDF is the running total; differentiate it to get the density.</p>
+    </div>
+    <div class="card">
+      <h3>Expectation &amp; variance (continuous)</h3>
+      <div class="fml">E[X] = ∫ x·f(x) dx<br>E[g(X)] = ∫ g(x)·f(x) dx<br>Var(X) = E[X²] − (E[X])²</div>
+      <p class="use"><b>Use:</b> same ideas as discrete with sums replaced by integrals. Linearity, LOTUS, and the variance identity all carry over.</p>
+    </div>
+    <div class="card">
+      <h3>Uniform(a, b)</h3>
+      <div class="fml">f = <span class="frac"><span>1</span><span>b−a</span></span>,  E = <span class="frac"><span>a+b</span><span>2</span></span>,  Var = <span class="frac"><span>(b−a)²</span><span>12</span></span></div>
+      <p class="use"><b>Use:</b> every point in [a,b] equally likely. Probability of a sub-interval is its length over (b−a).</p>
+    </div>
+    <div class="card">
+      <h3>Exponential(λ)</h3>
+      <div class="fml">f = λe^(−λx),  x ≥ 0<br>F = 1 − e^(−λx),  E = <span class="frac"><span>1</span><span>λ</span></span>,  Var = <span class="frac"><span>1</span><span>λ²</span></span></div>
+      <p class="use"><b>Use:</b> waiting time for a continuous random event (the continuous cousin of geometric). Memoryless: P(X &gt; s+t | X &gt; s) = P(X &gt; t).</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Given a density, find a probability / E / Var / a constant."</div>
+    <ol><li><b>Normalize:</b> set ∫ f = 1 to solve for any unknown constant.</li><li><b>Probability</b> = integrate f over the range; or use the CDF.</li><li><b>E and Var</b> by the integral formulas; Var = E[X²] − (E[X])².</li></ol>
+    <div class="q">"Waiting-time / memoryless question."</div>
+    <ol><li><b>Model as Exponential(λ)</b>, use F(x)=1−e^(−λx).</li><li><b>Drop the past</b> via memorylessness when it says "given already waited s".</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== GAUSSIAN ===================== -->
+<section id="gaussian">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">14</span><h2>Gaussian Distribution &amp; CLT</h2><span class="notes">Note 25</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Normal distribution</h3>
+      <div class="fml">N(μ, σ²):  f(x) = <span class="frac"><span>1</span><span>σ√(2π)</span></span> e^(−(x−μ)²/(2σ²))<br>E = μ,  Var = σ²</div>
+      <p class="use"><b>Use:</b> the bell curve, and the limit shape of sums of many small effects. Symmetric around μ.</p>
+    </div>
+    <div class="card">
+      <h3>Standardizing</h3>
+      <div class="fml">Z = <span class="frac"><span>X − μ</span><span>σ</span></span> ~ N(0,1)<br>68 / 95 / 99.7 within 1 / 2 / 3 σ</div>
+      <p class="use"><b>Use:</b> convert any normal to the standard normal so you can use the Φ table. The empirical rule gives quick mental estimates.</p>
+    </div>
+    <div class="card">
+      <h3>Central Limit Theorem</h3>
+      <div class="fml">Sₙ = ΣXᵢ (i.i.d., mean μ, var σ²)<br><span class="frac"><span>Sₙ − nμ</span><span>σ√n</span></span> ⟶ N(0,1)<br>sample mean Aₙ ≈ N(μ, σ²/n)</div>
+      <p class="use"><b>Use:</b> approximate probabilities for a sum or average of many i.i.d. variables, whatever their original distribution. The approximation gets better as n grows.</p>
+      <div class="ex"><span class="lbl">Example</span> n coin flips: #heads ≈ N(n/2, n/4). P(heads ≥ k) ≈ P(Z ≥ (k − n/2)/(√n/2)).</div>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Approximate P(sum or average in some range) for large n."</div>
+    <ol><li><b>Find μ and σ²</b> of one Xᵢ, then nμ and nσ² for the sum.</li><li><b>Standardize</b> the boundary: Z = (value − mean)/SD.</li><li><b>Read Φ</b> (or use symmetry and the 68/95/99.7 rule).</li></ol>
+    <div class="q">"Compare Chebyshev vs CLT bounds."</div>
+    <ol><li><b>Chebyshev</b> gives a guaranteed but loose bound.</li><li><b>CLT</b> gives a sharper estimate that is approximate, valid for large n.</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== MARKOV CHAINS ===================== -->
+<section id="markov">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">15</span><h2>Markov Chains</h2><span class="notes">Notes 26–27</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Setup</h3>
+      <div class="fml">states + transition matrix P<br>P<sub>ij</sub> = P(next = j | now = i),  each row sums to 1</div>
+      <p class="use"><b>Use:</b> model a memoryless process where the next step depends only on the current state. Rows are probability distributions.</p>
+    </div>
+    <div class="card">
+      <h3>Evolving the distribution</h3>
+      <div class="fml">π<sub>t+1</sub> = π<sub>t</sub> P   (π a row vector)<br>π<sub>t</sub> = π₀ Pᵗ</div>
+      <p class="use"><b>Use:</b> find where you are after t steps. Multiply the current distribution by P once per step.</p>
+    </div>
+    <div class="card">
+      <h3>Stationary distribution</h3>
+      <div class="fml">π = π P,   Σ πᵢ = 1</div>
+      <p class="use"><b>Use:</b> the long-run fraction of time in each state. Solve the balance equations plus "sums to 1". Unique and reached when the chain is irreducible and aperiodic.</p>
+      <div class="ex"><span class="lbl">Example · 2 states</span> switch probs a (1→2) and b (2→1): stationary π = (b/(a+b), a/(a+b)).</div>
+    </div>
+    <div class="card">
+      <h3>Hitting time (first-step analysis)</h3>
+      <div class="fml">E[Tᵢ] = 1 + Σ<sub>j</sub> P<sub>ij</sub>·E[Tⱼ]<br>(target state has E[T] = 0)</div>
+      <p class="use"><b>Use:</b> expected steps to reach a target. Condition on the first move: one step plus the expected time from wherever you land.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Find the stationary distribution."</div>
+    <ol><li><b>Write π = πP</b> as one equation per state.</li><li><b>Add Σπᵢ = 1</b>, drop one redundant balance equation, solve.</li></ol>
+    <div class="q">"Expected time to reach a state / absorption."</div>
+    <ol><li><b>Set E[T]=0 at the target</b>, variables for the rest.</li><li><b>First-step equations</b> E[Tᵢ]=1+ΣP<sub>ij</sub>E[Tⱼ], solve the linear system.</li></ol>
+    <div class="q">"Distribution after t steps."</div>
+    <ol><li><b>Start from π₀</b>, multiply by P t times (or diagonalize for large t).</li></ol>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== SUMMARY TABLES ===================== -->
+<section id="tables">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">16</span><h2>Summary Tables &amp; Strategy</h2></div>
+  <div class="grid">
+    <div class="card" style="grid-column:1/-1">
+      <h3>Distributions at a glance</h3>
+      <div class="scrollx"><table class="dist">
+        <tr><th>Distribution</th><th>PMF / PDF</th><th>E[X]</th><th>Var(X)</th><th>Models</th></tr>
+        <tr><td>Bernoulli(p)</td><td>P(1)=p, P(0)=1−p</td><td>p</td><td>p(1−p)</td><td>one yes/no trial</td></tr>
+        <tr><td>Binomial(n,p)</td><td>C(n,k) pᵏ(1−p)^(n−k)</td><td>np</td><td>np(1−p)</td><td># successes in n trials</td></tr>
+        <tr><td>Geometric(p)</td><td>(1−p)^(k−1) p</td><td>1/p</td><td>(1−p)/p²</td><td>trials until first success</td></tr>
+        <tr><td>Poisson(λ)</td><td>e^(−λ) λᵏ / k!</td><td>λ</td><td>λ</td><td>rare events in a window</td></tr>
+        <tr><td>Uniform(a,b)</td><td>1/(b−a)</td><td>(a+b)/2</td><td>(b−a)²/12</td><td>equally likely over [a,b]</td></tr>
+        <tr><td>Exponential(λ)</td><td>λe^(−λx)</td><td>1/λ</td><td>1/λ²</td><td>continuous waiting time</td></tr>
+        <tr><td>Normal(μ,σ²)</td><td>bell curve</td><td>μ</td><td>σ²</td><td>sums/averages (CLT)</td></tr>
+      </table></div>
+      <p class="use"><b>Links to remember:</b> Binomial = sum of n Bernoullis. Poisson = limit of Binomial (n large, p small, np = λ). Exponential is the continuous Geometric and is memoryless. Sample mean of anything tends to Normal by the CLT.</p>
+    </div>
+    <div class="card">
+      <h3>Which bound / tool?</h3>
+      <p class="use"><b>Only E[X], X ≥ 0:</b> Markov.<br><b>E and Var known:</b> Chebyshev.<br><b>Large n, want a number:</b> CLT.<br><b>Expected count:</b> indicators + linearity.<br><b>"At least one bad event":</b> union bound.<br><b>Flip a conditional:</b> Bayes.</p>
+    </div>
+    <div class="card">
+      <h3>Expectation vs variance of a sum</h3>
+      <div class="fml">E[ΣXᵢ] = Σ E[Xᵢ]   (always)<br>Var(ΣXᵢ) = Σ Var(Xᵢ)   (independent only)</div>
+      <p class="use"><b>Use:</b> the single most tested contrast. Expectation always adds; variance adds only without correlation, otherwise keep covariance terms.</p>
+    </div>
+    <div class="card">
+      <h3>General exam strategy</h3>
+      <p class="use"><b>Read for the trigger word:</b> "expected" → linearity/indicators, "at least" → complement/union bound, "given" → Bayes, "far from mean" → Chebyshev, "for large n" → CLT.<br><b>Define objects first</b> (Ω, the RV, the events) before computing.<br><b>Show the setup</b>, partial credit lives there.<br><b>Sanity-check</b> with a tiny case and check probabilities stay in [0,1].</p>
+    </div>
+  </div>
+ </div>
+</section>
+
+  <footer>
+    CS 70, Discrete Mathematics and Probability Theory. Cumulative final reference, built from the course notes. Always defer to your professor's stated scope and any provided formula sheet. Print from the button up top for a dense 9-page copy.
+  </footer>
+</main>
+
+<script src="../../assets/js/theme.js?v=1"></script>
+</body>
+</html>
