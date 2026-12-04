@@ -101,6 +101,7 @@
       tab("overview", "Overview") +
       tab("meetings", "Meetings", meetings.length) +
       tab("learned", "Learning log", learnedN) +
+      ((D.glossary || []).length ? tab("glossary", "Glossary", (D.glossary || []).reduce(function (n, g) { return n + g.items.length; }, 0)) : "") +
       tab("reading", "Reading", (D.reading || []).length) +
       tab("presentations", "Presentations", (D.presentations || []).length) +
       tab("todos", "To-dos", open) +
@@ -453,6 +454,39 @@
     }
   }
 
+  // ---------- glossary ----------
+  var gq = "", ggroup = "all";
+  function renderGlossary() {
+    var G = D.glossary || [];
+    var total = G.reduce(function (n, g) { return n + g.items.length; }, 0);
+    app.innerHTML =
+      '<div class="toolbar"><div class="search"><input id="gq" type="search" placeholder="Search terms, like ClinVar or AUROC" aria-label="Search the glossary" value="' + esc(gq) + '"></div>' +
+      '<div class="chiprow" id="gchips">' + [{ group: "all", items: { length: total } }].concat(G).map(function (g) {
+        return '<button type="button" class="chip' + (g.group === ggroup ? " active" : "") + '" data-g="' + esc(g.group) + '">' + esc(g.group === "all" ? "All" : g.group) + " · " + g.items.length + "</button>";
+      }).join("") + "</div></div>" +
+      '<div id="glist"></div>';
+    function draw() {
+      var q = gq.trim().toLowerCase();
+      var h = G.map(function (g) {
+        if (ggroup !== "all" && g.group !== ggroup) return "";
+        var it = g.items.filter(function (x) { return !q || (x.term + " " + x.def).toLowerCase().indexOf(q) !== -1; });
+        if (!it.length) return "";
+        return '<section class="gloss" id="s-g-' + esc(g.group.toLowerCase().replace(/[^a-z0-9]+/g, "-")) + '"><h2 class="sec">' + esc(g.group) + '</h2><dl>' +
+          it.map(function (x) { return "<div><dt>" + esc(x.term) + "</dt><dd>" + md(x.def) + "</dd></div>"; }).join("") + "</dl></section>";
+      }).join("");
+      $("glist").innerHTML = h || '<p class="empty">Nothing matches. Try another word.</p>';
+    }
+    draw();
+    $("gq").addEventListener("input", function () { gq = this.value; draw(); });
+    $("gchips").addEventListener("click", function (e) {
+      var b = e.target.closest(".chip"); if (!b) return;
+      ggroup = b.getAttribute("data-g");
+      this.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("active", c === b); });
+      draw();
+    });
+    setActive("glossary");
+  }
+
   // ---------- router ----------
   function route() {
     var h = (location.hash || "#overview").slice(1).split("/").map(decodeURIComponent);
@@ -463,6 +497,7 @@
       if (h[1] && h[1].indexOf("t:") === 0) { ltopic = h[1].slice(2); renderLearned(); }
       else { if (!h[1]) ltopic = "all"; renderLearned(h[1]); }
     }
+    else if (h[0] === "glossary") { ggroup = h[1] && h[1].indexOf("g:") === 0 ? h[1].slice(2) : "all"; renderGlossary(); }
     else if (h[0] === "todos") { renderTodos(); sub = h[1]; }
     else if (h[0] === "solo") { renderSolo(); }
     else if (h[0] === "presentations") { renderPresentations(); sub = h[1]; }
@@ -504,6 +539,8 @@
     (D.learned || []).forEach(function (x) { if (x.topic && topics.indexOf(x.topic) === -1) topics.push(x.topic); });
     groups.push({ id: "learned", label: "Learning log", n: (D.learned || []).length,
       kids: topics.map(function (t) { return ["#learned/t:" + encodeURIComponent(t), t, (D.learned || []).filter(function (x) { return x.topic === t; }).length]; }) });
+    if ((D.glossary || []).length) groups.push({ id: "glossary", label: "Glossary", n: (D.glossary || []).reduce(function (n, g) { return n + g.items.length; }, 0),
+      kids: D.glossary.map(function (g) { return ["#glossary/g:" + encodeURIComponent(g.group), g.group, g.items.length]; }) });
     var R = D.reading || [];
     var rkids = ["reading", "to-read", "read"].map(function (st) {
       var c = R.filter(function (x) { return (x.status || "to-read") === st; }).length;
