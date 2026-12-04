@@ -15,6 +15,9 @@
         adds or replaces that meeting's transcript in private/transcripts.json
 
     RESEARCH_PASS='...' node tools/research-crypt.mjs show-transcript research/research-001 2026-11-06
+
+    RESEARCH_PASS='old' RESEARCH_NEW_PASS='new' node tools/research-crypt.mjs rekey research/research-001
+        changes the team passphrase for the data and every transcript
 */
 import { webcrypto as c } from "node:crypto";
 import fs from "node:fs";
@@ -84,6 +87,26 @@ try {
     const tx = readJSON(P("private/transcripts.json"));
     if (!tx.items || !tx.items[a]) throw new Error("No transcript for " + a);
     console.log(await decrypt(tx.items[a], pass));
+  } else if (cmd === "rekey") {
+    // RESEARCH_PASS = current passphrase, RESEARCH_NEW_PASS = the new one
+    const np = process.env.RESEARCH_NEW_PASS;
+    if (!np) throw new Error("Set RESEARCH_NEW_PASS to the new passphrase.");
+    const data = await decrypt(readJSON(P("data.enc.json")), pass);
+    const txPath = P("private/transcripts.json");
+    const tx = fs.existsSync(txPath) ? readJSON(txPath) : null;
+    if (tx) await checkPass(tx);
+    const items = {};
+    if (tx) for (const [k, v] of Object.entries(tx.items || {})) items[k] = await decrypt(v, pass);
+    const out = await encrypt(data, np);
+    out.note = "Encrypted project data. Edit data.local.json and re-run encrypt.";
+    fs.writeFileSync(P("data.enc.json"), JSON.stringify(out, null, 2) + "\n");
+    if (tx) {
+      tx.check = await encrypt("team-ok", np);
+      for (const [k, v] of Object.entries(items)) tx.items[k] = await encrypt(v, np);
+      tx.updated = new Date().toISOString();
+      fs.writeFileSync(txPath, JSON.stringify(tx, null, 2) + "\n");
+    }
+    console.log("Re-encrypted the data and " + Object.keys(items).length + " transcript(s) with the new passphrase.");
   } else {
     throw new Error("Unknown command " + cmd);
   }

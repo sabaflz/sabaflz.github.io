@@ -71,9 +71,9 @@
 
   // every to-do: standalone ones plus each meeting's action items
   function allTodos() {
-    var out = (D.todos || []).map(function (t) { return Object.assign({ from: t.from || null }, t); });
+    var out = (D.todos || []).map(function (t, i) { return Object.assign({ from: t.from || null, _ref: "t:" + i }, t); });
     meetings.forEach(function (m) {
-      (m.actions || []).forEach(function (a) { out.push(Object.assign({ from: m.id }, a)); });
+      (m.actions || []).forEach(function (a, i) { out.push(Object.assign({ from: m.id, _ref: "m:" + m.id + ":" + i }, a)); });
     });
     return out;
   }
@@ -225,7 +225,7 @@
       h += "</div>";
     }
     if (m.analysis) h += '<h2 class="sec" id="s-analysis">Analysis · what this means for us</h2><div class="box">' + paras(m.analysis) + "</div>";
-    if (m.actions && m.actions.length) h += '<h2 class="sec" id="s-actions">Action items</h2>' + todoList(m.actions.map(function (a) { return Object.assign({}, a); }), true);
+    if (m.actions && m.actions.length) h += '<h2 class="sec" id="s-actions">Action items</h2>' + todoList(m.actions.map(function (a, i) { return Object.assign({ _ref: "m:" + m.id + ":" + i }, a); }), true);
     if (m.learned && m.learned.length) {
       h += '<h2 class="sec" id="s-learned">What we learned</h2><div class="box"><ul class="points">' + m.learned.map(function (lid) {
         var L = (D.learned || []).filter(function (x) { return x.id === lid; })[0];
@@ -251,7 +251,9 @@
       if (t.due) meta.push("<span>Due " + esc(fmtDate(t.due)) + "</span>");
       if (!hideFrom && t.from) meta.push("<span>From " + fromLabel(t.from) + "</span>");
       if (t.note) meta.push("<span>" + md(t.note) + "</span>");
-      return '<li class="todo' + (t.done ? " done" : "") + '"><span class="tick" role="img" aria-label="' + (t.done ? "Done" : "Not done") + '"></span>' +
+      return '<li class="todo' + (t.done ? " done" : "") + '">' +
+        (t._ref ? '<button type="button" class="tick" data-ref="' + esc(t._ref) + '" aria-pressed="' + !!t.done + '" aria-label="' + (t.done ? "Mark not done: " : "Mark done: ") + esc(t.task.replace(/[*`]/g, "")) + '"></button>'
+          : '<span class="tick" role="img" aria-label="' + (t.done ? "Done" : "Not done") + '"></span>') +
         '<span class="task">' + md(t.task) + "</span>" +
         (meta.length ? '<span class="tmeta">' + meta.join("") + "</span>" : "") + "</li>";
     }).join("") + "</ul>";
@@ -685,6 +687,85 @@
     var r = await gh("PUT", cpath, body, tok);
     if (!r.ok) throw new Error("GitHub didn't accept the save (" + r.status + ").");
   }
+
+  // ---------- checking off to-dos (saved to GitHub, so the whole team sees it) ----------
+  var SS_TOK = "sf_research_tok";
+  var DATA_PATH = "research/" + ID + "/data.enc.json";
+  function findTodo(data, ref) {
+    var p = ref.split(":");
+    if (p[0] === "t") return (data.todos || [])[+p[1]];
+    var m = (data.meetings || []).filter(function (x) { return x.id === p[1]; })[0];
+    return m && (m.actions || [])[+p[2]];
+  }
+  function toast(msg, isErr) {
+    var t = $("rtoast");
+    if (!t) { t = document.createElement("div"); t.id = "rtoast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.className = isErr ? "err" : "";
+    t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, isErr ? 6000 : 2500);
+  }
+  function plannerToken() {
+    var v = ss(SS_TOK) || ss("sf_planner_tok");
+    if (!v) { try { v = localStorage.getItem("sf_planner_tok"); } catch (e) {} }
+    return v;
+  }
+  function askAdmin() {
+    return new Promise(function (resolve, reject) {
+      modal("<h2>Save your check-offs</h2><p>Ticking a to-do saves it for the whole team, so it needs your planner admin password once per tab.</p>" +
+        '<label for="ckPw">Planner admin password</label><input id="ckPw" type="password" autocomplete="current-password">' +
+        '<p class="err" id="ckErr" hidden></p><div class="mrow"><button type="button" class="btn ghost" id="ckNo">Cancel</button><button type="button" class="btn" id="ckGo">Save</button></div>');
+      $("ckPw").focus();
+      var go = async function () {
+        var b = $("ckGo"); b.disabled = true; b.textContent = "Checking…";
+        try { var tok = await getToken($("ckPw").value); ss(SS_TOK, tok); closeModal(); resolve(tok); }
+        catch (e) { b.disabled = false; b.textContent = "Save"; var er = $("ckErr"); er.hidden = false; er.textContent = e.message; }
+      };
+      $("ckGo").onclick = go;
+      $("ckPw").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+      $("ckNo").onclick = function () { closeModal(); reject(new Error("cancelled")); };
+    });
+  }
+  async function saveToggle(ref, done, task) {
+    var team = ss(SS_TEAM);
+    if (!team) throw new Error("Unlock the page again, then retry.");
+    var tok = plannerToken() || await askAdmin();
+    var path = "/repos/" + CFG.owner + "/" + CFG.repo + "/contents/" + DATA_PATH;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      var r = await gh("GET", path + "?ref=" + CFG.branch, null, tok);
+      if (r.status === 401) { ss(SS_TOK, null); tok = await askAdmin(); continue; }
+      if (!r.ok) throw new Error("Couldn't reach GitHub (" + r.status + ").");
+      var j = await r.json();
+      var enc = JSON.parse(td.decode(a2b(j.content)));
+      var data = JSON.parse(await decrypt(enc, team));
+      var item = findTodo(data, ref);
+      if (!item || item.task !== task) throw new Error("This to-do changed since the page loaded. Reload and try again.");
+      item.done = done;
+      var out = await encrypt(JSON.stringify(data), team);
+      out.note = enc.note;
+      var w = await gh("PUT", path, { message: "Research: " + (done ? "done" : "reopened") + " to-do", content: b2a(te.encode(JSON.stringify(out, null, 2) + "\n")), sha: j.sha, branch: CFG.branch }, tok);
+      if (w.ok) return;
+      if (w.status === 409 || w.status === 422) continue;   // someone saved at the same moment: re-read and retry
+      throw new Error("GitHub didn't accept the save (" + w.status + ").");
+    }
+    throw new Error("Couldn't save after a few tries. Reload and try again.");
+  }
+  var saving = Promise.resolve();
+  function toggleTodo(ref) {
+    var item = findTodo(D, ref); if (!item) return;
+    var task = item.task;
+    item.done = !item.done;
+    var done = item.done;
+    route();
+    saving = saving.then(function () { return saveToggle(ref, done, task); }).then(function () {
+      toast(done ? "Checked off. Mobin will see it in about a minute." : "Moved back to open.");
+    }).catch(function (e) {
+      item.done = !done; route();
+      if (e.message !== "cancelled") toast(e.message, true);
+    });
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest(".tick[data-ref]");
+    if (b) toggleTodo(b.getAttribute("data-ref"));
+  });
 
   // ---------- go ----------
   // keep the tabs pinned exactly under the menu bar, whatever its height

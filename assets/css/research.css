@@ -255,3 +255,12 @@ ul.plist .empty{padding:18px}
   .prow{grid-template-columns:12px minmax(0,1fr) 14px; gap:12px; padding:12px 14px}
   .pkind{display:none}
 }
+
+/* clickable check-offs */
+button.tick{padding:0; background:none; cursor:pointer; appearance:none}
+button.tick:hover{border-color:var(--saffron)}
+.todo.done button.tick{background:var(--ok); border-color:var(--ok)}
+#rtoast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:70;
+  background:var(--ink); color:var(--bg); font:500 14.5px var(--body); padding:11px 16px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.25); max-width:min(92vw,520px)}
+#rtoast.err{background:#B3261E; color:#fff}
+#rtoast[hidden]{display:none}
