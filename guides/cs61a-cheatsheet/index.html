@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS 61A Cheat Sheet</title>
+<meta name="description" content="A full-course CS 61A cheat sheet for the cumulative final: Python from functions to generators, Gleam, interpreters, web apps, and SQL, each with a note on when to use it, worked examples, and the question types with steps. Print-ready.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='18' fill='%23E9A400'/><text x='50' y='66' font-size='44' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2316193A'>SF</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --surface2:#F5F6F9;
+  --ink:#16193A; --muted:#555A73; --faint:#7E8298; --line:#D3D6DF;
+  --saffron:#E9A400; --saffron-ink:#7E5600; --saffron-soft:#FBF0D6;
+  --indigo:#2E4C9E; --indigo-soft:#E8ECF8; --good:#1F7A4D; --good-soft:#E4F2EA;
+  --display:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --head:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+/* topbar */
+#topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1.5px solid var(--line)}
+#topbar .nav{display:flex;align-items:center;gap:14px;padding:13px 0}
+#topbar .mark{font:800 20px/1 var(--display);text-decoration:none;letter-spacing:-.02em}
+#topbar .crumbs{font:500 14px var(--body);color:var(--muted);display:flex;gap:8px;align-items:center;min-width:0}
+#topbar .crumbs a{text-decoration:none}
+#topbar .crumbs a:hover{color:var(--saffron-ink)}
+#topbar .crumbs b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .spacer{margin-left:auto}
+.t-btn{font:500 12.5px/1 var(--mono);background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.t-btn:hover{border-color:var(--saffron)}
+
+/* intro */
+.intro{padding:26px 0 2px}
+.intro h1{font:600 clamp(1.7rem,5vw,2.4rem)/1.05 var(--display);margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.intro .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--saffron-ink);margin:0 0 10px}
+.intro p.lede{color:var(--muted);max-width:68ch;margin:.3rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:.82rem}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.unitnav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 2px}
+.unitnav a{font:600 12px var(--head);text-decoration:none;color:var(--muted);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 11px}
+.unitnav a:hover{color:var(--saffron-ink);border-color:var(--saffron)}
+
+/* sections */
+section{padding:16px 0;scroll-margin-top:70px}
+.unit-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--saffron);padding-bottom:6px;margin-bottom:16px}
+.unit-head .num{font-family:var(--mono);font-weight:600;color:var(--saffron-ink);font-size:.95rem}
+.unit-head h2{font-family:var(--head);font-weight:700;font-size:1.4rem;margin:0;letter-spacing:-.01em}
+.unit-head .notes{margin-left:auto;font-size:.74rem;color:var(--faint);font-family:var(--mono)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.card h3{font-family:var(--head);font-size:.98rem;font-weight:600;margin:0 0 6px}
+.card p{margin:.3rem 0;font-size:.9rem}
+.use{color:var(--muted);font-size:.86rem;margin:.35rem 0 0}
+.use b{color:var(--ink);font-weight:600}
+
+.fml{font-family:var(--mono);font-size:.92rem;background:var(--surface2);border-left:3px solid var(--saffron);border-radius:0 7px 7px 0;padding:8px 11px;margin:.45rem 0;overflow-x:auto;line-height:1.7}
+.fml.alt{border-left-color:var(--indigo)}
+.lbl{display:inline-block;font-family:var(--head);font-size:.64rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--saffron-ink);margin-bottom:2px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .35em}
+.frac>span:last-child{padding:0 .35em}
+
+.ex{background:var(--indigo-soft);border:1.5px solid var(--line);border-left:3px solid var(--indigo);border-radius:0 7px 7px 0;padding:9px 12px;margin:.5rem 0;font-size:.88rem}
+.ex .lbl{color:var(--indigo)}
+.ex .fml{background:transparent;border-left:none;padding:4px 0;margin:.25rem 0}
+.exam{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:14px}
+.exam>.lbl{color:var(--good);font-size:.68rem;margin-bottom:8px}
+.exam .q{font-family:var(--head);font-weight:600;font-size:.92rem;margin:.6rem 0 .2rem}
+.exam ol{margin:.15rem 0 .2rem 1.1rem;padding:0;font-size:.87rem;color:var(--muted)}
+.exam ol li{margin:.15rem 0}
+.exam ol li b{color:var(--ink);font-weight:600}
+
+table.dist{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:4px}
+table.dist th,table.dist td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.dist th{background:var(--surface2);font-family:var(--head);font-weight:600}
+table.dist td:first-child{font-weight:600}
+.scrollx{overflow-x:auto}
+.mono{font-family:var(--mono)}
+footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px solid var(--line);margin-top:24px}
+@media (max-width:460px){.unit-head h2{font-size:1.2rem}}
+
+/* print: dense, ~9 pages, light, nothing split awkwardly */
+@media print{
+  @page{size:Letter;margin:0.32in;}
+  html,body{font-size:12.8px;line-height:1.42;background:#fff;color:#000}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  #topbar,.unitnav,.sf-theme-float,.print-btn{display:none !important}
+  .wrap{max-width:none;padding:0}
+  .intro{padding:4px 0 0}
+  .intro .eyebrow{display:none}
+  .intro h1{font-size:1.2rem;margin:0 0 4px}
+  .intro p.lede{font-size:.86rem;margin:.2rem 0;max-width:none}
+  .legend{margin-top:4px;font-size:.74rem;gap:8px}
+  section{padding:4px 0}
+  .unit-head{margin-bottom:6px;padding-bottom:3px;break-after:avoid;page-break-after:avoid}
+  .unit-head h2{font-size:1.05rem}
+  .grid{display:block;column-count:2;column-gap:10px}
+  .card{break-inside:avoid;page-break-inside:avoid;width:100%;margin:0 0 7px;padding:8px 10px;border-radius:9px}
+  .card h3{font-size:.87rem;margin-bottom:3px}
+  .card p,.use{font-size:.82rem;line-height:1.38;margin:.22rem 0 0}
+  .fml{font-size:.8rem;line-height:1.45;padding:5px 8px;margin:.3rem 0}
+  .ex{break-inside:avoid;page-break-inside:avoid;font-size:.8rem;padding:6px 9px;margin:.3rem 0;border-radius:7px}
+  .exam{break-inside:auto;page-break-inside:auto;padding:8px 11px;margin-top:8px;border-radius:9px}
+  .exam .q{font-size:.83rem;margin:.35rem 0 .1rem;break-after:avoid;page-break-after:avoid}
+  .exam ol{font-size:.8rem;line-height:1.4}
+  .exam ol li{break-inside:avoid}
+  #tables .grid{column-count:3;column-gap:9px}
+  #tables .grid>.card:first-child{column-span:all}
+  table.dist{font-size:.76rem}
+  table.dist th,table.dist td{padding:3px 6px}
+  footer{display:none}
+}
+
+/* code blocks keep their line breaks and indentation */
+.fml.code{white-space:pre;line-height:1.5;font-size:.84rem;tab-size:4}
+.card.wide{grid-column:1/-1}
+.ex .fml.code{font-size:.82rem}
+table.dist td{font-family:var(--mono);font-size:.8rem}
+table.dist td:nth-child(2){font-family:var(--body);font-size:.84rem}
+#practice table.dist td{font-family:var(--mono)}
+#practice table.dist td:first-child{font-family:var(--body)}
+@media print{
+  .fml.code{font-size:.72rem;line-height:1.36;white-space:pre-wrap;overflow:visible}
+  .ex .fml.code{font-size:.71rem}
+  .card.wide{column-span:all}
+  table.dist td{font-size:.72rem}
+}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="../../" aria-label="Back to site">SF</a>
+    <div class="crumbs"><a href="../">Study Guides</a> <span>/</span> <b>CS 61A Cheat Sheet</b></div>
+    <span class="spacer"></span>
+    <button type="button" class="t-btn print-btn" onclick="window.print()" aria-label="Print this cheat sheet">print</button>
+    <button type="button" id="themeBtn" class="t-btn" aria-label="Toggle theme">theme</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="intro" id="top">
+    <p class="eyebrow">Reference · cumulative final</p>
+    <h1>CS 61A Final Cheat Sheet</h1>
+    <p class="lede">The whole course in one place, built for the cumulative final on Friday, December 18. Python from functions to generators, then Gleam, interpreters, web apps, and SQL. Each code shape has a one line note on when to reach for it, worked examples sit in the blue boxes, and every unit ends with the question types to expect plus the steps to solve them.</p>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--saffron)"></span>code shape + how to use it</span>
+      <span><span class="dot" style="background:var(--indigo)"></span>worked example</span>
+      <span><span class="dot" style="background:var(--good)"></span>on the exam: question types &amp; steps</span>
+    </div>
+    <nav class="unitnav" aria-label="Jump to unit">
+      <a href="#functions">Functions</a>
+      <a href="#hof">HOFs &amp; Environments</a>
+      <a href="#recursion">Recursion</a>
+      <a href="#sequences">Sequences</a>
+      <a href="#structures">Linked Lists &amp; Trees</a>
+      <a href="#mutation">Mutation</a>
+      <a href="#oop">OOP</a>
+      <a href="#iterators">Iterators &amp; Generators</a>
+      <a href="#efficiency">Efficiency</a>
+      <a href="#gleam">Gleam</a>
+      <a href="#gleamdata">Gleam Data</a>
+      <a href="#interpreters">Interpreters</a>
+      <a href="#apps">Browsers &amp; Apps</a>
+      <a href="#sql">SQL</a>
+      <a href="#practice">Strategy</a>
+    </nav>
+  </section>
+
+<section id="functions">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">01</span><h2>Functions &amp; Control</h2><span class="notes">Lectures 2–3 · MT1</span></div>
+  <div class="grid">
+<div class="card"><h3>Evaluating a call expression</h3><div class="fml code">1. Evaluate the operator      (what function?)
+2. Evaluate the operands, left to right
+3. Apply the function to the argument values</div><p class="use"><b>Use:</b> every WWPD question. Nested calls finish from the inside out: in <span class='mono'>f(g(x))</span>, g runs first and its return value becomes f's argument.</p></div>
+<div class="card"><h3>print vs return</h3><div class="fml code">def f(x):
+    print(x)        # displays, returns None
+
+def g(x):
+    return x        # hands the value back, displays nothing
+
+&gt;&gt;&gt; print(f(1), g(2))
+1
+None 2</div><p class="use"><b>Use:</b> <span class='mono'>print</span> shows text and evaluates to <span class='mono'>None</span>. <span class='mono'>return</span> ends the call immediately. A function with no return gives <span class='mono'>None</span>. The interpreter does not display <span class='mono'>None</span> on its own line, but <span class='mono'>print(None)</span> does.</p></div>
+<div class="card"><h3>Numbers and operators</h3><div class="fml code">7 / 2   -&gt; 3.5     true division, always a float
+7 // 2  -&gt; 3       floor division
+7 % 2   -&gt; 1       remainder
+2 ** 3  -&gt; 8       power
+n % 10  last digit      n // 10  all but last digit</div><p class="use"><b>Use:</b> digit problems. Peel digits with <span class='mono'>% 10</span> and shrink with <span class='mono'>// 10</span> until n is 0.</p></div>
+<div class="card"><h3>Truthiness and short-circuiting</h3><div class="fml code">False values: False, 0, None, '', [], (), {}
+Everything else is true.
+
+A and B  -&gt; A if A is false, otherwise B
+A or B   -&gt; A if A is true,  otherwise B
+not A    -&gt; always True or False</div><p class="use"><b>Use:</b> <span class='mono'>and</span>/<span class='mono'>or</span> return one of their operands, not necessarily a boolean, and stop early. <span class='mono'>0 or 1/0</span> errors, <span class='mono'>1 or 1/0</span> is 1.</p><div class="ex"><span class="lbl">Example</span><div class="fml code">3 and 0 and 1/0   -&gt; 0
+'' or [] or 5     -&gt; 5
+None or False     -&gt; False</div></div></div>
+<div class="card"><h3>if and while</h3><div class="fml code">if cond:
+    ...
+elif other:
+    ...
+else:
+    ...
+
+k = 0
+while k &lt; n:      # check, run body, repeat
+    k = k + 1</div><p class="use"><b>Use:</b> only the first true branch of an if/elif/else runs. A <span class='mono'>return</span> inside a while leaves the whole function. Check that something in the loop body moves toward the exit condition.</p></div>
+<div class="card"><h3>Assignment and names</h3><div class="fml code">x, y = y, x          # right side fully evaluated first
+def f(x, y=10): ...  # default argument
+f(3)   f(3, y=4)</div><p class="use"><b>Use:</b> a def statement binds a name to a function without running the body. The body runs only when called.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"What would Python display?"</div><ol><li><b>Separate what is displayed from what is returned.</b> Write each print output on its own line as it happens.</li><li><b>Evaluate operands first.</b> In <span class='mono'>print(print(1), 2)</span> the inner print displays 1, then the outer displays <span class='mono'>None 2</span>.</li><li><b>At the prompt,</b> a bare expression shows its value unless it is None. Strings show with quotes, print shows them without.</li></ol><div class="q">"Fill in this function using a while loop."</div><ol><li><b>Name the state</b> you update each pass (a counter, a running total, the shrinking n).</li><li><b>Write the exit condition</b> and the update that reaches it.</li><li><b>Trace one small input</b> by hand before moving on.</li></ol></div>
+ </div>
+</section>
+
+<section id="hof">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">02</span><h2>Higher-Order Functions &amp; Environments</h2><span class="notes">Lectures 4–7 · MT1</span></div>
+  <div class="grid">
+<div class="card"><h3>Functions as values</h3><div class="fml code">def make_adder(n):
+    def adder(k):
+        return n + k      # n comes from the parent frame
+    return adder
+
+add3 = make_adder(3)
+add3(4)            -&gt; 7
+make_adder(3)(4)   -&gt; 7</div><p class="use"><b>Use:</b> a function can take functions and return functions. The returned function remembers the frame where it was defined (a closure).</p></div>
+<div class="card"><h3>Lambda expressions</h3><div class="fml code">square = lambda x: x * x
+make_adder = lambda n: lambda k: n + k
+(lambda x, y: x + y)(2, 3)   -&gt; 5</div><p class="use"><b>Use:</b> a lambda is a function with a single return expression and no name of its own. Its parent is the frame where the lambda is evaluated. The body does not run until it is called.</p></div>
+<div class="card"><h3>f vs f() and composing</h3><div class="fml code">f        the function itself
+f()      call it now, use its return value
+f(f(x))  inner call first, feed its result back in
+
+def compose(f, g):
+    return lambda x: f(g(x))</div><p class="use"><b>Use:</b> your MT2 diagnostic miss. Work inside out and write each intermediate value down.</p><div class="ex"><span class="lbl">Example</span><div class="fml code">twice = lambda f: lambda x: f(f(x))
+twice(lambda x: x * 2)(3)   -&gt; (3*2)*2 = 12</div></div></div>
+<div class="card"><h3>Currying</h3><div class="fml code">def curry(f):
+    return lambda x: lambda y: f(x, y)
+
+curry(pow)(2)(5)   -&gt; 32</div><p class="use"><b>Use:</b> turn a two-argument function into a chain of one-argument functions. Count the parentheses pairs: each pair is one call.</p></div>
+<div class="card"><h3>Environment diagram rules</h3><div class="fml code">Call: 1. New frame, labeled f1, f2, ...
+      2. Write the function's name and parent
+         parent = frame where the function was DEFINED
+      3. Bind parameters to argument values
+      4. Run the body in that frame
+Lookup: current frame, then parent, ... then Global.
+Assignment: binds in the CURRENT frame only.</div><p class="use"><b>Use:</b> the parent never depends on where a function is called. A def or lambda inside a call gets that call's frame as parent.</p></div>
+<div class="card"><h3>Functions with no arguments, and state</h3><div class="fml code">def counter():
+    count = [0]
+    def tick():
+        count[0] += 1      # mutate, do not rebind
+        return count[0]
+    return tick</div><p class="use"><b>Use:</b> an inner function can change a mutable object from its parent frame. Plain assignment inside would create a new local name instead.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"Draw the environment diagram / what is the value of ... ?"</div><ol><li><b>Draw Global first</b> with each def bound to a function object labeled with its parent.</li><li><b>For each call</b> open a frame, copy the parent from the function object, bind parameters.</li><li><b>Look names up</b> by walking parents. Write the return value in the frame before closing it.</li></ol><div class="q">"Fill in the blank so the expression evaluates to N."</div><ol><li><b>Count the calls</b> from the parentheses and match them to nested lambdas or defs.</li><li><b>Substitute values</b> one call at a time, inside out.</li></ol></div>
+ </div>
+</section>
+
+<section id="recursion">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">03</span><h2>Recursion &amp; Tree Recursion</h2><span class="notes">Lectures 9–10, 13 · MT2</span></div>
+  <div class="grid">
+<div class="card"><h3>The recipe</h3><div class="fml code">def f(n):
+    if n is smallest:        # base case, no recursive call
+        return answer
+    smaller = f(n reduced)   # trust this is right
+    return combine(n, smaller)</div><p class="use"><b>Use:</b> do not trace the whole stack. Assume the call on the smaller input returns the right answer (the leap of faith), then decide how to use it.</p></div>
+<div class="card"><h3>Digits and counting down</h3><div class="fml code">def sum_digits(n):
+    if n &lt; 10:
+        return n
+    return sum_digits(n // 10) + n % 10
+
+def fact(n):
+    return 1 if n == 0 else n * fact(n - 1)</div><p class="use"><b>Use:</b> one recursive call, shrinking by one step. Check the base case with the smallest legal input.</p></div>
+<div class="card"><h3>Tree recursion: use it or skip it</h3><div class="fml code">def count_subsets(s, total):
+    if total == 0:              # success first
+        return 1
+    if not s or total &lt; 0:      # then failure
+        return 0
+    use  = count_subsets(s[1:], total - s[0])
+    skip = count_subsets(s[1:], total)
+    return use + skip</div><p class="use"><b>Use:</b> any "how many ways", subsets, subsequences, or choices problem. Each element is either included or not. <b>Check success before failure</b>, or you lose answers that finish on the last element.</p></div>
+<div class="card"><h3>Count partitions</h3><div class="fml code">def cp(n, m):          # ways to write n using parts &lt;= m
+    if n == 0:
+        return 1
+    elif n &lt; 0 or m == 0:
+        return 0
+    return cp(n - m, m) + cp(n, m - 1)</div><p class="use"><b>Use:</b> <span class='mono'>cp(n - m, m)</span> uses a part of size m (and may use m again). <span class='mono'>cp(n, m - 1)</span> never uses m. To forbid repeats, move on after using: <span class='mono'>cp(n - m, m - 1)</span>.</p></div>
+<div class="card"><h3>Carrying extra state</h3><div class="fml code">def cp_limited(n, m, k):     # at most k parts
+    if n == 0:
+        return 1
+    elif n &lt; 0 or m == 0 or k == 0:
+        return 0
+    return cp_limited(n - m, m, k - 1) + cp_limited(n, m - 1, k)</div><p class="use"><b>Use:</b> when the rule depends on something earlier (a budget, the previous item, a count), add a parameter and update it in the branch that spends it. A helper function with the extra parameter keeps the original signature.</p></div>
+<div class="card"><h3>Paths and two-way moves</h3><div class="fml code">def paths(m, n):         # grid, moving right or up
+    if m == 1 or n == 1:
+        return 1
+    return paths(m - 1, n) + paths(m, n - 1)</div><p class="use"><b>Use:</b> the last step was one of a few options, so the count is the sum over those options. To return the actual list of answers, build lists: <span class='mono'>[[x] + rest for rest in f(...)]</span>.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"Implement this recursively" (blanks or free response)</div><ol><li><b>Find the base case</b> from the smallest input and the return type (0, 1, [], True).</li><li><b>Decide what shrinks</b>: n // 10, n - 1, s[1:], or the remaining budget.</li><li><b>Write the choices</b> for one step as separate recursive calls.</li><li><b>Combine:</b> add for counting, max/min for best, or/and for exists/all, list concatenation for enumerating.</li></ol><div class="q">"How many ways ..." with a constraint</div><ol><li><b>List the choices</b> at one step.</li><li><b>Thread the constraint</b> as a parameter and stop (return 0) when it is violated.</li><li><b>Order the base cases:</b> success, then failure.</li></ol></div>
+ </div>
+</section>
+
+<section id="sequences">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">04</span><h2>Sequences, Containers &amp; Dictionaries</h2><span class="notes">Lectures 11–13 · MT2</span></div>
+  <div class="grid">
+<div class="card"><h3>Lists, indexing, slicing</h3><div class="fml code">s = [3, 4, 5, 6]
+s[0] -&gt; 3    s[-1] -&gt; 6    len(s) -&gt; 4
+s[1:3] -&gt; [4, 5]     s[1:] -&gt; [4, 5, 6]
+s[:2]  -&gt; [3, 4]     s[::-1] -&gt; reversed copy
+s + [7]  new list    [0] * 3 -&gt; [0, 0, 0]
+5 in s -&gt; True       [1, 2] in [[1, 2], 3] -&gt; True</div><p class="use"><b>Use:</b> a slice always builds a new list, and it never errors on out-of-range bounds. <span class='mono'>s[1:]</span> is "the rest" for recursion on lists.</p></div>
+<div class="card"><h3>for and range</h3><div class="fml code">for x in s: ...
+for i in range(len(s)): ... s[i]
+range(n)      0 .. n-1
+range(a, b)   a .. b-1
+for a, b in [[1, 2], [3, 4]]: ...   # unpacking</div><p class="use"><b>Use:</b> loop over values when you only need items, over indices when you need positions or neighbors (<span class='mono'>s[i]</span> and <span class='mono'>s[i + 1]</span>).</p></div>
+<div class="card"><h3>List comprehensions</h3><div class="fml code">[expr for x in s]
+[expr for x in s if cond]        # filter, then transform
+[x * 2 for x in s]  vs  [x ** 2 for x in s]
+[[x, y] for x in a for y in b]   # nested, left loop outer</div><p class="use"><b>Use:</b> read it right to left: take each x, keep it if cond, produce expr. Check the operator carefully (<span class='mono'>*</span> doubles, <span class='mono'>**</span> squares), a diagnostic miss.</p><div class="ex"><span class="lbl">Example</span><div class="fml code">[x + 1 for x in [1, 2, 3, 4] if x % 2 == 0]   -&gt; [3, 5]</div></div></div>
+<div class="card"><h3>Aggregating</h3><div class="fml code">sum([1, 2, 3]) -&gt; 6        sum([]) -&gt; 0
+max(s)  min(s)             max(s, key=f)
+all([..])  True if every item is true (all([]) -&gt; True)
+any([..])  True if some item is true  (any([]) -&gt; False)
+sorted(s)  new sorted list</div><p class="use"><b>Use:</b> these replace most accumulation loops. <span class='mono'>max(s, key=f)</span> returns the item of s whose f value is largest, not the f value.</p></div>
+<div class="card"><h3>Strings and tuples</h3><div class="fml code">'hello'[1] -&gt; 'e'     'ell' in 'hello' -&gt; True
+'a' + 'b' -&gt; 'ab'     len('abc') -&gt; 3
+t = (3, 4)   t[0]     x, y = t      (5,) one item
+Both are immutable: no item assignment.</div><p class="use"><b>Use:</b> strings slice like lists. Tuples can be dictionary keys, lists cannot.</p></div>
+<div class="card"><h3>Dictionaries</h3><div class="fml code">d = {'a': 1, 'b': 2}
+d['a'] -&gt; 1      d['c'] = 3      'a' in d -&gt; True
+d.get('z') -&gt; None       d.get('z', 0) -&gt; 0
+for k in d: ...          # iterates KEYS
+d.keys()  d.values()  d.items()
+{k: v for k, v in pairs if cond}</div><p class="use"><b>Use:</b> <span class='mono'>in</span> checks keys, not values. Keys must be immutable. <span class='mono'>d[missing]</span> is a KeyError, <span class='mono'>get</span> is the safe lookup.</p><div class="ex"><span class="lbl">Group items</span><div class="fml code">def by_length(words):
+    d = {}
+    for w in words:
+        d[len(w)] = d.get(len(w), []) + [w]
+    return d</div></div></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"Write a one-line comprehension that ..."</div><ol><li><b>Name the source</b> sequence and the loop variable.</li><li><b>Write the filter</b> (if any) after the for.</li><li><b>Write the output expression</b> first in the brackets. Test on a two-item list.</li></ol><div class="q">"Recursion on a list"</div><ol><li><b>Base case:</b> empty list (or one item).</li><li><b>Recurse on <span class='mono'>s[1:]</span></b> and combine with <span class='mono'>s[0]</span>.</li></ol></div>
+ </div>
+</section>
+
+<section id="structures">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">05</span><h2>Linked Lists &amp; Trees</h2><span class="notes">Lectures 13–15 · MT2</span></div>
+  <div class="grid">
+<div class="card"><h3>Data classes</h3><div class="fml code">from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: float
+    y: float
+
+p = Point(3, 4)     p.x -&gt; 3
+isinstance(p, Point) -&gt; True</div><p class="use"><b>Use:</b> a data class builds the constructor from the listed fields. Access fields with a dot.</p></div>
+<div class="card"><h3>Link</h3><div class="fml code">@dataclass
+class Link:
+    first: object
+    rest: object = ()      # another Link, or () for empty
+
+s = Link(3, Link(4, Link(5)))
+s.first -&gt; 3    s.rest.first -&gt; 4    s.rest.rest.rest -&gt; ()</div><p class="use"><b>Use:</b> a linked list is empty <span class='mono'>()</span>, or a first value plus the rest. Test with <span class='mono'>isinstance(s, Link)</span> before touching <span class='mono'>.first</span> or <span class='mono'>.rest</span>.</p></div>
+<div class="card"><h3>Linked list recursion and iteration</h3><div class="fml code">def sum_link(s):
+    if not isinstance(s, Link):
+        return 0
+    return s.first + sum_link(s.rest)
+
+def sum_link(s):
+    total = 0
+    while isinstance(s, Link):
+        total, s = total + s.first, s.rest
+    return total</div><p class="use"><b>Use:</b> same shape as list recursion with <span class='mono'>s.rest</span> in place of <span class='mono'>s[1:]</span>. Always advance one node at a time, skipping with <span class='mono'>s.rest.rest</span> misses overlapping pairs.</p></div>
+<div class="card"><h3>Building new linked lists</h3><div class="fml code">def map_link(f, s):
+    if not isinstance(s, Link):
+        return ()
+    return Link(f(s.first), map_link(f, s.rest))
+
+def filter_link(f, s):
+    if not isinstance(s, Link):
+        return ()
+    rest = filter_link(f, s.rest)
+    return Link(s.first, rest) if f(s.first) else rest</div><p class="use"><b>Use:</b> return <span class='mono'>()</span> at the end and wrap each kept value in a new Link around the recursive result.</p></div>
+<div class="card"><h3>Merging two sorted linked lists</h3><div class="fml code">def merge(s, t):
+    if not isinstance(s, Link):
+        return t
+    if not isinstance(t, Link):
+        return s
+    if s.first &lt;= t.first:
+        return Link(s.first, merge(s.rest, t))
+    return Link(t.first, merge(s, t.rest))</div><p class="use"><b>Use:</b> two-pointer problems. Advance only the side whose first value you used.</p></div>
+<div class="card"><h3>Tree</h3><div class="fml code">@dataclass
+class Tree:
+    label: object
+    branches: list = field(default_factory=list)
+
+def is_leaf(t):
+    return not t.branches
+
+t = Tree(2, [Tree(4), Tree(6, [Tree(8), Tree(10)])])
+t.branches[1].branches[0].label -&gt; 8</div><p class="use"><b>Use:</b> branches is a list of Trees, indexed from 0, so <span class='mono'>branches[1]</span> is the second branch (a diagnostic miss). A leaf has an empty branches list.</p></div>
+<div class="card"><h3>Tree recursion patterns</h3><div class="fml code">def count_leaves(t):
+    if is_leaf(t):
+        return 1
+    return sum([count_leaves(b) for b in t.branches])
+
+def sum_labels(t):
+    return t.label + sum([sum_labels(b) for b in t.branches])
+
+def increment(t):       # build a new tree
+    return Tree(t.label + 1, [increment(b) for b in t.branches])</div><p class="use"><b>Use:</b> handle this node, recurse on every branch with a comprehension, then combine with sum, max, any, or all. Often no explicit base case is needed because a leaf's comprehension is empty.</p></div>
+<div class="card"><h3>Paths from the root</h3><div class="fml code">def print_sums(t, so_far):
+    so_far = so_far + t.label
+    if is_leaf(t):
+        print(so_far)
+    else:
+        for b in t.branches:
+            print_sums(b, so_far)
+
+def paths(t):           # list of root-to-leaf label lists
+    if is_leaf(t):
+        return [[t.label]]
+    return [[t.label] + p for b in t.branches for p in paths(b)]</div><p class="use"><b>Use:</b> pass what you have collected so far down as an argument, or build each path on the way back up by putting this label in front.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"Draw / evaluate this linked list or tree expression."</div><ol><li><b>Draw boxes</b> for each Link or Tree as it is constructed, innermost first.</li><li><b>Follow dots left to right</b>, one step per attribute.</li><li><b>Index branches from 0.</b></li></ol><div class="q">"Implement a function on a tree."</div><ol><li><b>What does one node contribute?</b> Its label, a count of 1, a test.</li><li><b>Recurse on each branch</b> in a list comprehension.</li><li><b>Pick the combiner</b> and check a single leaf gives the right answer.</li></ol></div>
+ </div>
+</section>
+
+<section id="mutation">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">06</span><h2>Mutation</h2><span class="notes">Lectures 18, 25 · MT3</span></div>
+  <div class="grid">
+<div class="card wide"><h3>List methods that mutate</h3><div class="scrollx"><table class="dist"><tr><th>Call</th><th>Effect</th><th>Returns</th></tr><tr><td>s.append(x)</td><td>add x as ONE item at the end</td><td>None</td></tr><tr><td>s.extend(t)</td><td>add each item of t</td><td>None</td></tr><tr><td>s.insert(i, x)</td><td>put x at index i</td><td>None</td></tr><tr><td>s.pop()</td><td>remove the last item</td><td>that item</td></tr><tr><td>s.pop(i)</td><td>remove the item at index i</td><td>that item</td></tr><tr><td>s.remove(x)</td><td>remove the first item equal to x</td><td>None</td></tr><tr><td>s[i] = x</td><td>replace one item</td><td></td></tr><tr><td>s[i:j] = t</td><td>replace a slice with the items of t</td><td></td></tr><tr><td>s += t</td><td>same as extend (mutates s)</td><td></td></tr></table></div><p class="use"><b>Use:</b> the mutating methods return <span class='mono'>None</span> (except pop). <span class='mono'>s = s.append(3)</span> loses the list. <span class='mono'>s = s + t</span> builds a NEW list, <span class='mono'>s += t</span> changes the old one.</p></div>
+<div class="card"><h3>Aliasing vs copying</h3><div class="fml code">a = [1, 2, 3]
+b = a           # same list, two names
+c = a[:]        # new list (also list(a), [x for x in a])
+a.append(4)
+b -&gt; [1, 2, 3, 4]      c -&gt; [1, 2, 3]</div><p class="use"><b>Use:</b> assignment never copies. A slice, <span class='mono'>list()</span>, or a comprehension makes a shallow copy: the outer list is new, nested lists inside are still shared.</p></div>
+<div class="card"><h3>is vs ==</h3><div class="fml code">a = [1, 2];  b = [1, 2];  c = a
+a == b -&gt; True     same contents
+a is b -&gt; False    different objects
+a is c -&gt; True     same object</div><p class="use"><b>Use:</b> <span class='mono'>==</span> compares values, <span class='mono'>is</span> compares identity. Changing one name's list affects another name only when they are the same object.</p></div>
+<div class="card"><h3>append vs extend with nesting</h3><div class="fml code">s = [1, 2];  t = [3, 4]
+s.append(t)   -&gt; [1, 2, [3, 4]]     # t itself is inside
+t.append(5)   -&gt; s is [1, 2, [3, 4, 5]]
+s.extend(t)   -&gt; adds 3, 4, 5 as separate items</div><p class="use"><b>Use:</b> in box-and-pointer diagrams, append stores an arrow to the same list, extend copies the item arrows.</p></div>
+<div class="card"><h3>Mutating inside a function</h3><div class="fml code">def add_one(s):
+    s.append(1)      # caller sees this
+
+def rebind(s):
+    s = s + [1]      # new list, caller sees nothing</div><p class="use"><b>Use:</b> the parameter is another name for the caller's list. Methods and item assignment change it, plain <span class='mono'>s = ...</span> only rebinds the local name.</p></div>
+<div class="card"><h3>Dictionaries mutate too</h3><div class="fml code">d = {}
+d['k'] = 1          d['k'] += 1
+d.pop('k') -&gt; 2     del d['k']</div><p class="use"><b>Use:</b> a dict passed to a function or stored in two names is shared the same way a list is. Do not add or remove keys while looping over the dict.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"Draw the box-and-pointer diagram / what does this print?"</div><ol><li><b>One box row per list object.</b> Names and list slots hold arrows to objects.</li><li><b>For each line ask:</b> does it build a new list (slice, +, list(), comprehension) or change an existing one (method, item assignment, +=)?</li><li><b>Redraw only what changed</b> and read the final values off the diagram.</li></ol><div class="q">"Mutate the list in place" vs "return a new list"</div><ol><li><b>In place:</b> use methods or index assignment, usually return None.</li><li><b>New list:</b> never call a mutating method on the input.</li></ol></div>
+ </div>
+</section>
+
+<section id="oop">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">07</span><h2>Classes, Attributes &amp; Inheritance</h2><span class="notes">Lectures 19–21 · MT3</span></div>
+  <div class="grid">
+<div class="card"><h3>Class statement</h3><div class="fml code">class Ticket:
+    price = 12                     # class attribute, shared
+
+    def __init__(self, holder):
+        self.holder = holder       # instance attribute
+
+    def cost(self, count):
+        return self.price * count
+
+a = Ticket('Ada')      # runs __init__ with self = new object
+a.cost(2) -&gt; 24        # same as Ticket.cost(a, 2)</div><p class="use"><b>Use:</b> calling the class makes a new instance and passes it to <span class='mono'>__init__</span> as self. A method call through an instance fills in self automatically.</p></div>
+<div class="card"><h3>Attribute lookup</h3><div class="fml code">obj.name:
+  1. the instance's own attributes
+  2. its class
+  3. each base class, going up
+  first match wins, otherwise AttributeError</div><p class="use"><b>Use:</b> reading falls through to the class. <b>Assigning</b> with <span class='mono'>obj.name = v</span> always writes on the instance, <span class='mono'>Class.name = v</span> writes on the class.</p></div>
+<div class="card"><h3>Instance vs class assignment</h3><div class="fml code">a = Ticket('Ada');  b = Ticket('Bo')
+Ticket.price = 15    # a.price 15, b.price 15
+b.price = 5          # only b; a.price still 15
+Ticket.price = 20    # a.price 20, b.price 5</div><p class="use"><b>Use:</b> once an instance has its own attribute, class changes no longer show through it. Classic trap: <span class='mono'>self.total = self.total + 1</span> reads the class value but writes an instance attribute. To update shared state write <span class='mono'>Visit.total += 1</span>.</p></div>
+<div class="card"><h3>Inheritance and overriding</h3><div class="fml code">class RushTicket(Ticket):
+    price = 20
+    fee = 3
+
+    def cost(self, count):
+        return super().cost(count) + self.fee
+
+r = RushTicket('Ada')
+r.cost(2) -&gt; 20 * 2 + 3 = 43
+isinstance(r, Ticket) -&gt; True</div><p class="use"><b>Use:</b> a subclass inherits everything it does not override. <span class='mono'>super().cost(count)</span> (or <span class='mono'>Ticket.cost(self, count)</span>) runs the base version, but <span class='mono'>self</span> is still the subclass instance, so <span class='mono'>self.price</span> finds 20.</p></div>
+<div class="card"><h3>super().__init__</h3><div class="fml code">class Pet:
+    def __init__(self, name):
+        self.name = name
+
+class Dog(Pet):
+    def __init__(self, name, tricks):
+        super().__init__(name)
+        self.tricks = tricks</div><p class="use"><b>Use:</b> if a subclass defines its own <span class='mono'>__init__</span>, the base one does not run unless you call it.</p></div>
+<div class="card"><h3>__str__, __repr__, and friends</h3><div class="fml code">def __str__(self):  return 'text for print()'
+def __repr__(self): return 'text shown at the prompt'
+
+print(x) uses __str__      &gt;&gt;&gt; x uses __repr__
+getattr(a, 'holder')   hasattr(a, 'seat')</div><p class="use"><b>Use:</b> WWPD with objects. Lists display their items with repr. If only <span class='mono'>__repr__</span> exists, print uses it too.</p></div>
+<div class="card"><h3>Is-a vs has-a</h3><div class="fml code">class Booth:
+    def __init__(self):
+        self.sold = []          # has tickets
+    def sell(self, holder, kind=Ticket):
+        t = kind(holder)        # classes are values
+        self.sold.append(t)
+        return t</div><p class="use"><b>Use:</b> inherit when one thing is a kind of another, store an attribute when one thing owns another. Give each instance its own list in <span class='mono'>__init__</span>, a list as a class attribute is shared by all.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"What would Python display?" with classes</div><ol><li><b>Track three places:</b> each instance's attributes, each class's attributes, and the inheritance chain.</li><li><b>For each dot,</b> walk instance, class, base classes.</li><li><b>For each method call,</b> note which object self is. It stays the same through super().</li></ol><div class="q">"Implement this class / subclass."</div><ol><li><b>Per-object data</b> goes in <span class='mono'>__init__</span> on self, shared constants at class level.</li><li><b>Reuse the base method</b> with super() and add only the difference.</li><li><b>Check the doctest</b> for exact strings and return values.</li></ol></div>
+ </div>
+</section>
+
+<section id="iterators">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">08</span><h2>Iterators &amp; Generators</h2><span class="notes">Lectures 22–23 · MT3</span></div>
+  <div class="grid">
+<div class="card"><h3>iter and next</h3><div class="fml code">s = [3, 4, 5]
+t = iter(s)
+next(t) -&gt; 3     next(t) -&gt; 4
+list(t) -&gt; [5]   list(t) -&gt; []     # used up
+next(t) -&gt; StopIteration</div><p class="use"><b>Use:</b> an iterable (list, range, dict, string) can make iterators. An iterator is one pass with a position, and <span class='mono'>iter(t)</span> on an iterator returns the same iterator. Two iterators over one list advance separately.</p></div>
+<div class="card"><h3>Lazy built-ins</h3><div class="fml code">map(f, s)     filter(f, s)     zip(s, t)     reversed(s)
+m = map(double, [3, 5, 7])     # nothing computed yet
+next(m)                        # computes one item
+list(zip([1, 2], 'ab')) -&gt; [(1, 'a'), (2, 'b')]</div><p class="use"><b>Use:</b> these return iterators. Work happens only when a value is requested, and a for loop or list() drains them. Mutating the underlying list before draining changes what comes out.</p></div>
+<div class="card"><h3>Generator functions</h3><div class="fml code">def evens(n):
+    k = 0
+    while k &lt; n:
+        yield k        # pause here, hand k out
+        k += 2
+
+g = evens(5)           # body has NOT started
+next(g) -&gt; 0   next(g) -&gt; 2   list(g) -&gt; [4]</div><p class="use"><b>Use:</b> calling a generator function returns a generator without running the body. Each next runs until the following yield. Reaching the end or a return raises StopIteration.</p></div>
+<div class="card"><h3>yield vs yield from</h3><div class="fml code">yield x            hand out ONE value, x
+yield from it      hand out EVERY value of iterable it
+
+yield from [1, 2]   same as   for v in [1, 2]: yield v</div><p class="use"><b>Use:</b> recursive generators need <span class='mono'>yield from recursive_call(...)</span>. A bare <span class='mono'>yield recursive_call(...)</span> yields a generator object, not its values.</p></div>
+<div class="card"><h3>Recursive generators</h3><div class="fml code">def tree_labels(t):         # preorder
+    yield t.label
+    for b in t.branches:
+        yield from tree_labels(b)
+
+def squares(total, k):      # lists of squares &gt;= k*k summing to total
+    if total == k * k:
+        yield [k * k]
+    elif total &gt; k * k:
+        for s in squares(total - k * k, k):
+            yield s + [k * k]
+        yield from squares(total, k + 1)</div><p class="use"><b>Use:</b> tree recursion where you yield each answer instead of counting. Loop over the recursive results when you must change each one, use yield from when you pass them through unchanged.</p></div>
+<div class="card"><h3>Generator WWPD checklist</h3><div class="fml code">def g():
+    print('a')
+    yield 1
+    print('b')
+    yield 2
+
+t = g()        # prints nothing
+next(t)        # prints a, returns 1
+next(t)        # prints b, returns 2</div><p class="use"><b>Use:</b> prints between yields happen on the next request, not when the generator is created. A for loop over a generator calls next until it is exhausted.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"What would Python display?" with iterators or generators</div><ol><li><b>Mark each iterator's position</b> with an arrow and move it on every next.</li><li><b>Shared or separate?</b> Two names for one iterator share the arrow.</li><li><b>Run generator code</b> only up to the next yield.</li></ol><div class="q">"Write a generator that yields all ..."</div><ol><li><b>Write the counting version</b> in your head first (use it or skip it).</li><li><b>Replace return-a-count</b> with yielding each result.</li><li><b>Use yield from</b> for recursive results you do not modify, a for loop when you add to each.</li></ol></div>
+ </div>
+</section>
+
+<section id="efficiency">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">09</span><h2>Efficiency</h2><span class="notes">Lecture 24 · MT3</span></div>
+  <div class="grid">
+<div class="card"><h3>Memoization</h3><div class="fml code">def memo(f):
+    cache = {}
+    def memoized(n):
+        if n not in cache:
+            cache[n] = f(n)
+        return cache[n]
+    return memoized
+
+fib = memo(fib)     # recursive calls now hit the cache</div><p class="use"><b>Use:</b> when a tree-recursive function repeats the same arguments. Each distinct input is computed once. Rebinding the same name matters, because the recursive calls inside look that name up.</p></div>
+<div class="card"><h3>Orders of growth</h3><div class="scrollx"><table class="dist"><tr><th>Growth</th><th>Pattern</th><th>Example</th></tr><tr><td>Constant</td><td>fixed work</td><td>s[0], d[k], append</td></tr><tr><td>Logarithmic</td><td>halve the problem each step</td><td>exp_fast, binary search</td></tr><tr><td>Linear</td><td>one pass, or n - 1 recursion</td><td>sum, x in list, fact</td></tr><tr><td>Quadratic</td><td>nested loops over n</td><td>all pairs, has_duplicate</td></tr><tr><td>Exponential</td><td>two+ recursive calls on n - 1</td><td>plain fib, subsets</td></tr></table></div><p class="use"><b>Use:</b> ask how the number of steps changes when n doubles: +1 step is logarithmic, doubles is linear, quadruples is quadratic, squares is exponential.</p></div>
+<div class="card"><h3>Fast exponentiation</h3><div class="fml code">def exp_fast(b, n):
+    if n == 0:
+        return 1
+    elif n % 2 == 0:
+        half = exp_fast(b, n // 2)
+        return half * half
+    return b * exp_fast(b, n - 1)</div><p class="use"><b>Use:</b> the model for logarithmic time. Compute the half once and reuse it, calling it twice would be linear again.</p></div>
+<div class="card"><h3>Counting calls</h3><div class="fml code">fib(5) without memo: 15 calls
+with memo: one computation per n from 0 to 5</div><p class="use"><b>Use:</b> draw the call tree for a small input and count nodes. Slicing <span class='mono'>s[1:]</span> copies the list, so recursion that slices every step does linear work per call.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"What is the order of growth of ...?"</div><ol><li><b>Loops:</b> multiply the iteration counts of nested loops, add sequential ones.</li><li><b>Recursion:</b> how many calls are made and how much the input shrinks each time.</li><li><b>Hidden costs:</b> <span class='mono'>in</span> on a list, slicing, and <span class='mono'>sum</span> are linear.</li></ol><div class="q">"Add memoization."</div><ol><li><b>Check the cache first,</b> store before returning.</li><li><b>Key</b> on every argument that changes the answer.</li></ol></div>
+ </div>
+</section>
+
+<section id="gleam">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">10</span><h2>Gleam: Functional Programming</h2><span class="notes">Lecture 27 · Final</span></div>
+  <div class="grid">
+<div class="card"><h3>Functions and types</h3><div class="fml code">pub fn main() {
+  echo sum_squares(3, 4)
+}
+
+fn sum_squares(x: Int, y: Int) -&gt; Int {
+  square(x) + square(y)      // last expression is the result
+}
+
+fn square(z: Int) -&gt; Int {
+  z * z
+}</div><p class="use"><b>Use:</b> no return keyword, the value of the last expression is returned. Every parameter and result has a type. <span class='mono'>echo</span> prints a value. Comments start with <span class='mono'>//</span>.</p></div>
+<div class="card"><h3>Operators that differ from Python</h3><div class="fml code">Int:    +  -  *  /  %         5 / 2 -&gt; 2
+Float:  +. -. *. /.           1.5 +. 2.0
+String: "a" &lt;&gt; "b"            (double quotes only)
+Bool:   True False  &amp;&amp;  ||  !
+Compare: ==  !=  &lt;  &gt;  &lt;=  &gt;=  (Float: &lt;. &gt;. &lt;=. &gt;=.)
+int.to_string(3)   int.to_float(3)</div><p class="use"><b>Use:</b> Ints and Floats never mix, convert first. <span class='mono'>/</span> on Ints is integer division. Use braces, not parentheses, to group: <span class='mono'>{ f - 32 } * 5 / 9</span>.</p></div>
+<div class="card"><h3>let, immutability, shadowing</h3><div class="fml code">let x = 3
+let f = fn() { x }
+let x = 4         // a NEW x, the old one is unchanged
+echo f()          // 3
+echo x            // 4</div><p class="use"><b>Use:</b> nothing is ever modified. A second <span class='mono'>let</span> with the same name shadows the first for the code after it. Functions keep the value they captured.</p></div>
+<div class="card"><h3>case replaces if</h3><div class="fml code">fn amount(n: Int) -&gt; String {
+  case n {
+    _ if n &lt; 0 -&gt; "negative"     // guard
+    0 -&gt; "none"
+    1 -&gt; "one"
+    2 | 3 | 4 -&gt; "few"           // alternatives
+    _ -&gt; "many"                  // catch-all
+  }
+}
+
+case x &gt; 3 { True -&gt; "big"  False -&gt; "not big" }</div><p class="use"><b>Use:</b> there is no if statement. Patterns are tried top to bottom and the first match wins. The arms must cover every possibility and all produce the same type. A case is an expression, so it has a value.</p></div>
+<div class="card"><h3>Anonymous and higher-order functions</h3><div class="fml code">fn make_adder(n: Int) -&gt; fn(Int) -&gt; Int {
+  fn(k) { n + k }
+}
+
+fn twice(f: fn(t) -&gt; t, x: t) -&gt; t {     // t is a type variable
+  f(f(x))
+}
+
+make_adder(3)(4)                 // 7
+twice(fn(s) { s &lt;&gt; "!" }, "hi")  // "hi!!"</div><p class="use"><b>Use:</b> <span class='mono'>fn(k) { ... }</span> is Gleam's lambda. A lowercase type name like <span class='mono'>t</span> means "any type, the same one everywhere it appears".</p></div>
+<div class="card"><h3>Recursion instead of loops</h3><div class="fml code">fn sum_first(n: Int) -&gt; Int {
+  case n {
+    0 -&gt; 0
+    _ -&gt; n + sum_first(n - 1)
+  }
+}</div><p class="use"><b>Use:</b> Gleam has no while or for. Every loop is a recursive function with a case for the stopping condition.</p></div>
+<div class="card"><h3>Tail recursion with an accumulator</h3><div class="fml code">fn sum_first(n: Int) -&gt; Int {
+  sum_from(n, 1, 0)
+}
+
+fn sum_from(n: Int, k: Int, total: Int) -&gt; Int {
+  case k &gt; n {
+    True -&gt; total
+    False -&gt; sum_from(n, k + 1, total + k)   // nothing left to do after
+  }
+}</div><p class="use"><b>Use:</b> a call is a tail call when it is the last thing the function does. Carry the running answer in a parameter so no work waits on the recursive call, which lets it run in constant space like a loop. <span class='mono'>n + f(n - 1)</span> is not a tail call because the addition happens after.</p></div>
+<div class="card"><h3>Pipe</h3><div class="fml code">x |&gt; f          same as  f(x)
+x |&gt; f(y)       same as  f(x, y)
+[1, 2, 3] |&gt; list.map(fn(n) { n * 2 }) |&gt; int.sum</div><p class="use"><b>Use:</b> passes the left value as the first argument of the right call, so a chain reads top to bottom.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"What does this Gleam program print?"</div><ol><li><b>Evaluate the last expression</b> of each function body as its result.</li><li><b>Resolve each name</b> to the nearest earlier let (shadowing), and captured values stay fixed.</li><li><b>Walk case arms in order</b> and stop at the first match.</li></ol><div class="q">"Translate this Python function to Gleam."</div><ol><li><b>if/elif/else becomes case.</b></li><li><b>Loop becomes a recursive helper</b> whose parameters are the loop variables.</li><li><b>Add types</b> to every parameter and the result, and use <span class='mono'>&lt;&gt;</span> for strings.</li></ol></div>
+ </div>
+</section>
+
+<section id="gleamdata">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">11</span><h2>Gleam: Lists, Algebraic Data Types &amp; Immutable Data</h2><span class="notes">Lectures 27–29 · Final</span></div>
+  <div class="grid">
+<div class="card"><h3>Lists and list patterns</h3><div class="fml code">let s = [5, 7, 9]
+let t = [1, 3, ..s]          // prepend, s is unchanged
+
+fn sum(s: List(Int)) -&gt; Int {
+  case s {
+    [] -&gt; 0
+    [first, ..rest] -&gt; first + sum(rest)
+  }
+}</div><p class="use"><b>Use:</b> a Gleam list is a linked list: all items one type, cheap to add at the front, no indexing. <span class='mono'>[first, ..rest]</span> is the same split as <span class='mono'>s.first</span> / <span class='mono'>s.rest</span>.</p></div>
+<div class="card"><h3>More patterns</h3><div class="fml code">[]                       empty
+[_]                      exactly one item
+[a, b]                   exactly two
+[a, b] if a &lt; b          with a guard
+[4, ..]                  starts with 4
+[first, second, ..]      at least two
+[] | [_]                 either pattern
+_                        anything</div><p class="use"><b>Use:</b> <span class='mono'>_</span> matches without naming. Order matters, put specific patterns above general ones.</p><div class="ex"><span class="lbl">Example</span><div class="fml code">fn sorted(s: List(Int)) -&gt; Bool {
+  case s {
+    [] | [_] -&gt; True
+    [first, second, ..] if first &gt; second -&gt; False
+    [_, ..rest] -&gt; sorted(rest)
+  }
+}</div></div></div>
+<div class="card"><h3>Standard library on lists</h3><div class="fml code">import gleam/list
+import gleam/int
+
+list.map(s, f)        list.filter(s, f)
+list.fold(s, 0, fn(acc, x) { acc + x })
+list.length(s)        list.reverse(s)
+list.append(a, b)     list.flatten([a, b])
+list.first(s) -&gt; Ok(x) or Error(Nil)
+int.sum(s)</div><p class="use"><b>Use:</b> the list comes first, then the function. <span class='mono'>fold</span> is the accumulator loop: start value, then a function of (running total, item).</p></div>
+<div class="card"><h3>Custom types (algebraic data types)</h3><div class="fml code">type Point {
+  Point(x: Int, y: Int)          // one variant with fields
+}
+
+type Delivery {                  // several variants
+  Pickup
+  Mail(address: String)
+  Locker(number: Int, floor: Int)
+}
+
+let p = Point(3, 4)      p.x + p.y   // 7</div><p class="use"><b>Use:</b> a value of the type is exactly one of its variants. Model "one of these shapes" as variants so impossible combinations cannot be built. Dot access works when the field exists on every variant.</p></div>
+<div class="card"><h3>Matching on variants</h3><div class="fml code">fn where(d: Delivery) -&gt; String {
+  case d {
+    Pickup -&gt; "at the counter"
+    Mail(address) -&gt; "mailed to " &lt;&gt; address
+    Locker(n, floor) -&gt; "locker " &lt;&gt; int.to_string(n)
+  }
+}</div><p class="use"><b>Use:</b> one arm per variant, pulling the fields out by position. The compiler rejects a case that misses a variant.</p></div>
+<div class="card"><h3>Recursive types: Tree</h3><div class="fml code">type Tree(a) {
+  Tree(label: a, branches: List(Tree(a)))
+}
+
+fn total(t: Tree(Int)) -&gt; Int {
+  t.label + int.sum(list.map(t.branches, total))
+}</div><p class="use"><b>Use:</b> same shape as the Python Tree: handle the label, map the function over the branches, combine.</p></div>
+<div class="card"><h3>Result instead of None or errors</h3><div class="fml code">list.first([7, 8]) -&gt; Ok(7)
+list.first([])     -&gt; Error(Nil)
+
+fn withdraw(balance: Int, amount: Int) -&gt; Result(Int, BankError) {
+  case amount &gt; balance {
+    True -&gt; Error(NotEnough(amount - balance))
+    False -&gt; Ok(balance - amount)
+  }
+}
+
+case list.first(s) { Ok(x) -&gt; x * 2  Error(_) -&gt; 0 }</div><p class="use"><b>Use:</b> a function that can fail returns <span class='mono'>Ok(value)</span> or <span class='mono'>Error(reason)</span>, and the caller must handle both with case.</p></div>
+<div class="card"><h3>Tuples, records, dict</h3><div class="fml code">let pair = #(3, "three")        pair.0 -&gt; 3
+let #(a, b) = pair
+
+let spring = Course(..fall, term: "Spring")   // copy with one change
+
+import gleam/dict
+let d = dict.from_list([#("ada", 36)])
+dict.get(d, "ada")   -&gt; Ok(36)
+dict.get(d, "bo")    -&gt; Error(Nil)
+let d2 = dict.insert(d, "bo", 41)    // d is unchanged</div><p class="use"><b>Use:</b> every "update" returns a new value and leaves the old one as it was. <span class='mono'>dict.get</span> returns a Result, never a bare value.</p></div>
+<div class="card"><h3>Carrying state without mutation</h3><div class="fml code">fn tally(words: List(String)) -&gt; Dict(String, Int) {
+  tally_into(words, dict.new())
+}
+
+fn tally_into(words, counts) {
+  case words {
+    [] -&gt; counts
+    [w, ..rest] -&gt;
+      case dict.get(counts, w) {
+        Ok(n) -&gt; tally_into(rest, dict.insert(counts, w, n + 1))
+        Error(_) -&gt; tally_into(rest, dict.insert(counts, w, 1))
+      }
+  }
+}</div><p class="use"><b>Use:</b> pass the dictionary so far as a parameter and hand the new one to the next call. This is the pattern for any Python loop that mutated a list or dict.</p></div>
+<div class="card"><h3>Memoizing without mutation</h3><div class="fml code">fn ways_memo(n: Int, cache: Cache) -&gt; #(Int, Cache) {
+  case dict.get(cache, n) {
+    Ok(answer) -&gt; #(answer, cache)
+    Error(_) -&gt;
+      case n &lt; 3 {
+        True -&gt; #(1, cache)
+        False -&gt; {
+          let #(a, cache) = ways_memo(n - 1, cache)
+          let #(b, cache) = ways_memo(n - 3, cache)
+          #(a + b, dict.insert(cache, n, a + b))
+        }
+      }
+  }
+}</div><p class="use"><b>Use:</b> return the answer together with the updated cache and thread that cache into the next call. <span class='mono'>@external(javascript, "./file.mjs", "name")</span> declares a function implemented in JavaScript when real mutation is needed.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"Implement this function on a Gleam list."</div><ol><li><b>case on the list</b> with <span class='mono'>[]</span> and <span class='mono'>[first, ..rest]</span>.</li><li><b>Recurse on rest</b> and build the result with <span class='mono'>[x, ..recursive_result]</span>.</li><li><b>Need a running value?</b> Add an accumulator parameter and a helper.</li></ol><div class="q">"Define a type for ... and a function over it."</div><ol><li><b>One variant per alternative</b>, fields only where that alternative has data.</li><li><b>Function = one case arm per variant.</b></li><li><b>Can it fail?</b> Return a Result and match Ok and Error at the call site.</li></ol></div>
+ </div>
+</section>
+
+<section id="interpreters">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">12</span><h2>Interpreters</h2><span class="notes">Lecture 30 · Final</span></div>
+  <div class="grid">
+<div class="card"><h3>From text to value</h3><div class="fml code">source code      "1 + 2 * x"
+      |  parsing
+syntax tree      add(1, mul(2, x))
+      |  analysis: names defined? types match?
+checked tree
+      |  execution
+result</div><p class="use"><b>Use:</b> an interpreter is a program that runs programs. Parsing turns characters into a tree, evaluation walks the tree.</p></div>
+<div class="card"><h3>Programs as data</h3><div class="fml code">type Expr {
+  Num(Int)
+  Var(String)
+  Binary(op: Op, left: Expr, right: Expr)
+}
+
+type Op { Add  Sub  Mul  Div }
+
+// x * (2 + 3)
+Binary(Mul, Var("x"), Binary(Add, Num(2), Num(3)))</div><p class="use"><b>Use:</b> an expression is a tree: leaves are numbers and names, inner nodes are operations. Parentheses disappear, the tree shape carries the grouping.</p></div>
+<div class="card"><h3>Environments as frames</h3><div class="fml code">type Env {
+  Global(bindings: Dict(String, Int))
+  Local(bindings: Dict(String, Int), parent: Env)
+}
+
+fn lookup(env: Env, name: String) -&gt; Result(Int, String) {
+  case dict.get(env.bindings, name) {
+    Ok(value) -&gt; Ok(value)
+    Error(_) -&gt;
+      case env {
+        Local(_, parent) -&gt; lookup(parent, name)
+        Global(_) -&gt; Error("unbound variable " &lt;&gt; name)
+      }
+  }
+}</div><p class="use"><b>Use:</b> the same rule as Python environment diagrams: look in the current frame, then the parent, until Global. A local binding shadows a global one with the same name.</p></div>
+<div class="card"><h3>eval</h3><div class="fml code">fn eval(e: Expr, env: Env) -&gt; Result(Int, String) {
+  case e {
+    Num(n) -&gt; Ok(n)
+    Var(name) -&gt; lookup(env, name)
+    Binary(op, left, right) -&gt;
+      case eval(left, env), eval(right, env) {
+        Ok(a), Ok(b) -&gt; apply(op, a, b)
+        Error(message), _ -&gt; Error(message)
+        _, Error(message) -&gt; Error(message)
+      }
+  }
+}</div><p class="use"><b>Use:</b> eval takes an expression and an environment and returns a value. One arm per kind of expression, recursing on the sub-expressions.</p></div>
+<div class="card"><h3>apply</h3><div class="fml code">fn apply(op: Op, a: Int, b: Int) -&gt; Result(Int, String) {
+  case op, b {
+    Div, 0 -&gt; Error("divide by zero")
+    Div, _ -&gt; Ok(a / b)
+    Add, _ -&gt; Ok(a + b)
+    Sub, _ -&gt; Ok(a - b)
+    Mul, _ -&gt; Ok(a * b)
+  }
+}</div><p class="use"><b>Use:</b> apply takes an operation or function and already-evaluated arguments and produces the result. eval and apply call each other.</p></div>
+<div class="card wide"><h3>The full picture</h3><div class="fml code">eval(expression, environment) -&gt; value
+  number, bool     the value itself
+  variable         look it up in the environment
+  call             eval the operator, eval the operands, then apply
+  fn(...) { ... }  make a function value that remembers
+                   the current environment
+  case             eval the subject, find the matching arm
+  let x = v        eval v, extend the environment, eval the body
+
+apply(function, arguments) -&gt; value
+  built-in         run it on the arguments
+  user-defined     new frame: parameters bound to arguments,
+                   parent = the function's environment,
+                   then eval the body there</div><p class="use"><b>Use:</b> the closure rule again: a user function's new frame has the environment where the function was <b>created</b> as its parent, not where it was called.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"How many calls to eval and apply does this expression make?"</div><ol><li><b>Draw the expression tree.</b></li><li><b>One eval per node</b> (every number, name, and operation).</li><li><b>One apply per operation or call node.</b></li></ol><div class="q">"Add a new expression type to the interpreter."</div><ol><li><b>Add a variant</b> to the expression type.</li><li><b>Add one arm to eval</b> that evaluates its parts and combines them.</li><li><b>Decide the environment:</b> does it look names up, or add a binding and eval a body in the extended environment?</li></ol></div>
+ </div>
+</section>
+
+<section id="apps">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">13</span><h2>Browsers &amp; Applications</h2><span class="notes">Lectures 32–33 · Final</span></div>
+  <div class="grid">
+<div class="card"><h3>HTML, CSS, JavaScript</h3><div class="fml code">&lt;div class="card"&gt;                    HTML: structure, a tree
+  &lt;p&gt;Tasks left: 3&lt;/p&gt;
+  &lt;button class="primary"&gt;Add&lt;/button&gt;
+&lt;/div&gt;
+
+.primary { color: white; }            CSS: appearance by selector
+
+button.addEventListener("click", f);  JS: behavior on events</div><p class="use"><b>Use:</b> the page is a tree of elements (the DOM). A class selector starts with a dot. Events such as clicks call handler functions.</p></div>
+<div class="card"><h3>The DOM as a tree type</h3><div class="fml code">type Node {
+  Text(String)
+  Element(tag: String, class: String, children: List(Node))
+}
+
+fn count_elements(n: Node) -&gt; Int {
+  case n {
+    Text(_) -&gt; 0
+    Element(_, _, children) -&gt;
+      1 + int.sum(list.map(children, count_elements))
+  }
+}</div><p class="use"><b>Use:</b> tree recursion over a page: one arm for text, one for an element that recurses on its children.</p></div>
+<div class="card"><h3>Model, view, update</h3><div class="fml code">        +-----------&gt; view(model) ----------+
+        |                                   |
+      model                         page the user sees
+        ^                                   |
+        |                              user clicks
+        +--- update(model, message) &lt;-------+</div><p class="use"><b>Use:</b> the model is all the app's data. <span class='mono'>view</span> is a pure function from model to page. A user action sends a message, <span class='mono'>update</span> returns the next model, and the page is redrawn from it. Nothing edits the page directly.</p></div>
+<div class="card"><h3>Model, Msg, update</h3><div class="fml code">type Model { Model(target: Int, sessions: List(Int)) }
+
+type Msg {
+  UserAdded(minutes: Int)
+  UserUndid
+  UserReset
+}
+
+fn update(model: Model, msg: Msg) -&gt; Model {
+  case msg {
+    UserAdded(m) -&gt; Model(..model, sessions: [m, ..model.sessions])
+    UserUndid -&gt;
+      case model.sessions {
+        [] -&gt; model
+        [_, ..rest] -&gt; Model(..model, sessions: rest)
+      }
+    UserReset -&gt; Model(..model, sessions: [])
+  }
+}</div><p class="use"><b>Use:</b> every user action is one Msg variant, and update has one arm per variant returning a new model with record update syntax.</p></div>
+<div class="card"><h3>view and wiring</h3><div class="fml code">fn view(model: Model) -&gt; Element(Msg) {
+  html.div([], [
+    html.text(int.to_string(int.sum(model.sessions))),
+    html.button([event.on_click(UserUndid)], [html.text("Undo")]),
+  ])
+}
+
+lustre.simple(init, update, view)
+// lustre.application: update returns #(Model, Effect(Msg))</div><p class="use"><b>Use:</b> an element is (attributes, children). <span class='mono'>event.on_click(Msg)</span> says which message a click sends. Effects are for work outside the model, like timers or drawing on a canvas.</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"What is the model after these messages?"</div><ol><li><b>Start from init.</b></li><li><b>Apply update once per message</b>, in order, writing the model after each.</li><li><b>Read the view</b> off the final model.</li></ol><div class="q">"Add a feature to this app."</div><ol><li><b>Does it need new data?</b> Add a field to Model and to init.</li><li><b>New action?</b> Add a Msg variant and an update arm.</li><li><b>Show it:</b> add an element in view with on_click sending the message.</li></ol></div>
+ </div>
+</section>
+
+<section id="sql">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">14</span><h2>SQL</h2><span class="notes">Lectures 34–36 · Final</span></div>
+  <div class="grid">
+<div class="card"><h3>The shape of a query</h3><div class="fml code">SELECT [columns or expressions]
+  FROM [tables] ON [how rows match]
+  WHERE [which rows to keep]
+  GROUP BY [what makes a group]
+  HAVING [which groups to keep]
+  ORDER BY [expression] [DESC]
+  LIMIT [number];</div><p class="use"><b>Use:</b> clauses must appear in this order. SQL is declarative: you describe the result table, not the steps. Processing order is FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.</p></div>
+<div class="card"><h3>Select, filter, sort</h3><div class="fml code">SELECT name, miles AS distance
+  FROM trails
+  WHERE park = 'Tilden' AND miles &gt;= 4
+  ORDER BY miles DESC
+  LIMIT 3;
+
+SELECT * FROM trails;          -- every column</div><p class="use"><b>Use:</b> equality is a single <span class='mono'>=</span>, not-equal is <span class='mono'>&lt;&gt;</span> or <span class='mono'>!=</span>, strings use single quotes. <span class='mono'>AS</span> names a column. Default order is ascending.</p></div>
+<div class="card"><h3>Expressions and new tables</h3><div class="fml code">SELECT name, climb / miles AS feet_per_mile FROM trails;
+SELECT name || ' (' || park || ')' AS label FROM trails;
+SELECT 'easy' AS level, name FROM trails WHERE miles &lt;= 2;
+ROUND(x)   ABS(x)   MIN(a, b)   MAX(a, b)
+
+CREATE TABLE long AS
+  SELECT name, miles FROM trails WHERE miles &gt;= 5;</div><p class="use"><b>Use:</b> a column can be any expression of the row. <span class='mono'>||</span> joins strings. Integer divided by integer truncates, multiply by 1.0 for a decimal result.</p></div>
+<div class="card"><h3>Joins</h3><div class="fml code">SELECT name, region
+  FROM trails JOIN parks
+  ON trails.park = parks.park
+  WHERE fee = 0;
+
+-- same thing with a comma
+SELECT name, region
+  FROM trails, parks
+  WHERE trails.park = parks.park;</div><p class="use"><b>Use:</b> a join makes every pairing of a row from each table, and the ON or WHERE condition keeps only the pairs that belong together. Forget the condition and you get every combination. Write <span class='mono'>table.column</span> when both tables have the column.</p></div>
+<div class="card"><h3>Joining a table with itself</h3><div class="fml code">SELECT a.name AS first, b.name AS second
+  FROM trails AS a JOIN trails AS b
+  ON a.park = b.park
+  WHERE a.name &lt; b.name;</div><p class="use"><b>Use:</b> comparing rows of one table (pairs, siblings, "taller than"). Give two aliases. <span class='mono'>a.name &lt; b.name</span> keeps each pair once and drops a row paired with itself.</p></div>
+<div class="card"><h3>Three tables</h3><div class="fml code">SELECT hiker, name, region
+  FROM hikes JOIN trails JOIN parks
+  ON hikes.trail = trails.name
+  AND trails.park = parks.park
+  WHERE hiker = 'Ana';</div><p class="use"><b>Use:</b> n tables need n - 1 matching conditions. Missing one multiplies the rows.</p></div>
+<div class="card"><h3>Aggregation</h3><div class="fml code">SELECT COUNT(*) AS trails, SUM(miles), AVG(miles),
+       MIN(climb), MAX(climb)
+  FROM trails;
+
+SELECT MAX(climb / miles) AS steepest FROM trails;</div><p class="use"><b>Use:</b> an aggregate collapses many rows into one value. Without GROUP BY the whole table is one group and the result has one row. <span class='mono'>COUNT(*)</span> counts rows.</p></div>
+<div class="card"><h3>GROUP BY and HAVING</h3><div class="fml code">SELECT park, COUNT(*) AS trails, MAX(miles) AS longest
+  FROM trails
+  WHERE miles &lt; 5              -- filters ROWS, before grouping
+  GROUP BY park
+  HAVING COUNT(*) &gt; 1          -- filters GROUPS, after
+  ORDER BY longest DESC;</div><p class="use"><b>Use:</b> one output row per distinct group value. WHERE cannot contain an aggregate, HAVING can. In a grouped query, select only the grouping columns and aggregates.</p></div>
+<div class="card"><h3>Join, then group</h3><div class="fml code">SELECT hiker, SUM(miles) AS total
+  FROM hikes JOIN trails
+  ON hikes.trail = trails.name
+  GROUP BY hiker
+  ORDER BY total DESC
+  LIMIT 2;</div><p class="use"><b>Use:</b> the usual hard question: attach the extra columns with a join, group by the entity, aggregate, then sort and limit for "top k".</p></div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span><div class="q">"Write a query that outputs ..."</div><ol><li><b>Which tables</b> hold the columns you need? Join them with one condition per link.</li><li><b>Per row or per group?</b> "For each X", "how many", "total", "average" mean GROUP BY X with an aggregate.</li><li><b>Filters:</b> conditions on rows go in WHERE, conditions on counts or sums go in HAVING.</li><li><b>Finish</b> with the SELECT columns in the asked order, then ORDER BY and LIMIT.</li></ol><div class="q">"What does this query output?"</div><ol><li><b>Build the joined rows</b> that pass ON/WHERE.</li><li><b>Split into groups</b>, drop groups failing HAVING.</li><li><b>Compute SELECT</b> for each remaining row or group, then sort.</li></ol></div>
+ </div>
+</section>
+
+<section id="practice">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">15</span><h2>Testing, Tracing &amp; Exam Strategy</h2><span class="notes">Lectures 17, 37–38 · Final</span></div>
+  <div class="grid">
+<div class="card"><h3>Writing useful tests</h3><p class="use"><b>Smallest input:</b> empty list, 0, a leaf, a single item.<br><b>Typical input:</b> the doctest shape.<br><b>Boundaries:</b> exactly at the limit, one over, one under.<br><b>Both outcomes:</b> a case that should succeed and one that should fail.<br><b>Distinguishing input:</b> one where a likely wrong implementation gives a different answer (duplicates, negatives, ties, unsorted).</p><p class="use"><b>Use:</b> a test is worth writing only if some plausible bug would fail it.</p></div>
+<div class="card"><h3>Tracing to find a bug</h3><p class="use"><b>Reproduce</b> with the smallest failing input.<br><b>Predict</b> the value at one line, then check it (a print or a hand trace).<br><b>Halve</b> the distance between the last correct value and the first wrong one.<br><b>Read the error:</b> the last line names the kind (NameError, TypeError, IndexError, KeyError, AttributeError, RecursionError), the lines above show the call path.</p><p class="use"><b>Use:</b> RecursionError means a missing or unreachable base case. "NoneType has no attribute" means a function returned nothing, often a mutating method assigned to a name.</p></div>
+<div class="card"><h3>Attacking an unfamiliar problem</h3><p class="use"><b>1.</b> Read the doctests before the description and work one by hand.<br><b>2.</b> State inputs, output type, and the base case value.<br><b>3.</b> Name the pattern: digits, use-or-skip, two pointers, tree combine, accumulate, generate.<br><b>4.</b> Fill the blanks whose shape is forced first (base case, return).<br><b>5.</b> Run the smallest doctest through your code.</p></div>
+<div class="card"><h3>Python traps that cost points</h3><div class="fml code">s = s.append(x)          s is now None
+b = a                    alias, not a copy
+d[k] on a missing key    KeyError, use d.get(k, default)
+return inside a loop     ends on the first pass
+print(f(x))              shows None when f lacks a return
+for k in d               keys only
+range(1, n)              stops at n - 1
+yield recursive(...)     yields a generator, use yield from
+self.x = self.x + 1      makes an instance attribute</div></div>
+<div class="card wide"><h3>Python and Gleam side by side</h3><div class="scrollx"><table class="dist"><tr><th>Idea</th><th>Python</th><th>Gleam</th></tr><tr><td>Function</td><td>def f(x): return x + 1</td><td>fn f(x: Int) -&gt; Int { x + 1 }</td></tr><tr><td>Lambda</td><td>lambda x: x + 1</td><td>fn(x) { x + 1 }</td></tr><tr><td>Branch</td><td>if / elif / else</td><td>case</td></tr><tr><td>Loop</td><td>while, for</td><td>recursion, list.map, list.fold</td></tr><tr><td>Empty or first/rest</td><td>() or Link(first, rest)</td><td>[] or [first, ..rest]</td></tr><tr><td>Missing value</td><td>None, exceptions</td><td>Result: Ok(x) / Error(e)</td></tr><tr><td>Record</td><td>@dataclass class</td><td>type with a constructor</td></tr><tr><td>One of several shapes</td><td>subclasses, isinstance</td><td>type variants, case</td></tr><tr><td>Change a value</td><td>mutate in place</td><td>build a new value</td></tr><tr><td>String join</td><td>'a' + 'b'</td><td>"a" &lt;&gt; "b"</td></tr><tr><td>Print</td><td>print(x)</td><td>echo x</td></tr></table></div></div>
+<div class="card"><h3>Which tool?</h3><p class="use"><b>"How many ways":</b> tree recursion, use it or skip it.<br><b>"All the ways":</b> generator or list-building recursion.<br><b>"For each node":</b> tree recursion with a comprehension.<br><b>"In place":</b> mutation, return None.<br><b>"Remembers" / "keeps track":</b> closure with a mutable value, or an instance attribute.<br><b>"Repeated subproblems":</b> memoize.<br><b>"One of several kinds" in Gleam:</b> custom type and case.<br><b>"For each group" in SQL:</b> GROUP BY.</p></div>
+<div class="card"><h3>Exam-day plan</h3><p class="use"><b>First pass:</b> answer everything you can do in under two minutes per part.<br><b>Second pass:</b> the long problems, base cases and skeleton first for partial credit.<br><b>Never leave a blank empty:</b> a correct base case or SELECT/FROM line earns points.<br><b>Last ten minutes:</b> recheck WWPD answers for None, quotes, and print versus return.</p></div>
+  </div>
+  
+ </div>
+</section>
+
+  <footer>
+    CS 61A, Structure and Interpretation of Computer Programs, Fall 2026. Cumulative final reference, built from the course lessons on this site. Always defer to the staff's stated scope and the official study guides. Print from the button up top for a dense paper copy.
+  </footer>
+</main>
+
+<script src="../../assets/js/theme.js?v=1"></script>
+</body>
+</html>
