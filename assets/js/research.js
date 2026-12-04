@@ -998,8 +998,11 @@
         if (!probe.ok) throw new Error("That token can't open " + key.repo + " (" + probe.status + "). Check the repository name and its access.");
         var info = await probe.json();
         if (!info.permissions || !info.permissions.push) throw new Error("The token can read r001-todos but can't write to it. Give it Contents: Read and write.");
-        var site = await gh("GET", "/repos/" + CFG.owner + "/" + CFG.repo, null, token);
-        if (site.ok) { var si = await site.json(); if (si.permissions && si.permissions.push) throw new Error("This token can also edit your website. Make one limited to r001-todos only."); }
+        // GitHub reports your account's role on a public repo, not the token's, so test a real write.
+        // The bogus sha makes GitHub reject it either way: 409/422 = the token could write, 403/404 = it can't.
+        var site = await gh("PUT", "/repos/" + CFG.owner + "/" + CFG.repo + "/contents/research/research-001/data.js",
+          { message: "write check (never applied)", content: btoa("check"), sha: "0000000000000000000000000000000000000000" }, token);
+        if (site.status !== 403 && site.status !== 404) throw new Error("This token can also edit your website. Make one limited to r001-todos only.");
         var enc = await encrypt(JSON.stringify(key), ss(SS_TEAM));
         enc.note = "Team key for the to-do list, encrypted with the team passphrase.";
         var tok = plannerToken() || await askAdmin();
