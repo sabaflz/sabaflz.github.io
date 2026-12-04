@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "kdf": "PBKDF2-SHA256",
+  "iter": 600000,
+  "salt": "LfpPDGcX4GaFsMWdzsFL0g==",
+  "iv": "hH1RUwnBZZQIkU9Q",
+  "ct": "/lN7eU9aR+vutVEgAwfKt6WD8jjxg/WbLy5GVVCAAe/PjwpWvaEW2SS2XTxSHJmW/028fHzx2eGzsgQMpk43hmN2Jzbx/9HFyybQKeg4QStAYkUiI81BLZj2wL1358TRkkaIQIKjR7RbmdnbAMBO3cMY0ic1VS05ZHaRtXvm9nKOvIEc3ybtU5gTrMQlyF9/zO3F2+NAf4aBmCyVv6TBnTV0wVaN7PWtbBtljlg=",
+  "note": "Team key for the to-do list, encrypted with the team passphrase."
+}
