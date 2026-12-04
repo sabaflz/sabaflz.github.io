@@ -740,6 +740,7 @@
     app.innerHTML = P.length ? '<ul class="pres">' + P.map(function (x) {
       var m = meetingById(x.meeting);
       var btns = "";
+      if (x.view) btns += '<button type="button" class="btn" data-view="' + esc(x.view.path) + '">View ' + esc(x.view.label || "slides") + "</button>";
       if (x.file) btns += '<button type="button" class="btn" data-dl="' + esc(x.file.path) + '" data-name="' + esc(x.file.name) + '" data-type="' + esc(x.file.type || "") + '">Download ' + esc(x.file.label || "slides") + "</button>";
       if (x.link) btns += '<a class="btn ghost" href="' + esc(x.link.url) + '" target="_blank" rel="noopener">' + esc(x.link.label) + " ↗</a>";
       return '<li class="prescard" id="s-p' + x.n + '"><div class="pnum">#' + x.n + '</div><div class="pbody">' +
@@ -750,6 +751,24 @@
         (x.note ? '<p class="small muted">' + md(x.note) + "</p>" : "") +
         (btns ? '<div class="pactions">' + btns + "</div>" : "") + "</div></li>";
     }).join("") + "</ul>" : '<p class="empty">No presentations yet.</p>';
+    app.querySelectorAll("[data-view]").forEach(function (b) {
+      b.onclick = async function () {
+        // Open the tab first (inside the click) so pop-up blockers allow it, then fill it once decrypted.
+        var w = window.open("", "_blank");
+        var label = b.textContent; b.disabled = true; b.textContent = "Decrypting…";
+        try {
+          if (!w) throw new Error("blocked");
+          w.document.write('<p style="font:16px system-ui;padding:24px;color:#555">Unlocking the slides…</p>');
+          var r = await fetch(b.getAttribute("data-view") + "?t=" + Date.now(), { cache: "no-store" });
+          var bytes = await decryptBytes(await r.json(), ss(SS_TEAM));
+          var url = URL.createObjectURL(new Blob([bytes], { type: "text/html" })); w.location.href = url; setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        } catch (e) {
+          if (w) w.close();
+          toast(e && e.message === "blocked" ? "Your browser blocked the new tab. Allow pop-ups for this site and try again." : "Couldn't open the slides. Reload the page and try again.", true);
+        }
+        b.disabled = false; b.textContent = label;
+      };
+    });
     app.querySelectorAll("[data-dl]").forEach(function (b) {
       b.onclick = async function () {
         var label = b.textContent; b.disabled = true; b.textContent = "Decrypting…";
