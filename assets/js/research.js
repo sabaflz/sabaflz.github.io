@@ -296,8 +296,10 @@
       (late ? " " + late + " open task" + (late > 1 ? "s are" : " is") + " past due." : "") + "</p></div>" +
       addForm(false) +
       '<h2 class="sec" id="s-open">Open · ' + open.length + "</h2>" + todoList(open, false, today) +
-      '<h2 class="sec" id="s-done">Done · ' + done.length + "</h2>" + todoList(done);
+      '<h2 class="sec" id="s-done">Done · ' + done.length + "</h2>" + todoList(done) +
+      (teamKey ? "" : teamSetupBox());
     wireAdd(false);
+    wireTeamSetup();
     $("whochips").onclick = function (e) {
       var b = e.target.closest(".chip"); if (!b) return;
       who = b.getAttribute("data-who");
@@ -869,7 +871,73 @@
       change(item);
     }, what + " to-do");
   }
+  // ---- Team to-dos live in their own private repo, so the team key can't touch the website.
+  // private/team-token.json (in this site) = { token, repo, path }, encrypted with the team passphrase.
+  var TEAM_KEY_URL = "private/team-token.json", TEAM_KEY_PATH = "research/" + ID + "/private/team-token.json";
+  var teamKey = null;          // { token, repo, path } once unlocked
+  var storeLoaded = false;
+  async function loadTeamKey() {
+    try {
+      var r = await fetch(TEAM_KEY_URL + "?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return null;
+      teamKey = JSON.parse(await decrypt(await r.json(), ss(SS_TEAM)));
+      return teamKey;
+    } catch (e) { return null; }
+  }
+  function storePath() { return "/repos/" + teamKey.repo + "/contents/" + teamKey.path; }
+  function viewOf(store) {        // the store, shaped like the page data so findTodo works on it
+    var ids = (D.meetings || []).map(function (m) { return m.id; });
+    Object.keys(store.actions || {}).forEach(function (k) { if (ids.indexOf(k) === -1) ids.push(k); });
+    return { todos: store.todos || [], meetings: ids.map(function (id) { return { id: id, actions: (store.actions || {})[id] || [] }; }) };
+  }
+  function storeOfView(v) {
+    var a = {}; v.meetings.forEach(function (m) { if (m.actions && m.actions.length) a[m.id] = m.actions; });
+    return { v: 1, todos: v.todos, actions: a };
+  }
+  function storeFromPage() { return storeOfView({ todos: D.todos || [], meetings: (D.meetings || []).map(function (m) { return { id: m.id, actions: m.actions || [] }; }) }); }
+  function applyStore(store) {
+    D.todos = store.todos || [];
+    (D.meetings || []).forEach(function (m) { m.actions = (store.actions || {})[m.id] || []; });
+  }
+  async function loadStore() {
+    if (!(await loadTeamKey())) return;
+    try {
+      var r = await gh("GET", storePath(), null, teamKey.token);
+      if (r.ok) {
+        var j = await r.json();
+        applyStore(JSON.parse(await decrypt(JSON.parse(td.decode(a2b(j.content))), ss(SS_TEAM))));
+      }
+      storeLoaded = true;
+    } catch (e) { /* keep the page's copy */ }
+  }
+  async function saveStore(change, what) {
+    var team = ss(SS_TEAM);
+    for (var attempt = 0; attempt < 3; attempt++) {
+      var r = await gh("GET", storePath(), null, teamKey.token);
+      if (r.status === 401 || r.status === 403) throw new Error("The team key has expired or lost access. Saba can make a new one in the To-dos tab.");
+      var store, sha = null;
+      if (r.status === 404) {
+        if (what !== "move the to-do list here") throw new Error("The team to-do list is missing from r001-todos. Ask Saba to redo the setup.");
+        store = storeFromPage();          // the one-time setup: start from the page's list
+      }
+      else if (!r.ok) throw new Error("Couldn't reach GitHub (" + r.status + ").");
+      else { var j = await r.json(); sha = j.sha; store = JSON.parse(await decrypt(JSON.parse(td.decode(a2b(j.content))), team)); }
+      var view = viewOf(store);
+      change(view);
+      var out = await encrypt(JSON.stringify(storeOfView(view)), team);
+      out.note = "Research 001 to-dos, encrypted with the team passphrase.";
+      var body = { message: "To-dos: " + what, content: b2a(te.encode(JSON.stringify(out, null, 2) + "\n")) };
+      if (sha) body.sha = sha;
+      var w = await gh("PUT", storePath(), body, teamKey.token);
+      if (w.ok) return;
+      if (w.status === 409 || w.status === 422) continue;
+      throw new Error("GitHub didn't accept the save (" + w.status + ").");
+    }
+    throw new Error("Couldn't save after a few tries. Reload and try again.");
+  }
+
   async function saveData(solo, change, what) {
+    if (!solo && teamKey) return saveStore(change, what);
     var team = ss(solo ? SS_SOLO : SS_TEAM);
     if (!team) throw new Error("Unlock the page again, then retry.");
     var tok = plannerToken() || await askAdmin();
@@ -902,11 +970,55 @@
     if (done) item.doneOn = localDay(); else delete item.doneOn;
     rerender();
     saving = saving.then(function () { return saveToggle(ref, done, task); }).then(function () {
-      toast(solo ? (done ? "Checked off." : "Moved back to to-do.") : done ? "Checked off. Mobin will see it in about a minute." : "Moved back to open.");
+      toast(solo ? (done ? "Checked off." : "Moved back to to-do.") : done ? "Checked off. The team sees it on their next refresh." : "Moved back to open.");
     }).catch(function (e) {
       item.done = !done; if (prevOn) item.doneOn = prevOn; else delete item.doneOn; rerender();
       if (e.message !== "cancelled") toast(e.message, true);
     });
+  }
+  function teamSetupBox() {
+    return '<details class="addtodo teamsetup"><summary>Let the team passphrase edit to-dos (one-time setup, Saba)</summary>' +
+      '<div class="setupbody"><p>Right now saving needs Saba’s admin password. This gives the team passphrase a key that can <b>only</b> change the to-do list, never the website.</p>' +
+      '<ol class="points"><li>On GitHub, create a <b>private</b> repository named <code>r001-todos</code>. Tick “Add a README file.”</li>' +
+      '<li>Go to Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token. Name it “R001 to-dos.” Expiration: up to a year.</li>' +
+      '<li>Repository access: <b>Only select repositories</b> → <code>r001-todos</code>. Permissions → Repository → <b>Contents: Read and write</b>. Nothing else.</li>' +
+      '<li>Generate, copy the token, and paste it here. It’s encrypted with the team passphrase before it’s saved.</li></ol>' +
+      '<form id="tkForm" autocomplete="off"><input id="tkVal" type="password" placeholder="github_pat_…" aria-label="Fine-grained token" required>' +
+      '<button class="btn" type="submit">Save team key</button></form></div></details>';
+  }
+  function wireTeamSetup() {
+    var f = $("tkForm"); if (!f) return;
+    f.onsubmit = async function (e) {
+      e.preventDefault();
+      var token = $("tkVal").value.trim(); if (!token) return;
+      var b = f.querySelector("button"); b.disabled = true; b.textContent = "Checking…";
+      try {
+        var key = { token: token, repo: CFG.owner + "/r001-todos", path: "todos.enc.json" };
+        var probe = await gh("GET", "/repos/" + key.repo, null, token);
+        if (!probe.ok) throw new Error("That token can't open " + key.repo + " (" + probe.status + "). Check the repository name and its access.");
+        var info = await probe.json();
+        if (!info.permissions || !info.permissions.push) throw new Error("The token can read r001-todos but can't write to it. Give it Contents: Read and write.");
+        var site = await gh("GET", "/repos/" + CFG.owner + "/" + CFG.repo, null, token);
+        if (site.ok) { var si = await site.json(); if (si.permissions && si.permissions.push) throw new Error("This token can also edit your website. Make one limited to r001-todos only."); }
+        var enc = await encrypt(JSON.stringify(key), ss(SS_TEAM));
+        enc.note = "Team key for the to-do list, encrypted with the team passphrase.";
+        var tok = plannerToken() || await askAdmin();
+        var path = "/repos/" + CFG.owner + "/" + CFG.repo + "/contents/" + TEAM_KEY_PATH;
+        var cur = await gh("GET", path + "?ref=" + CFG.branch, null, tok);
+        var body = { message: "Research: team key for to-dos", content: b2a(te.encode(JSON.stringify(enc, null, 2) + "\n")), branch: CFG.branch };
+        if (cur.ok) body.sha = (await cur.json()).sha;
+        var w = await gh("PUT", path, body, tok);
+        if (!w.ok) throw new Error("GitHub didn't accept the save (" + w.status + ").");
+        teamKey = key;
+        await saveStore(function () {}, "move the to-do list here");      // creates the list in r001-todos
+        storeLoaded = true;
+        toast("Done. Anyone with the team passphrase can now add, tick, and reschedule to-dos.");
+        renderTodos();
+      } catch (er) {
+        b.disabled = false; b.textContent = "Save team key";
+        if (er.message !== "cancelled") toast(er.message, true);
+      }
+    };
   }
   var addOpen = { team: false, solo: false };
   function addForm(solo) {
@@ -932,7 +1044,7 @@
       addOpen[solo ? "solo" : "team"] = true; rerender();
       saving = saving.then(function () {
         return saveData(solo, function (data) { (data.todos = data.todos || []).push(t); }, "added a to-do");
-      }).then(function () { toast("Added." + (solo ? "" : " Mobin will see it in about a minute.")); })
+      }).then(function () { toast("Added." + (solo ? "" : " The team sees it on their next refresh.")); })
       .catch(function (er) {
         var i = target.indexOf(t); if (i >= 0) target.splice(i, 1); rerender();
         if (er.message !== "cancelled") toast(er.message, true);
@@ -998,6 +1110,7 @@
       var h = (location.hash || "").slice(1).split("/");
       if (h[0] === "meetings" || h[0] === "overview" || !h[0]) route();
     });
+    if (LOCKED) loadStore().then(function () { if (storeLoaded) { prep(); renderShell(); rerender(); renderSide(); } });
   }
   if (!LOCKED) start();
   else {

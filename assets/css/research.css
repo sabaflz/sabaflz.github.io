@@ -306,3 +306,11 @@ ul.pres{list-style:none; margin:0; padding:0; display:grid; gap:14px}
 .pbody .meta{margin:4px 0 10px}
 .pbody .pactions .btn{text-decoration:none; padding:10px 14px; font-size:14px}
 @media (max-width:640px){.prescard{grid-template-columns:1fr; gap:6px}.pnum{font-size:32px}}
+
+/* team key setup */
+.teamsetup{margin-top:28px}
+.teamsetup .setupbody{margin-top:10px}
+.teamsetup .setupbody p{margin:0 0 10px; font-size:15px}
+.teamsetup ol.points{font-size:15px; margin:0 0 12px}
+.teamsetup form{display:flex; flex-direction:row; flex-wrap:wrap; gap:10px}
+.teamsetup input{flex:1; min-width:220px}
