@@ -249,7 +249,14 @@
     return '<ul class="todos">' + items.map(function (t) {
       var meta = [];
       if (t.owner) meta.push('<span class="who">' + esc(t.owner) + "</span>");
-      if (t.due) meta.push('<span class="' + (today && !t.done && t.due < today ? "late" : today && t.due === today ? "today" : "") + '">' + (today && t.due === today ? "Due today" : "Due " + esc(fmtDate(t.due))) + "</span>");
+      if (t.done) {
+        if (t.doneOn) meta.push('<span class="doneon">Done ' + esc(fmtDate(t.doneOn)) + "</span>");
+        if (t.due) meta.push("<span>Was due " + esc(fmtDate(t.due)) + "</span>");
+      } else if (t._ref) {
+        var dcls = t.due ? (today && t.due < today ? "late" : today && t.due === today ? "today" : "") : "unplanned";
+        var dtxt = t.due ? (today && t.due === today ? "Due today" : "Due " + fmtDate(t.due)) : "Not planned yet";
+        meta.push('<button type="button" class="duebtn ' + dcls + '" data-due="' + esc(t._ref) + '" title="Change the due date">' + esc(dtxt) + "</button>");
+      } else if (t.due) meta.push("<span>Due " + esc(fmtDate(t.due)) + "</span>");
       if (t.minutes) meta.push("<span>~" + t.minutes + " min</span>");
       if (!hideFrom && t.from) meta.push("<span>From " + fromLabel(t.from) + "</span>");
       if (t.note) meta.push("<span>" + md(t.note) + "</span>");
@@ -274,7 +281,7 @@
     var byDue = function (a, b) { return (a.due || "9999") < (b.due || "9999") ? -1 : 1; };
     var mine = all.filter(function (t) { return forWho(t, who); });
     var open = mine.filter(function (t) { return !t.done; }).sort(byDue);
-    var done = mine.filter(function (t) { return t.done; });
+    var done = mine.filter(function (t) { return t.done; }).sort(function (a, b) { return (b.doneOn || "") < (a.doneOn || "") ? -1 : (b.doneOn || "") > (a.doneOn || "") ? 1 : 0; });
     var openFor = function (w) { return all.filter(function (t) { return !t.done && forWho(t, w); }).length; };
     var chips = [["all", "Everyone"], ["saba", "Saba"], ["mobin", "Mobin"], ["both", "Shared"]].map(function (c) {
       return '<button type="button" class="chip' + (who === c[0] ? " active" : "") + '" data-who="' + c[0] + '" aria-pressed="' + (who === c[0]) + '">' +
@@ -803,7 +810,14 @@
       $("ckNo").onclick = function () { closeModal(); reject(new Error("cancelled")); };
     });
   }
-  async function saveToggle(ref, done, task) {
+  function saveToggle(ref, done, task) {
+    return saveChange(ref, task, function (item) {
+      item.done = done;
+      if (done) item.doneOn = localDay(); else delete item.doneOn;
+    }, done ? "done" : "reopened");
+  }
+  function localDay() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  async function saveChange(ref, task, change, what) {
     var solo = ref.indexOf("s:") === 0;
     var team = ss(solo ? SS_SOLO : SS_TEAM);
     if (!team) throw new Error("Unlock the page again, then retry.");
@@ -818,10 +832,10 @@
       var data = JSON.parse(await decrypt(enc, team));
       var item = findTodo(data, ref);
       if (!item || item.task !== task) throw new Error("This to-do changed since the page loaded. Reload and try again.");
-      item.done = done;
+      change(item);
       var out = await encrypt(JSON.stringify(data), team);
       out.note = enc.note;
-      var w = await gh("PUT", path, { message: solo ? "Research: update private notes" : "Research: " + (done ? "done" : "reopened") + " to-do", content: b2a(te.encode(JSON.stringify(out, null, 2) + "\n")), sha: j.sha, branch: CFG.branch }, tok);
+      var w = await gh("PUT", path, { message: solo ? "Research: update private notes" : "Research: " + what + " to-do", content: b2a(te.encode(JSON.stringify(out, null, 2) + "\n")), sha: j.sha, branch: CFG.branch }, tok);
       if (w.ok) return;
       if (w.status === 409 || w.status === 422) continue;   // someone saved at the same moment: re-read and retry
       throw new Error("GitHub didn't accept the save (" + w.status + ").");
@@ -833,19 +847,56 @@
     var solo = ref.indexOf("s:") === 0;
     var item = findTodo(solo ? S : D, ref); if (!item) return;
     var task = item.task;
+    var prevOn = item.doneOn;
     item.done = !item.done;
     var done = item.done;
-    route();
+    if (done) item.doneOn = localDay(); else delete item.doneOn;
+    rerender();
     saving = saving.then(function () { return saveToggle(ref, done, task); }).then(function () {
       toast(solo ? (done ? "Checked off." : "Moved back to to-do.") : done ? "Checked off. Mobin will see it in about a minute." : "Moved back to open.");
     }).catch(function (e) {
-      item.done = !done; route();
+      item.done = !done; if (prevOn) item.doneOn = prevOn; else delete item.doneOn; rerender();
       if (e.message !== "cancelled") toast(e.message, true);
     });
   }
+  function rerender() { if ((location.hash || "").indexOf("#solo") === 0) renderSolo(); else route(); }
+  function editDue(btn) {
+    var ref = btn.getAttribute("data-due"), solo = ref.indexOf("s:") === 0;
+    var item = findTodo(solo ? S : D, ref); if (!item) return;
+    var box = document.createElement("span");
+    box.className = "dueedit";
+    box.innerHTML = '<input type="date" aria-label="Due date" value="' + esc(item.due || "") + '">' +
+      '<button type="button" class="linkbtn" data-act="none">Not planned</button>' +
+      '<button type="button" class="linkbtn" data-act="cancel">Cancel</button>';
+    btn.replaceWith(box);
+    var input = box.querySelector("input"); input.focus();
+    try { input.showPicker && input.showPicker(); } catch (e) {}
+    var done = false;
+    function commit(val) {
+      if (done) return; done = true;
+      var old = item.due, task = item.task;
+      if ((val || null) === (old || null)) { rerender(); return; }
+      if (val) item.due = val; else delete item.due;
+      rerender();
+      saving = saving.then(function () {
+        return saveChange(ref, task, function (it) { if (val) it.due = val; else delete it.due; }, "rescheduled");
+      }).then(function () {
+        toast(val ? "Due " + fmtDate(val) + ". Saved." : "Marked not planned yet. Saved.");
+      }).catch(function (e) {
+        if (old) item.due = old; else delete item.due; rerender();
+        if (e.message !== "cancelled") toast(e.message, true);
+      });
+    }
+    input.addEventListener("change", function () { if (input.value) commit(input.value); });
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape") { done = true; rerender(); } if (e.key === "Enter" && input.value) commit(input.value); });
+    box.querySelector('[data-act="none"]').onclick = function () { commit(null); };
+    box.querySelector('[data-act="cancel"]').onclick = function () { done = true; rerender(); };
+  }
   app.addEventListener("click", function (e) {
     var b = e.target.closest(".tick[data-ref]");
-    if (b) toggleTodo(b.getAttribute("data-ref"));
+    if (b) return toggleTodo(b.getAttribute("data-ref"));
+    var d = e.target.closest(".duebtn[data-due]");
+    if (d) editDue(d);
   });
 
   // ---------- go ----------

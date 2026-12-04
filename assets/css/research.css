@@ -270,3 +270,16 @@ button.tick:hover{border-color:var(--saffron)}
 .tmeta .today{color:var(--saffron-ink); font-weight:600}
 :root[data-theme="dark"] .tmeta .late{color:#F2B8B5}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tmeta .late{color:#F2B8B5}}
+
+/* editable due dates, check-off dates */
+.duebtn{font:500 12.5px var(--mono); color:var(--muted); background:none; border:0; border-bottom:1.5px dashed var(--line); padding:0 0 1px; cursor:pointer}
+.duebtn:hover{color:var(--ink); border-bottom-color:var(--saffron)}
+.duebtn.late{color:#B3261E; font-weight:600}
+.duebtn.today{color:var(--saffron-ink); font-weight:600}
+.duebtn.unplanned{font-style:italic}
+:root[data-theme="dark"] .duebtn.late{color:#F2B8B5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .duebtn.late{color:#F2B8B5}}
+.dueedit{display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap}
+.dueedit input{font:500 14px var(--body); color:var(--ink); background:var(--surface); border:1.5px solid var(--saffron); border-radius:8px; padding:4px 8px}
+.dueedit .linkbtn{font-size:12.5px}
+.tmeta .doneon{color:var(--ok); font-weight:600}
