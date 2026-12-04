@@ -102,6 +102,7 @@
       tab("meetings", "Meetings", meetings.length) +
       tab("learned", "Learning log", learnedN) +
       tab("reading", "Reading", (D.reading || []).length) +
+      tab("presentations", "Presentations", (D.presentations || []).length) +
       tab("todos", "To-dos", open) +
       (soloVisible() ? tab("solo", "My plan") : "") +
       "</ul>";
@@ -293,8 +294,10 @@
       '<div class="toolbar"><div class="chiprow" id="whochips" role="group" aria-label="Show to-dos for">' + chips + "</div>" +
       '<p class="small muted" style="margin:0">' + (who === "saba" || who === "mobin" ? "Showing your tasks plus shared ones." : who === "both" ? "Showing tasks you're doing together." : "Showing everyone's tasks.") +
       (late ? " " + late + " open task" + (late > 1 ? "s are" : " is") + " past due." : "") + "</p></div>" +
+      addForm(false) +
       '<h2 class="sec" id="s-open">Open · ' + open.length + "</h2>" + todoList(open, false, today) +
       '<h2 class="sec" id="s-done">Done · ' + done.length + "</h2>" + todoList(done);
+    wireAdd(false);
     $("whochips").onclick = function (e) {
       var b = e.target.closest(".chip"); if (!b) return;
       who = b.getAttribute("data-who");
@@ -460,6 +463,7 @@
     }
     else if (h[0] === "todos") { renderTodos(); sub = h[1]; }
     else if (h[0] === "solo") { renderSolo(); }
+    else if (h[0] === "presentations") { renderPresentations(); sub = h[1]; }
     else if (h[0] === "reading") { renderReading(h[1]); sub = h[2]; }
     else { renderOverview(); sub = h[1]; }
     if (sub) {
@@ -509,6 +513,8 @@
       if (cur) rkids.push(["#reading/" + cur.id, "▸ " + (cur.short || cur.title)]);
     }
     groups.push({ id: "reading", label: "Reading", n: R.length, kids: rkids });
+    groups.push({ id: "presentations", label: "Presentations", n: (D.presentations || []).length,
+      kids: (D.presentations || []).slice().sort(function (a, b) { return a.n - b.n; }).map(function (x) { return ["#presentations/p" + x.n, "#" + x.n + " · " + MONTHS[+x.date.slice(5, 7) - 1] + " " + (+x.date.slice(8, 10))]; }) });
     var all = allTodos(), open = all.filter(function (t) { return !t.done; }).length;
     groups.push({ id: "todos", label: "To-dos", n: open, kids: [["#todos/open", "Open", open], ["#todos/done", "Done", all.length - open]] });
     if (soloVisible()) groups.push({ id: "solo", label: "My plan", n: S ? (S.todos || []).filter(function (t) { return !t.done; }).length : null, kids: [] });
@@ -726,6 +732,43 @@
     if (!r.ok) throw new Error("GitHub didn't accept the save (" + r.status + ").");
   }
 
+  // ---------- presentations: numbered, dated, with the slides to download ----------
+  function renderPresentations() {
+    var P = (D.presentations || []).slice().sort(function (a, b) { return b.n - a.n; });
+    app.innerHTML = P.length ? '<ul class="pres">' + P.map(function (x) {
+      var m = meetingById(x.meeting);
+      var btns = "";
+      if (x.file) btns += '<button type="button" class="btn" data-dl="' + esc(x.file.path) + '" data-name="' + esc(x.file.name) + '" data-type="' + esc(x.file.type || "") + '">Download ' + esc(x.file.label || "slides") + "</button>";
+      if (x.link) btns += '<a class="btn ghost" href="' + esc(x.link.url) + '" target="_blank" rel="noopener">' + esc(x.link.label) + " ↗</a>";
+      return '<li class="prescard" id="s-p' + x.n + '"><div class="pnum">#' + x.n + '</div><div class="pbody">' +
+        '<p class="eyebrow">' + esc(fmtDate(x.date, true)) + (m ? " · " + fromLabel(m.id) : "") + "</p>" +
+        "<h3>" + esc(x.title) + "</h3>" +
+        (x.summary ? "<p>" + md(x.summary) + "</p>" : "") +
+        '<ul class="meta">' + (x.slides ? "<li><b>Slides:</b> " + x.slides + "</li>" : "") + (x.presenters ? "<li><b>Presented by:</b> " + esc(x.presenters) + "</li>" : "") + "</ul>" +
+        (x.note ? '<p class="small muted">' + md(x.note) + "</p>" : "") +
+        (btns ? '<div class="pactions">' + btns + "</div>" : "") + "</div></li>";
+    }).join("") + "</ul>" : '<p class="empty">No presentations yet.</p>';
+    app.querySelectorAll("[data-dl]").forEach(function (b) {
+      b.onclick = async function () {
+        var label = b.textContent; b.disabled = true; b.textContent = "Decrypting…";
+        try {
+          var r = await fetch(b.getAttribute("data-dl") + "?t=" + Date.now(), { cache: "no-store" });
+          var enc = await r.json();
+          var bytes = await decryptBytes(enc, ss(SS_TEAM));
+          var url = URL.createObjectURL(new Blob([bytes], { type: b.getAttribute("data-type") || "application/octet-stream" }));
+          var a = document.createElement("a"); a.href = url; a.download = b.getAttribute("data-name"); document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        } catch (e) { toast("Couldn't open that file. Reload the page and try again.", true); }
+        b.disabled = false; b.textContent = label;
+      };
+    });
+    setActive("presentations");
+  }
+  async function decryptBytes(enc, pass) {
+    var key = await deriveKey(pass, a2b(enc.salt), enc.iter);
+    return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: a2b(enc.iv) }, key, a2b(enc.ct)));
+  }
+
   // ---------- Saba's private plan ----------
   // Its own file, encrypted with a personal passphrase only Saba knows (the team passphrase can't open it).
   // The tab shows only in a browser where she has unlocked it once, or when she opens #solo directly.
@@ -767,10 +810,12 @@
     app.innerHTML =
       '<div class="box tldr"><span class="tag">' + esc(S.title || "My plan") + "</span>" + paras(S.intro || "") +
       (mins ? '<p class="small muted">About ' + (mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60 ? (mins % 60) + " min" : "") : mins + " min") + " of work left.</p>" : "") + "</div>" +
+      addForm(true) +
       '<h2 class="sec">To do · ' + open.length + "</h2>" + todoList(open, true, today) +
       (S.later && S.later.length ? '<h2 class="sec">Pushed to next week</h2><div class="box"><ul class="points">' + S.later.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul></div>" : "") +
       '<h2 class="sec">Done · ' + done.length + "</h2>" + todoList(done, true) +
       '<p class="small muted" style="margin-top:18px">Only on this browser and any other where you unlock it. <button type="button" class="linkbtn" id="soloHide">Hide this tab here</button></p>';
+    wireAdd(true);
     $("soloHide").onclick = function () { try { localStorage.removeItem(LS_SOLO); } catch (e) {} ss(SS_SOLO, null); S = null; location.hash = "#todos"; renderShell(); };
   }
 
@@ -817,8 +862,14 @@
     }, done ? "done" : "reopened");
   }
   function localDay() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-  async function saveChange(ref, task, change, what) {
-    var solo = ref.indexOf("s:") === 0;
+  function saveChange(ref, task, change, what) {
+    return saveData(ref.indexOf("s:") === 0, function (data) {
+      var item = findTodo(data, ref);
+      if (!item || item.task !== task) throw new Error("This to-do changed since the page loaded. Reload and try again.");
+      change(item);
+    }, what + " to-do");
+  }
+  async function saveData(solo, change, what) {
     var team = ss(solo ? SS_SOLO : SS_TEAM);
     if (!team) throw new Error("Unlock the page again, then retry.");
     var tok = plannerToken() || await askAdmin();
@@ -830,12 +881,10 @@
       var j = await r.json();
       var enc = JSON.parse(td.decode(a2b(j.content)));
       var data = JSON.parse(await decrypt(enc, team));
-      var item = findTodo(data, ref);
-      if (!item || item.task !== task) throw new Error("This to-do changed since the page loaded. Reload and try again.");
-      change(item);
+      change(data);
       var out = await encrypt(JSON.stringify(data), team);
       out.note = enc.note;
-      var w = await gh("PUT", path, { message: solo ? "Research: update private notes" : "Research: " + what + " to-do", content: b2a(te.encode(JSON.stringify(out, null, 2) + "\n")), sha: j.sha, branch: CFG.branch }, tok);
+      var w = await gh("PUT", path, { message: solo ? "Research: update private notes" : "Research: " + what, content: b2a(te.encode(JSON.stringify(out, null, 2) + "\n")), sha: j.sha, branch: CFG.branch }, tok);
       if (w.ok) return;
       if (w.status === 409 || w.status === 422) continue;   // someone saved at the same moment: re-read and retry
       throw new Error("GitHub didn't accept the save (" + w.status + ").");
@@ -858,6 +907,37 @@
       item.done = !done; if (prevOn) item.doneOn = prevOn; else delete item.doneOn; rerender();
       if (e.message !== "cancelled") toast(e.message, true);
     });
+  }
+  var addOpen = { team: false, solo: false };
+  function addForm(solo) {
+    return '<details class="addtodo"' + (addOpen[solo ? "solo" : "team"] ? " open" : "") + '><summary>+ Add a to-do</summary><form id="addForm" autocomplete="off">' +
+      '<label for="atTask">What needs doing</label><input id="atTask" required maxlength="300" placeholder="e.g. Email Juliana the pilot plot">' +
+      '<div class="atrow">' +
+      (solo ? "" : '<label>Who <select id="atWho"><option>Saba</option><option>Mobin</option><option selected>Both</option></select></label>') +
+      '<label>Due <input id="atDue" type="date"></label>' +
+      '<button class="btn" type="submit">Add</button></div><p class="small muted" style="margin:6px 0 0">Leave the date empty for “Not planned yet.”</p></form></details>';
+  }
+  function wireAdd(solo) {
+    var f = $("addForm"); if (!f) return;
+    f.parentNode.addEventListener("toggle", function () { addOpen[solo ? "solo" : "team"] = this.open; });
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var t = { task: $("atTask").value.trim() };
+      if (!t.task) return;
+      if (!solo) t.owner = $("atWho").value;
+      if ($("atDue").value) t.due = $("atDue").value;
+      t.added = localDay();
+      var target = solo ? (S.todos = S.todos || []) : (D.todos = D.todos || []);
+      target.push(t);
+      addOpen[solo ? "solo" : "team"] = true; rerender();
+      saving = saving.then(function () {
+        return saveData(solo, function (data) { (data.todos = data.todos || []).push(t); }, "added a to-do");
+      }).then(function () { toast("Added." + (solo ? "" : " Mobin will see it in about a minute.")); })
+      .catch(function (er) {
+        var i = target.indexOf(t); if (i >= 0) target.splice(i, 1); rerender();
+        if (er.message !== "cancelled") toast(er.message, true);
+      });
+    };
   }
   function rerender() { if ((location.hash || "").indexOf("#solo") === 0) renderSolo(); else route(); }
   function editDue(btn) {
