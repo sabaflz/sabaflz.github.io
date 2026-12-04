@@ -264,3 +264,9 @@ button.tick:hover{border-color:var(--saffron)}
   background:var(--ink); color:var(--bg); font:500 14.5px var(--body); padding:11px 16px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.25); max-width:min(92vw,520px)}
 #rtoast.err{background:#B3261E; color:#fff}
 #rtoast[hidden]{display:none}
+
+/* to-do due states */
+.tmeta .late{color:#B3261E; font-weight:600}
+.tmeta .today{color:var(--saffron-ink); font-weight:600}
+:root[data-theme="dark"] .tmeta .late{color:#F2B8B5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tmeta .late{color:#F2B8B5}}
