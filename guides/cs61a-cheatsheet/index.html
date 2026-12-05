@@ -169,7 +169,7 @@ table.dist td:nth-child(2){font-family:var(--body);font-size:.84rem}
   <section class="intro" id="top">
     <p class="eyebrow">Reference · cumulative final</p>
     <h1>CS 61A Final Cheat Sheet</h1>
-    <p class="lede">The whole course in one place, built for the cumulative final on Friday, December 18. Python from functions to generators, then Gleam, interpreters, web apps, and SQL. Each code shape has a one line note on when to reach for it, worked examples sit in the blue boxes, and every unit ends with the question types to expect plus the steps to solve them.</p>
+    <p class="lede">The whole course in one place, built for the cumulative final on Friday, December 18 (11:30am, 170 minutes, on paper). The exam covers every topic through Lecture 36, Aggregation, including Browsers and Applications. Python from functions to generators, then Gleam, interpreters, web apps, and SQL. Each code shape has a one line note on when to reach for it, worked examples sit in the blue boxes, and every unit ends with the question types to expect plus the steps to solve them.</p>
     <div class="legend">
       <span><span class="dot" style="background:var(--saffron)"></span>code shape + how to use it</span>
       <span><span class="dot" style="background:var(--indigo)"></span>worked example</span>
@@ -1019,7 +1019,7 @@ SELECT MAX(climb / miles) AS steepest FROM trails;</div><p class="use"><b>Use:</
 
 <section id="practice">
  <div class="wrap">
-  <div class="unit-head"><span class="num">15</span><h2>Testing, Tracing &amp; Exam Strategy</h2><span class="notes">Lectures 17, 37–38 · Final</span></div>
+  <div class="unit-head"><span class="num">15</span><h2>Testing, Tracing &amp; Exam Strategy</h2><span class="notes">Study skills · not tested directly</span></div>
   <div class="grid">
 <div class="card"><h3>Writing useful tests</h3><p class="use"><b>Smallest input:</b> empty list, 0, a leaf, a single item.<br><b>Typical input:</b> the doctest shape.<br><b>Boundaries:</b> exactly at the limit, one over, one under.<br><b>Both outcomes:</b> a case that should succeed and one that should fail.<br><b>Distinguishing input:</b> one where a likely wrong implementation gives a different answer (duplicates, negatives, ties, unsorted).</p><p class="use"><b>Use:</b> a test is worth writing only if some plausible bug would fail it.</p></div>
 <div class="card"><h3>Tracing to find a bug</h3><p class="use"><b>Reproduce</b> with the smallest failing input.<br><b>Predict</b> the value at one line, then check it (a print or a hand trace).<br><b>Halve</b> the distance between the last correct value and the first wrong one.<br><b>Read the error:</b> the last line names the kind (NameError, TypeError, IndexError, KeyError, AttributeError, RecursionError), the lines above show the call path.</p><p class="use"><b>Use:</b> RecursionError means a missing or unreachable base case. "NoneType has no attribute" means a function returned nothing, often a mutating method assigned to a name.</p></div>
@@ -1042,7 +1042,7 @@ self.x = self.x + 1      makes an instance attribute</div></div>
 </section>
 
   <footer>
-    CS 61A, Structure and Interpretation of Computer Programs, Fall 2026. Cumulative final reference, built from the course lessons on this site. Always defer to the staff's stated scope and the official study guides. Print from the button up top for a dense paper copy.
+    CS 61A, Structure and Interpretation of Computer Programs, Fall 2026. Cumulative final reference, built from the course lessons on this site. The exam allows three 8.5×11 sheets of notes, front and back, that you create yourself, and staff provide the Midterm 1, 2, 3 and Final study guides, so use this page to study and to decide what goes on your own sheets. Always defer to the staff's stated scope and the official study guides. Print from the button up top for a dense paper copy.
   </footer>
 </main>
 
