@@ -169,6 +169,10 @@
         return "<li><b>" + md(s.title) + "</b>" + md(s.text) + "</li>";
       }).join("") + "</ol>";
     }
+    if (o.proposal && o.proposal.items) {
+      h += '<h2 class="sec" id="s-proposal">Proposal outline</h2>' + (o.proposal.intro ? '<p class="small muted">' + md(o.proposal.intro) + "</p>" : "") +
+        '<ol class="steps">' + o.proposal.items.map(function (s) { return "<li><b>" + md(s.h) + "</b>" + md(s.b) + "</li>"; }).join("") + "</ol>";
+    }
     if (o.milestones && o.milestones.length) {
       var label = { done: '<span class="pill ok st">Done</span>', now: '<span class="pill st">In progress</span>' };
       h += '<h2 class="sec" id="s-timeline">Timeline</h2><ul class="timeline">' + o.milestones.map(function (m) {
@@ -212,6 +216,7 @@
       "<h2>" + esc(m.title) + "</h2>" +
       '<ul class="meta">' +
         (m.where ? "<li><b>Where:</b> " + esc(m.where) + "</li>" : "") +
+        (m.note ? "<li>" + md(m.note) + "</li>" : "") +
         (m.length ? "<li><b>Length:</b> " + esc(m.length) + "</li>" : "") +
         (m.attendees ? "<li><b>With:</b> " + esc(m.attendees.join(", ")) + "</li>" : "") +
       "</ul></div>";
@@ -532,6 +537,7 @@
       o.facts && ["#overview/glance", "At a glance"],
       o.why && ["#overview/why", "Why it matters"],
       o.approach && ["#overview/approach", "Approach"],
+      o.proposal && ["#overview/proposal", "Proposal outline"],
       o.milestones && ["#overview/timeline", "Timeline"]
     ].filter(Boolean) });
     groups.push({ id: "meetings", label: "Meetings", n: meetings.length, meetingKids: true });
