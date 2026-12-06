@@ -43,10 +43,12 @@ h1{font:600 clamp(2rem,6vw,3rem)/1.03 var(--display); margin:0 0 12px; letter-sp
 .idp-main{min-width:0}
 .idp-side a{font:500 13.5px/1.3 var(--body); text-decoration:none; color:var(--muted); padding:7px 9px; border-left:3px solid var(--line); border-radius:3px}
 .idp-side a:hover{color:var(--saffron-ink); border-left-color:var(--saffron)}
+.idp-side a.on{color:var(--saffron-ink); border-left-color:var(--saffron); background:var(--saffron-soft); font-weight:600}
 @media (max-width:979px){
   .idp-side{flex-direction:row; flex-wrap:wrap; gap:6px}
   .idp-side-h{flex-basis:100%}
   .idp-side a{border:1.5px solid var(--line); border-radius:999px; padding:7px 12px; font-size:12.5px}
+  .idp-side a.on{border-color:var(--saffron)}
 }
 
 .idp-sec{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:20px 22px; margin:0 0 18px; scroll-margin-top:84px}
@@ -117,7 +119,30 @@ h1{font:600 clamp(2rem,6vw,3rem)/1.03 var(--display); margin:0 0 12px; letter-sp
   var el = document.getElementById("idp-app");
   if (!Owner.signedIn()) { Owner.lockScreen(el, "My development plan is just for me."); return; }
   el.textContent = "Loading…";
-  Owner.text("planner/idp.html").then(function (html) { el.innerHTML = html; })
+
+  /* Scrollspy: light up the side-nav link for the section in view. */
+  function spy() {
+    var links = Array.prototype.slice.call(el.querySelectorAll(".idp-side a"));
+    var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); }).filter(Boolean);
+    if (!secs.length) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var cur = secs[0], line = Math.max(180, window.innerHeight * 0.25);
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].getBoundingClientRect().top <= line) cur = secs[i];
+      }
+      /* At the very bottom, the last section is the one you're reading. */
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1];
+      links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + cur.id); });
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  }
+
+  Owner.text("planner/idp.html").then(function (html) { el.innerHTML = html; spy(); })
     .catch(function (e) { if (e.locked) Owner.lockScreen(el); else el.textContent = e.message; });
 })();
 </script>
