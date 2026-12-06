@@ -37,7 +37,7 @@
   var RECOVERY_URL = ADMIN_URL.replace(/admin\.json$/, "recovery.json");
   var RECOVERY_PATH = "planner/data/recovery.json";
   /* Every file in the repo that is locked with the admin password, apart from admin.json. */
-  var LOCKED_FILES = ["planner/data/state.json", "planner/data/study.json"];
+  var LOCKED_FILES = ["planner/data/state.json", "planner/data/study.json", "planner/data/opportunities.json"];
   function app() { return window[PC.app || "PlannerApp"]; }
   var SS_TOKEN = "sf_planner_tok", SS_PASS = "sf_planner_pw";
   var ITER = 600000;
