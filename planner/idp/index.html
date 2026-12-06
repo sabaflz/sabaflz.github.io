@@ -17,6 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/main.css?v=4">
 <style>
+/* match the planner pages' wider column (main.css uses 1100px) so the subtabs don't jump between tabs */
+.wrap{max-width:1240px; padding:0 clamp(16px,4vw,40px)}
+
 /* subtabs: same block as the other planner pages */
 .subtabs{display:inline-flex; gap:4px; padding:4px; margin:0 0 18px; background:var(--surface); border:1.5px solid var(--line); border-radius:12px; max-width:100%; overflow-x:auto}
 .subtabs a{white-space:nowrap}
