@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "note": "Admin password locked with your recovery key, and the key locked with your password. Made 2026-12-06.",
+  "made": "2026-12-06T04:27:41.269Z",
+  "byKey": {
+    "v": 1,
+    "kdf": "PBKDF2-SHA256",
+    "iter": 600000,
+    "salt": "5IJVNZXfCxqa1unTjlXI5g==",
+    "iv": "apJBFJHJiiMkjGNU",
+    "ct": "BZZGxGVS3wPKjwScHr54pN0Rcq8+i7cAmnqWnZOQGQ=="
+  },
+  "byPassword": {
+    "v": 1,
+    "kdf": "PBKDF2-SHA256",
+    "iter": 600000,
+    "salt": "QaqsgHAI99Qp0n24hnfPNg==",
+    "iv": "G4oVL3rU76/vvwNC",
+    "ct": "bwvFXdp/aJyzffREmv9XkFV+z3FO1AyuZXTDj2F9Fu2rSKModvCQX816nPsHGq7z"
+  }
+}
