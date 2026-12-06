@@ -85,6 +85,28 @@ h1{font:600 clamp(2rem,6vw,3rem)/1.03 var(--display); margin:0 0 12px; letter-sp
 .idp-checks{list-style:none; margin:10px 0 0; padding:0; display:grid; gap:6px}
 .idp-checks li{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; background:var(--surface-2); border-radius:10px; font-size:14px}
 .idp-checks li::before{content:"✓"; font:700 13px var(--mono); color:var(--ok); background:var(--ok-soft); border-radius:6px; padding:2px 6px; flex:none}
+/* tracking: status menus, checklists, review button (added by idp.js after login) */
+.st-done{background:var(--ok-soft); color:var(--ok)}
+select.st-sel{appearance:none; -webkit-appearance:none; cursor:pointer; border:1.5px solid transparent; padding:5px 22px 5px 9px; max-width:100%;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%; background-size:4px 4px,4px 4px; background-repeat:no-repeat}
+select.st-sel.st-not{border-color:var(--line)}
+select.st-sel:hover{border-color:var(--saffron)}
+select.st-sel option{color:var(--ink); background:var(--surface)}
+.idp-tbl tr.idp-done td:first-child{text-decoration:line-through; text-decoration-color:var(--muted); color:var(--muted)}
+.idp-todo{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.idp-tbl td:has(.idp-todo){min-width:250px}
+.idp-todo label{display:flex; gap:8px; align-items:flex-start; cursor:pointer}
+.idp-todo input{flex:none; width:16px; height:16px; margin:2px 0 0; accent-color:var(--saffron)}
+.idp-todo li.is-done span{text-decoration:line-through; color:var(--muted)}
+.idp-sum{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:0 0 18px; padding:12px 14px; background:var(--surface); border:1.5px solid var(--line); border-radius:12px}
+.idp-sum-n{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13.5px; color:var(--muted)}
+.idp-sum-n b{font:600 15px var(--display); color:var(--ink)}
+.idp-save{font:500 12px var(--mono); color:var(--muted)}
+.idp-save.good{color:var(--ok)} .idp-save.bad{color:var(--bad)}
+.idp-review{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0 0; font-size:14px; color:var(--muted)}
+.t-sm{cursor:pointer; font:500 12.5px/1 var(--mono); background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:8px 12px; color:var(--ink)}
+.t-sm:hover{border-color:var(--saffron)}
 </style>
 </head>
 <body>
@@ -114,38 +136,7 @@ h1{font:600 clamp(2rem,6vw,3rem)/1.03 var(--display); margin:0 0 12px; letter-sp
 </main>
 
 <script src="../../assets/js/owner.js?v=3"></script>
-<script>
-(function () {
-  var el = document.getElementById("idp-app");
-  if (!Owner.signedIn()) { Owner.lockScreen(el, "My development plan is just for me."); return; }
-  el.textContent = "Loading…";
-
-  /* Scrollspy: light up the side-nav link for the section in view. */
-  function spy() {
-    var links = Array.prototype.slice.call(el.querySelectorAll(".idp-side a"));
-    var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); }).filter(Boolean);
-    if (!secs.length) return;
-    var ticking = false;
-    function update() {
-      ticking = false;
-      var cur = secs[0], line = Math.max(180, window.innerHeight * 0.25);
-      for (var i = 0; i < secs.length; i++) {
-        if (secs[i].getBoundingClientRect().top <= line) cur = secs[i];
-      }
-      /* At the very bottom, the last section is the one you're reading. */
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1];
-      links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + cur.id); });
-    }
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
-    update();
-  }
-
-  Owner.text("planner/idp.html").then(function (html) { el.innerHTML = html; spy(); })
-    .catch(function (e) { if (e.locked) Owner.lockScreen(el); else el.textContent = e.message; });
-})();
-</script>
+<script src="idp.js?v=1"></script>
 <script src="../../assets/js/nav.js?v=7"></script>
 <script src="../../assets/js/tts.js?v=2"></script>
 <script src="../../assets/js/theme.js?v=1"></script>
