@@ -101,7 +101,8 @@ label.ab-out{cursor:pointer}
 footer{padding:36px 0 56px; color:var(--muted); font-size:13.5px; border-top:1.5px solid var(--line); margin-top:36px}
 
 /* subtabs: Semesters | Study | Opportunities (same block on every planner page) */
-.subtabs{display:inline-flex; gap:4px; padding:4px; margin:0 0 18px; background:var(--surface); border:1.5px solid var(--line); border-radius:12px}
+.subtabs{display:inline-flex; gap:4px; padding:4px; margin:0 0 18px; background:var(--surface); border:1.5px solid var(--line); border-radius:12px; max-width:100%; overflow-x:auto}
+.subtabs a{white-space:nowrap}
 .subtabs a{font:600 14px/1 var(--display); text-decoration:none; padding:9px 16px; border-radius:9px; color:var(--muted)}
 .subtabs a:hover{color:var(--ink)}
 .subtabs a[aria-current="page"]{background:var(--saffron-soft); color:var(--saffron-ink)}
@@ -177,6 +178,7 @@ button.mlink{background:none; border:0; padding:0}
       <a href="../">Semesters</a>
       <a href="../study/">Study</a>
       <a href="./" aria-current="page">Opportunities</a>
+      <a href="../idp/">Development</a>
     </nav>
     <p class="eyebrow">Tracker</p>
     <h1>Opportunities</h1>
