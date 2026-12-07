@@ -170,7 +170,10 @@
       }).join("") + "</ol>";
     }
     if (o.proposal && o.proposal.items) {
-      h += '<h2 class="sec" id="s-proposal">Proposal outline</h2>' + (o.proposal.intro ? '<p class="small muted">' + md(o.proposal.intro) + "</p>" : "") +
+      h += '<h2 class="sec" id="s-proposal">Proposal</h2>' + (o.proposal.intro ? '<p class="small muted">' + md(o.proposal.intro) + "</p>" : "") +
+        ((o.proposal.view || o.proposal.edit) ? '<p class="btnrow">' +
+          (o.proposal.view ? '<button type="button" class="btn" data-view="' + esc(o.proposal.view.path) + '">' + esc(o.proposal.view.label || "Open") + "</button> " : "") +
+          (o.proposal.edit ? '<a class="btn ghost" href="' + esc(o.proposal.edit.url) + '" target="_blank" rel="noopener">' + esc(o.proposal.edit.label) + "</a>" : "") + "</p>" : "") +
         '<ol class="steps">' + o.proposal.items.map(function (s) { return "<li><b>" + md(s.h) + "</b>" + md(s.b) + "</li>"; }).join("") + "</ol>";
     }
     if (o.milestones && o.milestones.length) {
@@ -185,6 +188,7 @@
       h += '<h2 class="sec" id="s-latest">Latest meeting</h2><div class="cards">' + meetingCard(recent) + "</div>";
     }
     app.innerHTML = h;
+    wireViews(app);
     setActive("overview");
   }
 
@@ -459,6 +463,27 @@
     }
   }
 
+  function wireViews(root) {
+    root.querySelectorAll("[data-view]").forEach(function (b) {
+      b.onclick = async function () {
+        // Open the tab first (inside the click) so pop-up blockers allow it, then fill it once decrypted.
+        var w = window.open("", "_blank");
+        var label = b.textContent; b.disabled = true; b.textContent = "Decrypting…";
+        try {
+          if (!w) throw new Error("blocked");
+          w.document.write('<p style="font:16px system-ui;padding:24px;color:#555">Unlocking…</p>');
+          var r = await fetch(b.getAttribute("data-view") + "?t=" + Date.now(), { cache: "no-store" });
+          var bytes = await decryptBytes(await r.json(), ss(SS_TEAM));
+          var url = URL.createObjectURL(new Blob([bytes], { type: "text/html" })); w.location.href = url; setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        } catch (e) {
+          if (w) w.close();
+          toast(e && e.message === "blocked" ? "Your browser blocked the new tab. Allow pop-ups for this site and try again." : "Couldn't open it. Reload the page and try again.", true);
+        }
+        b.disabled = false; b.textContent = label;
+      };
+    });
+  }
+
   // ---------- glossary ----------
   var gq = "", ggroup = "all";
   function renderGlossary() {
@@ -537,7 +562,7 @@
       o.facts && ["#overview/glance", "At a glance"],
       o.why && ["#overview/why", "Why it matters"],
       o.approach && ["#overview/approach", "Approach"],
-      o.proposal && ["#overview/proposal", "Proposal outline"],
+      o.proposal && ["#overview/proposal", "Proposal"],
       o.milestones && ["#overview/timeline", "Timeline"]
     ].filter(Boolean) });
     groups.push({ id: "meetings", label: "Meetings", n: meetings.length, meetingKids: true });
@@ -794,24 +819,7 @@
         (x.note ? '<p class="small muted">' + md(x.note) + "</p>" : "") +
         (btns ? '<div class="pactions">' + btns + "</div>" : "") + "</div></li>";
     }).join("") + "</ul>" : '<p class="empty">No presentations yet.</p>';
-    app.querySelectorAll("[data-view]").forEach(function (b) {
-      b.onclick = async function () {
-        // Open the tab first (inside the click) so pop-up blockers allow it, then fill it once decrypted.
-        var w = window.open("", "_blank");
-        var label = b.textContent; b.disabled = true; b.textContent = "Decrypting…";
-        try {
-          if (!w) throw new Error("blocked");
-          w.document.write('<p style="font:16px system-ui;padding:24px;color:#555">Unlocking the slides…</p>');
-          var r = await fetch(b.getAttribute("data-view") + "?t=" + Date.now(), { cache: "no-store" });
-          var bytes = await decryptBytes(await r.json(), ss(SS_TEAM));
-          var url = URL.createObjectURL(new Blob([bytes], { type: "text/html" })); w.location.href = url; setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-        } catch (e) {
-          if (w) w.close();
-          toast(e && e.message === "blocked" ? "Your browser blocked the new tab. Allow pop-ups for this site and try again." : "Couldn't open the slides. Reload the page and try again.", true);
-        }
-        b.disabled = false; b.textContent = label;
-      };
-    });
+    wireViews(app);
     app.querySelectorAll("[data-dl]").forEach(function (b) {
       b.onclick = async function () {
         var label = b.textContent; b.disabled = true; b.textContent = "Decrypting…";
