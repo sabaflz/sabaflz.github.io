@@ -229,6 +229,18 @@ footer{padding:36px 0 56px; color:var(--muted); font-size:13.5px; border-top:1.5
 .sd-item.fixed.done{opacity:.55}
 .sd-item.fixed.done .sd-d{text-decoration:line-through}
 .sd-toast{margin:0; min-height:16px; font:500 12px var(--mono); color:var(--ok)}
+/* drag a block to another day (Month) or time (Week); Move in the day panel does the same without dragging */
+[data-drag]{cursor:grab; -webkit-user-select:none; user-select:none}
+.sd-is-dragging, .sd-is-dragging *{cursor:grabbing!important; -webkit-user-select:none; user-select:none}
+.sd-dragging{opacity:.3}
+.sd-ghost{position:fixed; z-index:1000; pointer-events:none; border-radius:6px; padding:4px 7px; font-size:11px; font-weight:600; max-width:230px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-left:3px solid; box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.sd-dropprev{position:absolute; left:2px; right:2px; z-index:5; pointer-events:none; border:2px dashed var(--saffron); border-radius:6px; background:var(--surface); opacity:.92; font:500 10px var(--mono); padding:2px 5px; color:var(--ink); overflow:hidden}
+.sd-cell.drop{border-color:var(--saffron); border-style:dashed; background:var(--surface)}
+.sd-pill.moved, .sd-blk.moved{border-left-style:dashed}
+.sd-mvrow{grid-column:2; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:12px; color:var(--muted)}
+.sd-lnk{cursor:pointer; border:0; background:none; padding:0; font:500 12px var(--mono); color:var(--saffron-ink); text-decoration:underline; text-underline-offset:2px}
+.sd-mvform{grid-column:2; display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.sd-mvform select, .sd-mvform input{font:500 12.5px var(--body); padding:6px 8px; border:1.5px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink)}
 
 .sd-bottom{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; margin:16px 0 0}
 .sd-card{padding:18px; display:flex; flex-direction:column; gap:12px}
@@ -318,7 +330,7 @@ button.mlink{background:none; border:0; padding:0}
 </main>
 
 <script src="config.js?v=1"></script>
-<script src="study.js?v=3"></script>
+<script src="study.js?v=4"></script>
 <script src="../sync.js?v=21"></script>
 <script src="../../assets/js/nav.js?v=7"></script>
 <script src="../../assets/js/tts.js?v=2"></script>

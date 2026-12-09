@@ -6,7 +6,10 @@
   for visitors, only when the study plan is set to "Everyone". Visitors get it read-only.
 
   data = { v: 1, active: "<term id>", terms: { "<term id>": TERM }, done: { "<term id>": [block ids] },
-           light: { "<term id>": ["YYYY-MM-DD"] } }
+           light: { "<term id>": ["YYYY-MM-DD"] },
+           moves: { "<term id>": { "<block id>": { k: "YYYY-MM-DD", s: "HH:MM", o: "<signature of the planned block>" } } } }
+  A move puts one block on another day or time without touching TERM.days, so "Put back" always works.
+  If a restored plan changes the block a move points at, the signature no longer matches and the move is dropped.
   A TERM holds everything for one finals season (days, runway, notes, tips). It lives inside the
   encrypted study.json, never in a public file. New semester: restore or import a new TERM,
   ask Claude to build one from the new calendar.
@@ -14,14 +17,14 @@
 window.StudyApp = { start: function (D, OPTS) {
   "use strict";
   var editable = !!(OPTS && OPTS.editable), onChange = OPTS && OPTS.onChange;
-  D.terms = D.terms || {}; D.done = D.done || {}; D.light = D.light || {};
+  D.terms = D.terms || {}; D.done = D.done || {}; D.light = D.light || {}; D.moves = D.moves || {};
   var ids = Object.keys(D.terms).sort(function (a, b) { return D.terms[a].start < D.terms[b].start ? -1 : 1; });
   if (!ids.length) { $("viewArea").innerHTML = '<p class="sd-empty">No study plan yet. Log in as admin and use Restore to load a plan file.</p>'; return; }
   if (!D.terms[D.active]) D.active = ids[ids.length - 1];
 
   var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var T, S, START, END, done, light, filt, sel, view, weekStart;
+  var T, S, BASE, HOME, moves, START, END, done, light, filt, sel, view, weekStart, moveOpen = null, flash = null;
   var todayK = key(new Date());
 
   function $(id) { return document.getElementById(id); }
@@ -38,10 +41,58 @@ window.StudyApp = { start: function (D, OPTS) {
   function isStudy(b) { return !b.fixed && T.study.indexOf(b.c) >= 0; }
   function counts(b) { return !b.fixed && b.c !== "rest"; }
   function visible(k) { return (S[k] || []).filter(function (b) { return filt.has(b.c) && !(light.has(k) && !b.fixed && b.pri > 1); }); }
-  function save() { D.done[T.id] = Array.from(done); D.light[T.id] = Array.from(light); if (onChange) onChange(D); }
+  function save() { D.done[T.id] = Array.from(done); D.light[T.id] = Array.from(light); D.moves[T.id] = moves; if (onChange) onChange(D); }
+
+  /* ---------- moves: a block dragged to another day or time ---------- */
+  function toT(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+  function sig(b) { return b.s + "|" + b.e + "|" + b.t; }
+  function baseOf(id) { return HOME[id] ? BASE[HOME[id]].filter(function (b) { return b.id === id; })[0] : null; }
+  function canMove(b) { return editable && !!b && !b.fixed && b.c !== "ex"; }
+  function dayName(k) { var d = parse(k); return DOW[d.getDay()] + " " + MON[d.getMonth()] + " " + d.getDate(); }
+  function findBlock(id) { var ks = Object.keys(S); for (var i = 0; i < ks.length; i++) { var b = S[ks[i]].filter(function (x) { return x.id === id; })[0]; if (b) return { k: ks[i], b: b }; } return null; }
+  function cleanMoves(o) {
+    var r = {}; if (o && typeof o === "object") Object.keys(o).forEach(function (id) {
+      var m = o[id]; if (m && typeof m.k === "string" && /^\d\d:\d\d$/.test(m.s || "") && typeof m.o === "string") r[id] = { k: m.k, s: m.s, o: m.o };
+    }); return r;
+  }
+  function applyMoves() {
+    S = {}; Object.keys(BASE).forEach(function (k) { S[k] = BASE[k].map(function (b) { return Object.assign({}, b); }); });
+    Object.keys(moves).forEach(function (id) {
+      var m = moves[id], hk = HOME[id], b0 = baseOf(id);
+      if (!b0 || b0.fixed || b0.c === "ex" || !S[m.k] || sig(b0) !== m.o) { delete moves[id]; return; }
+      var i = S[hk].map(function (b) { return b.id; }).indexOf(id), b = S[hk].splice(i, 1)[0], dur = toMin(b.e) - toMin(b.s);
+      b.s = m.s; b.e = toT(toMin(m.s) + dur); b.moved = 1; S[m.k].push(b);
+    });
+    Object.keys(S).forEach(function (k) { S[k].sort(function (a, b) { return a.s < b.s ? -1 : a.s > b.s ? 1 : 0; }); });
+  }
+  function setMove(id, k, min, quiet) {
+    var b0 = baseOf(id); if (!canMove(b0) || !S[k]) return;
+    var dur = toMin(b0.e) - toMin(b0.s); min = Math.max(0, Math.min(24 * 60 - dur - 1, min)); var s = toT(min);
+    var cur = findBlock(id); if (cur && cur.k === k && cur.b.s === s) return;
+    var prev = moves[id] || null;
+    if (k === HOME[id] && s === b0.s) delete moves[id]; else moves[id] = { k: k, s: s, o: sig(b0) };
+    applyMoves(); moveOpen = null;
+    var clash = S[k].some(function (x) { return x.id !== id && toMin(x.s) < min + dur && toMin(x.e) > min; });
+    flash = quiet ? { text: "Put back." } : { text: "Moved to " + dayName(k) + ", " + fmt(s) + "." + (clash ? " It overlaps another block." : ""), id: id, prev: prev };
+    sel = k; if (view === "month" || key(weekStart) > k || key(addD(weekStart, 6)) < k) weekStart = addD(parse(k), -parse(k).getDay());
+    save(); render();
+  }
+  function moveUI(b) {
+    if (!canMove(b)) return "";
+    if (moveOpen === b.id) {
+      var cur = findBlock(b.id);
+      return '<div class="sd-mvform"><select id="mvDay" aria-label="Move to day">' + Object.keys(BASE).sort().map(function (k) { return '<option value="' + k + '"' + (k === cur.k ? " selected" : "") + ">" + dayName(k) + "</option>"; }).join("") +
+        '</select><input type="time" id="mvTime" step="900" value="' + b.s + '" aria-label="Start time"><button type="button" class="t-sm" data-mvsave="' + esc(b.id) + '">Save</button><button type="button" class="t-sm" data-mvcancel="1">Cancel</button></div>';
+    }
+    var b0 = baseOf(b.id);
+    return '<div class="sd-mvrow"><button type="button" class="sd-lnk" data-mv="' + esc(b.id) + '">Move</button>' +
+      (b.moved ? "<span>Moved from " + dayName(HOME[b.id]) + ", " + fmt(b0.s) + '</span><button type="button" class="sd-lnk" data-back="' + esc(b.id) + '">Put back</button>' : "") + "</div>";
+  }
 
   function load(id) {
-    D.active = id; T = D.terms[id]; S = T.days; START = parse(T.start); END = parse(T.end);
+    D.active = id; T = D.terms[id]; BASE = T.days; HOME = {}; START = parse(T.start); END = parse(T.end);
+    Object.keys(BASE).forEach(function (k) { BASE[k].forEach(function (b) { HOME[b.id] = k; }); });
+    moves = cleanMoves(D.moves[id]); moveOpen = null; flash = null; applyMoves();
     done = new Set(D.done[id] || []); light = new Set(D.light[id] || []);
     var f = pref("filters_" + id); filt = new Set(Array.isArray(f) ? f : Object.keys(T.courses));
     sel = inR(todayK, T.start, T.end) ? todayK : T.start;
@@ -113,7 +164,7 @@ window.StudyApp = { start: function (D, OPTS) {
       var v = visible(k);
       h += '<button type="button" class="sd-cell' + (k === sel ? " sel" : "") + (k === todayK ? " today" : "") + '" data-k="' + k + '" aria-label="' + DOW[d.getDay()] + " " + MON[d.getMonth()] + " " + d.getDate() + '">' +
         '<div class="sd-r1"><span class="sd-dn">' + d.getDate() + "</span>" + (d.getDate() === 1 || k === T.start ? '<span class="sd-mon">' + MON[d.getMonth()] + "</span>" : dayTag(k)) + "</div>" +
-        v.slice(0, 4).map(function (b) { return '<div class="sd-pill c-' + col(b.c) + (done.has(b.id) ? " done" : "") + '">' + (b.fixed ? "" : esc(cname(b.c)) + " · ") + esc(b.t) + "</div>"; }).join("") +
+        v.slice(0, 4).map(function (b) { return '<div class="sd-pill c-' + col(b.c) + (done.has(b.id) ? " done" : "") + (b.moved ? " moved" : "") + '"' + (canMove(b) ? ' data-drag="' + esc(b.id) + '"' : "") + ">" + (b.fixed ? "" : esc(cname(b.c)) + " · ") + esc(b.t) + "</div>"; }).join("") +
         (v.length > 4 ? '<div class="sd-more">+' + (v.length - 4) + " more</div>" : "") +
         '<div class="sd-dots">' + v.map(function (b) { return '<i class="c-' + col(b.c) + '"></i>'; }).join("") + "</div>" +
         '<div class="sd-mbar"><i style="width:' + dayDone(k) * 100 + '%"></i></div></button>';
@@ -133,12 +184,12 @@ window.StudyApp = { start: function (D, OPTS) {
     h += "</div></div>";
     days.forEach(function (d) {
       var k = key(d);
-      h += '<div><button type="button" class="sd-wh' + (k === todayK ? " today" : "") + '" data-k="' + k + '">' + DOW[d.getDay()] + "<b>" + d.getDate() + '</b></button><div class="sd-wcol" style="height:' + (H1 - H0) * PX + 'px">';
+      h += '<div><button type="button" class="sd-wh' + (k === todayK ? " today" : "") + '" data-k="' + k + '">' + DOW[d.getDay()] + "<b>" + d.getDate() + '</b></button><div class="sd-wcol"' + (S[k] ? ' data-col="' + k + '"' : "") + ' style="height:' + (H1 - H0) * PX + 'px">';
       for (var j = 0; j < H1 - H0; j++) h += '<div class="sd-hour" style="top:' + j * PX + 'px"></div>';
       if (S[k]) visible(k).forEach(function (b) {
         var top = (toMin(b.s) / 60 - H0) * PX, ht = Math.max(18, (toMin(b.e) - toMin(b.s)) / 60 * PX - 2);
         if (top < 0) return;
-        h += '<button type="button" class="sd-blk c-' + col(b.c) + (done.has(b.id) ? " done" : "") + '" data-k="' + k + '" style="top:' + top + "px;height:" + ht + 'px"><b>' + fmt(b.s) + "</b><span>" + (b.fixed ? "" : esc(cname(b.c)) + ": ") + esc(b.t) + "</span></button>";
+        h += '<button type="button" class="sd-blk c-' + col(b.c) + (done.has(b.id) ? " done" : "") + (b.moved ? " moved" : "") + '" data-k="' + k + '"' + (canMove(b) ? ' data-drag="' + esc(b.id) + '"' : "") + ' style="top:' + top + "px;height:" + ht + 'px"><b>' + fmt(b.s) + "</b><span>" + (b.fixed ? "" : esc(cname(b.c)) + ": ") + esc(b.t) + "</span></button>";
       });
       h += "</div></div>";
     });
@@ -158,7 +209,7 @@ window.StudyApp = { start: function (D, OPTS) {
       h += '<div class="sd-item' + (b.fixed ? " fixed" : "") + (done.has(b.id) ? " done" : "") + (skip ? " skip" : "") + '">' +
         (b.c === "rest" ? "<span></span>" : '<input type="checkbox" id="' + cid + '" data-id="' + esc(b.id) + '"' + (done.has(b.id) ? " checked" : "") + (editable ? "" : " disabled") + ' aria-label="Mark ' + esc(b.fixed ? b.t : cname(b.c) + " block") + ' done">') +
         '<label for="' + cid + '"><span class="sd-t">' + fmt(b.s) + " to " + fmt(b.e) + (b.pri === 3 ? " · optional" : "") + (skip ? " · skipped on light day" : "") + "</span>" +
-        '<span class="sd-c tc-' + col(b.c) + '">' + esc(cname(b.c)) + '</span><span class="sd-d">' + esc(b.t) + "</span>" + (b.n ? '<span class="sd-n">' + esc(b.n) + "</span>" : "") + "</label></div>";
+        '<span class="sd-c tc-' + col(b.c) + '">' + esc(cname(b.c)) + '</span><span class="sd-d">' + esc(b.t) + "</span>" + (b.n ? '<span class="sd-n">' + esc(b.n) + "</span>" : "") + "</label>" + moveUI(b) + "</div>";
     });
     var drop = list.filter(function (b) { return !b.fixed && b.pri > 1; });
     var dropH = Math.round(drop.reduce(function (a, b) { return a + toMin(b.e) - toMin(b.s); }, 0) / 6) / 10;
@@ -167,7 +218,8 @@ window.StudyApp = { start: function (D, OPTS) {
       : drop.length ? "A light day drops " + nb + " and keeps deadline, quiz and exam blocks." : "Nothing to drop today: every block is a deadline, quiz or exam block.";
     h += '</div>' + (editable ? '<p class="sd-lightnote' + (lt ? " on" : "") + '">' + msg + "</p>" : "") +
       '<div class="sd-dayctl">' + (editable ? '<button type="button" class="t-sm' + (lt ? " on" : "") + '" id="lightBtn"' + (!lt && !drop.length ? " disabled" : "") + ">" + (lt ? "Turn light day off" : "Make it a light day") + "</button>" : "") +
-      '<button type="button" class="t-sm" id="copyBtn">Copy day as text</button></div><p class="sd-toast" id="sdToast" aria-live="polite"></p>';
+      '<button type="button" class="t-sm" id="copyBtn">Copy day as text</button>' + (editable && Object.keys(moves).length ? '<button type="button" class="t-sm" id="resetMoves">Undo all moves (' + Object.keys(moves).length + ")</button>" : "") +
+      '</div><p class="sd-toast" id="sdToast" aria-live="polite">' + (flash ? esc(flash.text) + (flash.id ? ' <button type="button" class="sd-lnk" id="undoBtn">Undo</button>' : "") : "") + "</p>";
     $("dayPanel").innerHTML = h;
   }
 
@@ -201,8 +253,14 @@ window.StudyApp = { start: function (D, OPTS) {
     if (t.dataset.term) { load(t.dataset.term); renderTerms(); renderRunway(); render(); return; }
     if (t.id === "vMonth" || t.id === "vWeek") { view = t.id === "vWeek" ? "week" : "month"; pref("view", view); render(); return; }
     if (t.dataset.c) { var c = t.dataset.c; filt.has(c) ? filt.delete(c) : filt.add(c); pref("filters_" + T.id, Array.from(filt)); render(); return; }
+    if (t.dataset.mv) { moveOpen = t.dataset.mv; renderDay(); var f = $("mvDay"); if (f) f.focus(); return; }
+    if (t.dataset.mvcancel) { moveOpen = null; renderDay(); return; }
+    if (t.dataset.mvsave) { var tv = $("mvTime").value; if (/^\d\d:\d\d/.test(tv)) setMove(t.dataset.mvsave, $("mvDay").value, toMin(tv.slice(0, 5))); return; }
+    if (t.dataset.back) { var b0 = baseOf(t.dataset.back); if (b0) setMove(t.dataset.back, HOME[t.dataset.back], toMin(b0.s), true); return; }
+    if (t.id === "undoBtn" && flash && flash.id) { if (flash.prev) moves[flash.id] = flash.prev; else delete moves[flash.id]; applyMoves(); flash = { text: "Move undone." }; save(); render(); return; }
+    if (t.id === "resetMoves" && editable) { moves = {}; applyMoves(); flash = { text: "All blocks are back where the plan put them." }; save(); render(); return; }
     if (t.dataset.k) {
-      sel = t.dataset.k; if (view === "month") weekStart = addD(parse(sel), -parse(sel).getDay()); render();
+      flash = null; moveOpen = null; sel = t.dataset.k; if (view === "month") weekStart = addD(parse(sel), -parse(sel).getDay()); render();
       if (window.innerWidth < 980) $("dayPanel").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
@@ -221,6 +279,61 @@ window.StudyApp = { start: function (D, OPTS) {
     var cb = e.target; if (!cb.dataset || !cb.dataset.id || !editable) return;
     cb.checked ? done.add(cb.dataset.id) : done.delete(cb.dataset.id); save(); render();
   });
+
+  /* ---------- drag and drop (mouse, trackpad, pen). On touch screens use Move in the day panel. ---------- */
+  (function () {
+    if (!editable) return;
+    var area = $("viewArea"), H0 = 8, H1 = 23, PX = 44, st = null, mute = false;
+    function clear() {
+      if (!st) return; if (st.ghost) st.ghost.remove(); if (st.prev) st.prev.remove(); if (st.hot) st.hot.classList.remove("drop");
+      Array.prototype.forEach.call(document.querySelectorAll(".sd-dragging"), function (e) { e.classList.remove("sd-dragging"); });
+      document.documentElement.classList.remove("sd-is-dragging"); st = null;
+    }
+    function target(e) {
+      var el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return null;
+      var c = el.closest(".sd-wcol[data-col]");
+      if (c) { var r = c.getBoundingClientRect(), m = H0 * 60 + Math.round(((e.clientY - st.dy - r.top) / PX * 60) / 15) * 15; m = Math.max(H0 * 60, Math.min(H1 * 60 - st.dur, m)); return { k: c.getAttribute("data-col"), m: m, col: c }; }
+      var cell = el.closest(".sd-cell[data-k]"); if (cell) return { k: cell.getAttribute("data-k"), m: null, cell: cell };
+      return null;
+    }
+    area.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch" || e.button !== 0) return;
+      var el = e.target.closest("[data-drag]"); if (!el || !area.contains(el)) return;
+      var cur = findBlock(el.getAttribute("data-drag")); if (!cur) return;
+      var r = el.getBoundingClientRect();
+      st = { id: cur.b.id, el: el, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, on: false, dur: toMin(cur.b.e) - toMin(cur.b.s), start: toMin(cur.b.s), inWeek: !!el.closest(".sd-wcol") };
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!st) return;
+      if (!st.on) {
+        if (Math.abs(e.clientX - st.x) + Math.abs(e.clientY - st.y) < 6) return;
+        st.on = true; document.documentElement.classList.add("sd-is-dragging"); st.el.classList.add("sd-dragging");
+        var cs = getComputedStyle(st.el), g = document.createElement("div"); g.className = "sd-ghost"; g.textContent = st.el.textContent;
+        g.style.background = cs.backgroundColor; g.style.color = cs.color; g.style.borderLeftColor = cs.borderLeftColor; document.body.appendChild(g); st.ghost = g;
+        if (!st.inWeek) st.dy = 10;
+      }
+      e.preventDefault();
+      if (e.clientY > window.innerHeight - 48) window.scrollBy(0, 14); else if (e.clientY < 48) window.scrollBy(0, -14);
+      st.ghost.style.left = (e.clientX - Math.min(st.dx, 40)) + "px"; st.ghost.style.top = (e.clientY - Math.min(st.dy, 12)) + "px";
+      var t = target(e);
+      if (st.hot && (!t || t.cell !== st.hot)) { st.hot.classList.remove("drop"); st.hot = null; }
+      if (st.prev && (!t || !t.col || st.prev.parentNode !== t.col)) { st.prev.remove(); st.prev = null; }
+      if (t && t.cell) { t.cell.classList.add("drop"); st.hot = t.cell; }
+      if (t && t.col) {
+        if (!st.prev) { st.prev = document.createElement("div"); st.prev.className = "sd-dropprev"; t.col.appendChild(st.prev); }
+        st.prev.style.top = (t.m / 60 - H0) * PX + "px"; st.prev.style.height = Math.max(18, st.dur / 60 * PX - 2) + "px"; st.prev.textContent = fmt(toT(t.m)) + " to " + fmt(toT(t.m + st.dur));
+      }
+    });
+    function quiet() { mute = true; setTimeout(function () { mute = false; }, 80); }
+    window.addEventListener("pointerup", function (e) {
+      if (!st) return; if (!st.on) { st = null; return; }
+      var t = target(e), id = st.id, start = st.start; clear(); quiet();
+      if (t) setMove(id, t.k, t.m == null ? start : t.m);
+    });
+    window.addEventListener("pointercancel", clear);
+    window.addEventListener("keydown", function (e) { if (e.key === "Escape" && st && st.on) { clear(); quiet(); } });
+    area.addEventListener("click", function (e) { if (mute) { e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
 
   load(D.active); renderTerms(); renderRunway(); render();
 } };
