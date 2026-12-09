@@ -689,7 +689,7 @@ fn sum_from(n: Int, k: Int, total: Int) -&gt; Int {
     True -&gt; total
     False -&gt; sum_from(n, k + 1, total + k)   // nothing left to do after
   }
-}</div><p class="use"><b>Use:</b> a call is a tail call when it is the last thing the function does. Carry the running answer in a parameter so no work waits on the recursive call, which lets it run in constant space like a loop. <span class='mono'>n + f(n - 1)</span> is not a tail call because the addition happens after.</p></div>
+}</div><p class="use"><b>Use:</b> a call is a tail call when it is the last thing the function does. Carry the running answer in a parameter so no work waits on the recursive call, which lets Gleam discard each finished frame and run in constant space like a loop (Python keeps every frame). <span class='mono'>n + f(n - 1)</span> is not a tail call because the addition happens after.</p></div>
 <div class="card"><h3>Pipe</h3><div class="fml code">x |&gt; f          same as  f(x)
 x |&gt; f(y)       same as  f(x, y)
 [1, 2, 3] |&gt; list.map(fn(n) { n * 2 }) |&gt; int.sum</div><p class="use"><b>Use:</b> passes the left value as the first argument of the right call, so a chain reads top to bottom.</p></div>
@@ -869,7 +869,7 @@ fn lookup(env: Env, name: String) -&gt; Result(Int, String) {
     Sub, _ -&gt; Ok(a - b)
     Mul, _ -&gt; Ok(a * b)
   }
-}</div><p class="use"><b>Use:</b> apply takes an operation or function and already-evaluated arguments and produces the result. eval and apply call each other.</p></div>
+}</div><p class="use"><b>Use:</b> apply takes an operation or function and already-evaluated arguments and produces the result. eval and apply call each other. <b>Order for a call</b> like <span class='mono'>double(1 + 5)</span>: evaluate the operator (find <span class='mono'>double</span>), evaluate the operands left to right (<span class='mono'>1 + 5</span> is itself a call to built-in +, giving 6), bind 6 to the parameter x in a new frame, then evaluate the body there. Built-ins skip the bind and body steps.</p></div>
 <div class="card wide"><h3>The full picture</h3><div class="fml code">eval(expression, environment) -&gt; value
   number, bool     the value itself
   variable         look it up in the environment
@@ -985,7 +985,7 @@ CREATE TABLE long AS
 -- same thing with a comma
 SELECT name, region
   FROM trails, parks
-  WHERE trails.park = parks.park;</div><p class="use"><b>Use:</b> a join makes every pairing of a row from each table, and the ON or WHERE condition keeps only the pairs that belong together. Forget the condition and you get every combination. Write <span class='mono'>table.column</span> when both tables have the column.</p></div>
+  WHERE trails.park = parks.park;</div><p class="use"><b>Use:</b> a join makes every pairing of a row from each table, and the ON or WHERE condition keeps only the pairs that belong together. Forget the condition and you get every combination. Write <span class='mono'>table.column</span> when both tables have the column. <b>ON only works with JOIN</b>, never with a comma. JOIN followed by WHERE is fine.</p></div>
 <div class="card"><h3>Joining a table with itself</h3><div class="fml code">SELECT a.name AS first, b.name AS second
   FROM trails AS a JOIN trails AS b
   ON a.park = b.park
@@ -1005,7 +1005,7 @@ SELECT MAX(climb / miles) AS steepest FROM trails;</div><p class="use"><b>Use:</
   WHERE miles &lt; 5              -- filters ROWS, before grouping
   GROUP BY park
   HAVING COUNT(*) &gt; 1          -- filters GROUPS, after
-  ORDER BY longest DESC;</div><p class="use"><b>Use:</b> one output row per distinct group value. WHERE cannot contain an aggregate, HAVING can. In a grouped query, select only the grouping columns and aggregates.</p></div>
+  ORDER BY longest DESC;</div><p class="use"><b>Use:</b> one output row per distinct group value. WHERE cannot contain an aggregate, HAVING can. In a grouped query, select only the grouping columns and aggregates: any other column gives an arbitrary row's value. Sort by several things with <span class='mono'>ORDER BY park DESC, miles</span>, where the second breaks ties in the first.</p></div>
 <div class="card"><h3>Join, then group</h3><div class="fml code">SELECT hiker, SUM(miles) AS total
   FROM hikes JOIN trails
   ON hikes.trail = trails.name
@@ -1042,7 +1042,7 @@ self.x = self.x + 1      makes an instance attribute</div></div>
 </section>
 
   <footer>
-    CS 61A, Structure and Interpretation of Computer Programs, Fall 2026. Cumulative final reference, built from the course lessons on this site. The exam allows three 8.5×11 sheets of notes, front and back, that you create yourself, and staff provide the Midterm 1, 2, 3 and Final study guides, so use this page to study and to decide what goes on your own sheets. Always defer to the staff's stated scope and the official study guides. Print from the button up top for a dense paper copy.
+    CS 61A, Structure and Interpretation of Computer Programs, Fall 2026. Cumulative final reference, built from the course lessons on this site. The exam allows three 8.5×11 sheets of notes, front and back, that you create yourself, and staff provide the Midterm 1, 2, 3 and Final study guides (all linked from the <a href="../finals-resources/#cs61a">Finals Resource Hub</a>), so use this page to study and to decide what goes on your own sheets. Always defer to the staff's stated scope and the official study guides. Print from the button up top for a dense paper copy.
   </footer>
 </main>
 
