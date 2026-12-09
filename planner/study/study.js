@@ -23,6 +23,7 @@ window.StudyApp = { start: function (D, OPTS) {
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var T, S, START, END, done, light, filt, sel, view, weekStart;
   var todayK = key(new Date());
+  var WH0 = 8, WH1 = 23, WPX = 44; // week grid: first hour, last hour, px per hour (shared by render + drag)
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -123,22 +124,24 @@ window.StudyApp = { start: function (D, OPTS) {
 
   /* ---------- week ---------- */
   function renderWeek() {
-    var H0 = 8, H1 = 23, PX = 44, days = [];
+    var H0 = WH0, H1 = WH1, PX = WPX, days = [];
     for (var i = 0; i < 7; i++) days.push(addD(weekStart, i));
     var label = MON[days[0].getMonth()] + " " + days[0].getDate() + " to " + MON[days[6].getMonth()] + " " + days[6].getDate();
     var h = '<div class="sd-week"><div class="sd-wnav"><button type="button" class="t-sm" id="wPrev"' + (key(days[0]) <= T.start ? " disabled" : "") + '>Previous</button><b>' + label +
-      '</b><button type="button" class="t-sm" id="wNext"' + (key(days[6]) >= T.end ? " disabled" : "") + '>Next</button></div><div class="sd-wscroll"><div class="sd-wgrid">';
+      '</b><button type="button" class="t-sm" id="wNext"' + (key(days[6]) >= T.end ? " disabled" : "") + '>Next</button></div>' +
+      (editable ? '<p class="sd-draghint">Drag a study block to reschedule it. Classes and exams stay put.</p>' : "") +
+      '<div class="sd-wscroll"><div class="sd-wgrid">';
     h += '<div><div class="sd-wh">&nbsp;<b>&nbsp;</b></div><div class="sd-wcol hrs" style="height:' + (H1 - H0) * PX + 'px">';
     for (i = 0; i < H1 - H0; i++) h += '<span class="sd-hl" style="top:' + i * PX + 'px">' + ((H0 + i) % 12 || 12) + (H0 + i < 12 ? "a" : "p") + "</span>";
     h += "</div></div>";
     days.forEach(function (d) {
       var k = key(d);
-      h += '<div><button type="button" class="sd-wh' + (k === todayK ? " today" : "") + '" data-k="' + k + '">' + DOW[d.getDay()] + "<b>" + d.getDate() + '</b></button><div class="sd-wcol" style="height:' + (H1 - H0) * PX + 'px">';
+      h += '<div><button type="button" class="sd-wh' + (k === todayK ? " today" : "") + '" data-k="' + k + '">' + DOW[d.getDay()] + "<b>" + d.getDate() + '</b></button><div class="sd-wcol" data-k="' + k + '" style="height:' + (H1 - H0) * PX + 'px">';
       for (var j = 0; j < H1 - H0; j++) h += '<div class="sd-hour" style="top:' + j * PX + 'px"></div>';
       if (S[k]) visible(k).forEach(function (b) {
         var top = (toMin(b.s) / 60 - H0) * PX, ht = Math.max(18, (toMin(b.e) - toMin(b.s)) / 60 * PX - 2);
         if (top < 0) return;
-        h += '<button type="button" class="sd-blk c-' + col(b.c) + (done.has(b.id) ? " done" : "") + '" data-k="' + k + '" style="top:' + top + "px;height:" + ht + 'px"><b>' + fmt(b.s) + "</b><span>" + (b.fixed ? "" : esc(cname(b.c)) + ": ") + esc(b.t) + "</span></button>";
+        h += '<button type="button" class="sd-blk c-' + col(b.c) + (done.has(b.id) ? " done" : "") + (editable && !b.fixed ? " drag-on" : "") + '" data-k="' + k + '" data-id="' + esc(b.id) + '" style="top:' + top + "px;height:" + ht + 'px"><b>' + fmt(b.s) + "</b><span>" + (b.fixed ? "" : esc(cname(b.c)) + ": ") + esc(b.t) + "</span></button>";
       });
       h += "</div></div>";
     });
@@ -222,5 +225,101 @@ window.StudyApp = { start: function (D, OPTS) {
     cb.checked ? done.add(cb.dataset.id) : done.delete(cb.dataset.id); save(); render();
   });
 
-  load(D.active); renderTerms(); renderRunway(); render();
+  /* ---------- drag to reschedule (week view, admin only) ---------- */
+  function minToStr(m) { m = Math.round(m); var h = Math.floor(m / 60), mm = m % 60; return String(h).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); }
+
+  function initDrag() {
+    var area = $("viewArea"), SNAP = 15, THRESH = 5, drag = null;
+
+    function cols() { return area.querySelectorAll(".sd-wcol[data-k]"); }
+    function clearCues() {
+      area.querySelectorAll(".sd-dropline").forEach(function (n) { n.remove(); });
+      area.querySelectorAll(".sd-wcol.drop-target").forEach(function (n) { n.classList.remove("drop-target"); });
+    }
+    function computeDrop(e, grabDY) {
+      var list = cols(); if (!list.length) return null;
+      var col = null, best = Infinity;
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i].getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX < r.right) { col = list[i]; break; }
+        var dx = e.clientX < r.left ? r.left - e.clientX : e.clientX - r.right;
+        if (dx < best) { best = dx; col = list[i]; } // nearest column if pointer is outside the grid
+      }
+      if (!col) return null;
+      var k = col.getAttribute("data-k");
+      if (k < T.start || k > T.end) return null; // can't drop outside the plan's range
+      var cr = col.getBoundingClientRect();
+      var topPx = (e.clientY - grabDY) - cr.top;
+      var min = WH0 * 60 + (topPx / WPX) * 60;
+      min = Math.round(min / SNAP) * SNAP;
+      min = Math.max(WH0 * 60, Math.min(WH1 * 60 - drag.dur, min));
+      return { k: k, min: min, col: col };
+    }
+
+    area.addEventListener("pointerdown", function (e) {
+      if (!editable || view !== "week") return;
+      if (e.button != null && e.button !== 0) return;
+      var el = e.target.closest(".sd-blk.drag-on"); if (!el) return;
+      var fromK = el.getAttribute("data-k"), id = el.getAttribute("data-id");
+      var blk = (S[fromK] || []).filter(function (b) { return b.id === id; })[0]; if (!blk) return;
+      var r = el.getBoundingClientRect();
+      drag = { id: id, fromK: fromK, el: el, grabDX: e.clientX - r.left, grabDY: e.clientY - r.top,
+        w: r.width, h: r.height, dur: toMin(blk.e) - toMin(blk.s), c: blk.c,
+        startX: e.clientX, startY: e.clientY, moved: false, ghost: null };
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    area.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      if (!drag.moved) {
+        if (Math.abs(e.clientX - drag.startX) < THRESH && Math.abs(e.clientY - drag.startY) < THRESH) return;
+        drag.moved = true;
+        drag.el.classList.add("dragging");
+        var g = document.createElement("div");
+        g.className = "sd-ghost c-" + col(drag.c);
+        g.style.width = drag.w + "px"; g.style.height = drag.h + "px";
+        g.innerHTML = drag.el.innerHTML;
+        document.body.appendChild(g); drag.ghost = g;
+      }
+      drag.ghost.style.left = (e.clientX - drag.grabDX) + "px";
+      drag.ghost.style.top = (e.clientY - drag.grabDY) + "px";
+      clearCues();
+      var drop = computeDrop(e, drag.grabDY);
+      if (drop) {
+        drop.col.classList.add("drop-target");
+        var line = document.createElement("div");
+        line.className = "sd-dropline";
+        line.style.top = ((drop.min - WH0 * 60) / 60 * WPX) + "px";
+        drop.col.appendChild(line);
+      }
+    });
+
+    function finish(e, apply) {
+      var d = drag; drag = null; if (!d) return;
+      if (d.ghost) d.ghost.remove();
+      d.el.classList.remove("dragging");
+      clearCues();
+      if (!d.moved) return; // a tap, not a drag: let the click select the day
+      var drop = apply ? computeDrop(e, d.grabDY) : null;
+      if (drop) {
+        var arr = S[d.fromK] || [], idx = arr.findIndex(function (b) { return b.id === d.id; });
+        if (idx >= 0) {
+          var b = arr[idx];
+          b.s = minToStr(drop.min); b.e = minToStr(drop.min + d.dur);
+          if (drop.k !== d.fromK) { arr.splice(idx, 1); (S[drop.k] = S[drop.k] || []).push(b); }
+          save();
+        }
+      }
+      render(); // redraws from data; also snaps back if the drop was invalid
+      // swallow the click that a pointerup fires, so it doesn't re-select the day
+      var sw = function (ev) { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener("click", sw, true); };
+      document.addEventListener("click", sw, true);
+      setTimeout(function () { document.removeEventListener("click", sw, true); }, 320);
+    }
+
+    area.addEventListener("pointerup", function (e) { finish(e, true); });
+    area.addEventListener("pointercancel", function () { finish(null, false); });
+  }
+
+  load(D.active); renderTerms(); renderRunway(); render(); initDrag();
 } };

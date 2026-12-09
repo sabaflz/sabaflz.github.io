@@ -203,6 +203,14 @@ footer{padding:36px 0 56px; color:var(--muted); font-size:13.5px; border-top:1.5
 .sd-blk{cursor:pointer; position:absolute; left:3px; right:3px; border:0; border-left:3px solid var(--c); border-radius:6px; padding:3px 5px; font-size:10.5px; line-height:1.2; overflow:hidden; text-align:left; background:var(--cs); color:var(--c)}
 .sd-blk b{display:block; font:500 10px var(--mono); opacity:.8}
 .sd-blk.done{opacity:.45} .sd-blk.done span{text-decoration:line-through}
+.sd-blk.drag-on{cursor:grab; touch-action:none}
+.sd-blk.dragging{opacity:.25}
+.sd-draghint{margin:0 0 8px; font:500 11.5px var(--mono); color:var(--muted)}
+.sd-dropline{position:absolute; left:0; right:0; height:2px; background:var(--saffron); z-index:5; pointer-events:none}
+.sd-wcol.drop-target{background:var(--saffron-soft)}
+.sd-ghost{position:fixed; z-index:60; pointer-events:none; left:0; top:0; border-left:3px solid var(--c); border-radius:6px; padding:3px 5px; font-size:10.5px; line-height:1.2; overflow:hidden; background:var(--cs); color:var(--c); box-shadow:0 8px 24px rgba(0,0,0,.28); opacity:.95}
+.sd-ghost b{display:block; font:500 10px var(--mono); opacity:.8}
+@media (max-width:640px){ .sd-draghint{display:none} }
 
 .sd-day{padding:16px; display:flex; flex-direction:column; gap:12px}
 .sd-dayhead{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
@@ -318,7 +326,7 @@ button.mlink{background:none; border:0; padding:0}
 </main>
 
 <script src="config.js?v=1"></script>
-<script src="study.js?v=3"></script>
+<script src="study.js?v=4"></script>
 <script src="../sync.js?v=21"></script>
 <script src="../../assets/js/nav.js?v=7"></script>
 <script src="../../assets/js/tts.js?v=2"></script>
