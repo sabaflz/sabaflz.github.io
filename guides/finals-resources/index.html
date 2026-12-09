@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finals Resource Hub</title>
+<meta name="description" content="Every CS 61A and CS 70 final exam resource in one place: my own guides in study order, official course materials, practice, review sessions, tutoring, and exam-day logistics.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='18' fill='%23E9A400'/><text x='50' y='66' font-size='44' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2316193A'>SF</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --surface2:#F5F6F9;
+  --ink:#16193A; --muted:#555A73; --faint:#7E8298; --line:#D3D6DF;
+  --saffron:#E9A400; --saffron-ink:#7E5600; --saffron-soft:#FBF0D6;
+  --indigo:#2E4C9E; --indigo-soft:#E8ECF8; --good:#1F7A4D; --good-soft:#E4F2EA;
+  --display:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --head:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+/* topbar */
+#topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1.5px solid var(--line)}
+#topbar .nav{display:flex;align-items:center;gap:14px;padding:13px 0}
+#topbar .mark{font:800 20px/1 var(--display);text-decoration:none;letter-spacing:-.02em}
+#topbar .crumbs{font:500 14px var(--body);color:var(--muted);display:flex;gap:8px;align-items:center;min-width:0}
+#topbar .crumbs a{text-decoration:none}
+#topbar .crumbs a:hover{color:var(--saffron-ink)}
+#topbar .crumbs b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .spacer{margin-left:auto}
+.t-btn{font:500 12.5px/1 var(--mono);background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.t-btn:hover{border-color:var(--saffron)}
+
+/* intro */
+.intro{padding:26px 0 2px}
+.intro h1{font:600 clamp(1.7rem,5vw,2.4rem)/1.05 var(--display);margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.intro .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--saffron-ink);margin:0 0 10px}
+.intro p.lede{color:var(--muted);max-width:68ch;margin:.3rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:.82rem}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.unitnav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 2px}
+.unitnav a{font:600 12px var(--head);text-decoration:none;color:var(--muted);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 11px}
+.unitnav a:hover{color:var(--saffron-ink);border-color:var(--saffron)}
+
+/* sections */
+section{padding:16px 0;scroll-margin-top:70px}
+.unit-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--saffron);padding-bottom:6px;margin-bottom:16px}
+.unit-head .num{font-family:var(--mono);font-weight:600;color:var(--saffron-ink);font-size:.95rem}
+.unit-head h2{font-family:var(--head);font-weight:700;font-size:1.4rem;margin:0;letter-spacing:-.01em}
+.unit-head .notes{margin-left:auto;font-size:.74rem;color:var(--faint);font-family:var(--mono)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.card h3{font-family:var(--head);font-size:.98rem;font-weight:600;margin:0 0 6px}
+.card p{margin:.3rem 0;font-size:.9rem}
+.use{color:var(--muted);font-size:.86rem;margin:.35rem 0 0}
+.use b{color:var(--ink);font-weight:600}
+
+.fml{font-family:var(--mono);font-size:.92rem;background:var(--surface2);border-left:3px solid var(--saffron);border-radius:0 7px 7px 0;padding:8px 11px;margin:.45rem 0;overflow-x:auto;line-height:1.7}
+.fml.alt{border-left-color:var(--indigo)}
+.lbl{display:inline-block;font-family:var(--head);font-size:.64rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--saffron-ink);margin-bottom:2px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .35em}
+.frac>span:last-child{padding:0 .35em}
+
+.ex{background:var(--indigo-soft);border:1.5px solid var(--line);border-left:3px solid var(--indigo);border-radius:0 7px 7px 0;padding:9px 12px;margin:.5rem 0;font-size:.88rem}
+.ex .lbl{color:var(--indigo)}
+.ex .fml{background:transparent;border-left:none;padding:4px 0;margin:.25rem 0}
+.exam{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:14px}
+.exam>.lbl{color:var(--good);font-size:.68rem;margin-bottom:8px}
+.exam .q{font-family:var(--head);font-weight:600;font-size:.92rem;margin:.6rem 0 .2rem}
+.exam ol{margin:.15rem 0 .2rem 1.1rem;padding:0;font-size:.87rem;color:var(--muted)}
+.exam ol li{margin:.15rem 0}
+.exam ol li b{color:var(--ink);font-weight:600}
+
+table.dist{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:4px}
+table.dist th,table.dist td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.dist th{background:var(--surface2);font-family:var(--head);font-weight:600}
+table.dist td:first-child{font-weight:600}
+.scrollx{overflow-x:auto}
+.mono{font-family:var(--mono)}
+footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px solid var(--line);margin-top:24px}
+@media (max-width:460px){.unit-head h2{font-size:1.2rem}}
+
+/* print: dense, ~9 pages, light, nothing split awkwardly */
+@media print{
+  @page{size:Letter;margin:0.32in;}
+  html,body{font-size:12.8px;line-height:1.42;background:#fff;color:#000}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  #topbar,.unitnav,.sf-theme-float,.print-btn{display:none !important}
+  .wrap{max-width:none;padding:0}
+  .intro{padding:4px 0 0}
+  .intro .eyebrow{display:none}
+  .intro h1{font-size:1.2rem;margin:0 0 4px}
+  .intro p.lede{font-size:.86rem;margin:.2rem 0;max-width:none}
+  .legend{margin-top:4px;font-size:.74rem;gap:8px}
+  section{padding:4px 0}
+  .unit-head{margin-bottom:6px;padding-bottom:3px;break-after:avoid;page-break-after:avoid}
+  .unit-head h2{font-size:1.05rem}
+  .grid{display:block;column-count:2;column-gap:10px}
+  .card{break-inside:avoid;page-break-inside:avoid;width:100%;margin:0 0 7px;padding:8px 10px;border-radius:9px}
+  .card h3{font-size:.87rem;margin-bottom:3px}
+  .card p,.use{font-size:.82rem;line-height:1.38;margin:.22rem 0 0}
+  .fml{font-size:.8rem;line-height:1.45;padding:5px 8px;margin:.3rem 0}
+  .ex{break-inside:avoid;page-break-inside:avoid;font-size:.8rem;padding:6px 9px;margin:.3rem 0;border-radius:7px}
+  .exam{break-inside:auto;page-break-inside:auto;padding:8px 11px;margin-top:8px;border-radius:9px}
+  .exam .q{font-size:.83rem;margin:.35rem 0 .1rem;break-after:avoid;page-break-after:avoid}
+  .exam ol{font-size:.8rem;line-height:1.4}
+  .exam ol li{break-inside:avoid}
+  #tables .grid{column-count:3;column-gap:9px}
+  #tables .grid>.card:first-child{column-span:all}
+  table.dist{font-size:.76rem}
+  table.dist th,table.dist td{padding:3px 6px}
+  footer{display:none}
+}
+
+.res{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.res li{display:grid;gap:.1rem}
+.res a{font-weight:600;color:var(--indigo);text-decoration:none;overflow-wrap:anywhere}
+.res a:hover,.res a:focus-visible{text-decoration:underline}
+.res a.ext::after{content:" \2197";font-weight:400;opacity:.7}
+.res span{font-size:.86rem;opacity:.85}
+.res .step{font-family:var(--mono);font-size:.74rem;opacity:.7;margin-right:.35rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:.2rem 0 1.1rem}
+.facts div{border:1px solid var(--line,rgba(127,127,127,.3));border-radius:10px;padding:.6rem .75rem;min-width:0}
+.facts b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7;font-weight:600}
+.facts span{font-weight:600}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.check label{display:flex;gap:.55rem;align-items:flex-start;cursor:pointer}
+.check input{margin-top:.25rem;accent-color:var(--saffron)}
+.check input:checked+span{text-decoration:line-through;opacity:.6}
+.card.wide{grid-column:1/-1}
+.note{font-size:.84rem;opacity:.8;margin:.6rem 0 0}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="../../" aria-label="Back to site">SF</a>
+    <div class="crumbs"><a href="../">Study Guides</a> <span>/</span> <b>Finals Resource Hub</b></div>
+    <span class="spacer"></span>
+    <button type="button" id="themeBtn" class="t-btn" aria-label="Toggle theme">theme</button>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="intro" id="top">
+    <p class="eyebrow">Fall 2026 · finals</p>
+    <h1>Finals Resource Hub</h1>
+    <p class="lede">Everything for the CS 61A and CS 70 finals on one page. Each course has the same five parts: my guides in the order to use them, the official materials, practice, where to get help, and an exam-day checklist. Links marked with an arrow leave this site.</p>
+    <nav class="unitnav" aria-label="Jump to course">
+      <a href="#cs61a">CS 61A</a>
+      <a href="#cs70">CS 70</a>
+      <a href="#both">Both courses</a>
+    </nav>
+  </section>
+<section id="cs61a">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">01</span><h2>CS 61A</h2><span class="notes">Final · Fri Dec 18, 11:30am</span></div>
+  <div class="facts"><div><b>When</b><span>Fri Dec 18, 11:30am to 2:30pm</span></div><div><b>Length</b><span>170 min, on paper, starts 11:40</span></div><div><b>Scope</b><span>Everything through Lecture 36 (Aggregation)</span></div><div><b>Notes allowed</b><span>3 sheets, both sides, made by you</span></div><div><b>Provided</b><span>MT1, MT2, MT3 and Final study guides</span></div><div><b>Room</b><span>Emailed by Wed Dec 16</span></div></div><div class="grid"><div class="card"><h3>Study in this order (my guides)</h3><ul class="res"><li><div><span class="step">1</span><a href="../cs61a/">CS 61A, Start to Final</a></div><span>Lessons, checks and runnable problems for every topic. Use it to learn or relearn a unit.</span></li><li><div><span class="step">2</span><a href="../cs61a-final/">Final Exam Guide</a></div><span>The new units in depth: Gleam, interpreters, SQL, plus a map of the Python review.</span></li><li><div><span class="step">3</span><a href="../cs61a-cheatsheet/">Final Cheat Sheet</a></div><span>All 15 units on one page. Use it to decide what goes on your three note sheets.</span></li><li><div><span class="step">4</span><a href="../cs61a-mt3-patterns/">Midterm 3 Pattern Playbook</a></div><span>Problem families and the move for each: trees, generators, OOP, mutation, recursion.</span></li><li><div><span class="step">5</span><a href="../cs61a-mt3-practice/">Midterm 3 Practice</a></div><span>49 problems you write and run in the page.</span></li><li><div><span class="step">6</span><a href="../cs61a-mt2-retake/">Midterm 2 Retake Guide</a></div><span>Mutation, higher-order functions, comprehensions, trees: the diagnostic weak spots.</span></li><li><div><a href="../cs61a-mt2/">Midterm 2 Practice</a></div><span>Runnable practice for the MT2 topics.</span></li><li><div><a href="../cs61a-mt3/">Midterm 3 Guide</a></div><span>Full reference for the MT3 scope.</span></li><li><div><a href="../cs61a-mt3-review/">Midterm 3 Walkthrough</a></div><span>Auto-playing slides through MT3 problem types.</span></li></ul></div><div class="card"><h3>Official course materials</h3><ul class="res"><li><div><a href="https://cs61a.org/resources/guides/fa26/61a-mt1-study-guide.pdf" class="ext" target="_blank" rel="noopener">Midterm 1 Study Guide (PDF)</a></div><span>Handed out at the exam. Do not copy it onto your own sheets.</span></li><li><div><a href="https://cs61a.org/resources/guides/fa26/61a-mt2-study-guide.pdf" class="ext" target="_blank" rel="noopener">Midterm 2 Study Guide (PDF)</a></div><span>Handed out at the exam.</span></li><li><div><a href="https://cs61a.org/resources/guides/fa26/61a-mt3-study-guide.pdf" class="ext" target="_blank" rel="noopener">Midterm 3 Study Guide (PDF)</a></div><span>Handed out at the exam.</span></li><li><div><a href="https://cs61a.org/fa26/resources/" class="ext" target="_blank" rel="noopener">Resources page</a></div><span>Past exams with solutions, final exam resources, advice. The Final Study Guide will appear here when it is finished.</span></li><li><div><a href="https://cs61a.org/fa26/" class="ext" target="_blank" rel="noopener">Course site</a></div><span>Lecture slides and videos, labs, discussions, homework.</span></li><li><div><a href="https://cs61a.org/fa26/syllabus/" class="ext" target="_blank" rel="noopener">Syllabus</a></div><span>Grading, midterm recovery, A+ points.</span></li></ul></div><div class="card"><h3>Practice</h3><ul class="res"><li><div><a href="http://go.cs61a.org/exam-prep" class="ext" target="_blank" rel="noopener">Exam prep problems and review slides</a></div><span>Topical problem sets. Week 13 has the interpreter practice staff recommend.</span></li><li><div><a href="https://edstem.org/us/courses/100850/discussion/threads/1917" class="ext" target="_blank" rel="noopener">Past exam threads (Ed #1917)</a></div><span>Where to ask about a specific past exam question.</span></li><li><div><a href="https://tutor.cs61a.org/" class="ext" target="_blank" rel="noopener">Python Tutor</a></div><span>Draw and step through environment diagrams.</span></li><li><div><a href="https://edstem.org/us/courses/100850/discussion/8605798" class="ext" target="_blank" rel="noopener">Gleam walkthrough videos (Ed post)</a></div><span>Video solutions for the Discussion 12 Gleam questions. Open the playlist from the post.</span></li></ul><p class="note">Staff advice: finish labs, discussions and homework first, then past finals. Scope matches past finals with Scheme replaced by Gleam. For interpreters, know how your own Animator Phase 1 code works.</p></div><div class="card"><h3>Help and review sessions</h3><ul class="res"><li><div><a href="http://go.cs61a.org/rrr-week" class="ext" target="_blank" rel="noopener">RRR week review sessions</a></div><span>Schedule, slides, Zoom links and recordings for all ten topical sessions.</span></li><li><div><a href="https://edstem.org/us/courses/100850/discussion/8567162" class="ext" target="_blank" rel="noopener">Review sessions thread (Ed #1903)</a></div><span>Questions about the sessions.</span></li><li><div><a href="https://edstem.org/us/courses/100850/discussion/8567016" class="ext" target="_blank" rel="noopener">Final exam logistics (Ed)</a></div><span>The official post: materials, scope, seating, accommodations.</span></li><li><div><a href="https://edstem.org/us/courses/100850/discussion/8573085" class="ext" target="_blank" rel="noopener">Week 15 announcements (Ed)</a></div><span>Links to every current thread.</span></li><li><div><a href="https://docs.google.com/document/d/1I70TwRgrQG5AEeNK8MZQ3G1orrZnghJ2AtPZbmqgSI4/edit?usp=sharing" class="ext" target="_blank" rel="noopener">Transfer Empowerment tutoring schedule</a></div><span>CS tutoring Tue 4:30pm, Gateway 1459. Support session Mon 5pm, Gateway B1013.</span></li></ul><p class="note">Office hours run on the usual schedule during RRR week and stop during finals week. Staff email: cs61a@berkeley.edu</p></div><div class="card wide"><h3>RRR week review sessions (all recorded)</h3><div class="scrollx"><table class="dist"><tr><th>Day</th><th>Time</th><th>Topic</th><th>Room</th></tr>
+<tr><td>Mon 12/7</td><td>12:30pm</td><td>Functions, HOFs, Environment Diagrams</td><td>Cory 299</td></tr>
+<tr><td>Mon 12/7</td><td>2:00pm</td><td>Recursion / Tree Recursion</td><td>Cory 299</td></tr>
+<tr><td>Tue 12/8</td><td>9:30am</td><td>Linked Lists</td><td>Cory 293</td></tr>
+<tr><td>Tue 12/8</td><td>11:00am</td><td>Trees</td><td>Cory 299</td></tr>
+<tr><td>Tue 12/8</td><td>2:00pm</td><td>Lists, Mutability, Efficiency</td><td>Cory 299</td></tr>
+<tr><td>Wed 12/9</td><td>9:30am</td><td>OOP / Inheritance</td><td>Cory 299</td></tr>
+<tr><td>Wed 12/9</td><td>12:30pm</td><td>Iterators / Generators</td><td>Cory 293</td></tr>
+<tr><td>Wed 12/9</td><td>2:00pm</td><td>Gleam / Gleam Data</td><td>Cory 293</td></tr>
+<tr><td>Thu 12/10</td><td>9:30am</td><td>Interpreters</td><td>Cory 293</td></tr>
+<tr><td>Thu 12/10</td><td>2:00pm</td><td>SQL</td><td>Cory 293</td></tr></table></div></div><div class="card wide"><h3>Exam-day checklist</h3><ul class="check"><li><label><input type="checkbox" id="a61-0"><span>Three note sheets written by me (handwritten, or tablet notes printed out)</span></label></li><li><label><input type="checkbox" id="a61-1"><span>Pencils plus a spare, eraser</span></label></li><li><label><input type="checkbox" id="a61-2"><span>Cal ID</span></label></li><li><label><input type="checkbox" id="a61-3"><span>Room and seat from the Dec 16 email</span></label></li><li><label><input type="checkbox" id="a61-4"><span>Arrive by 11:30am, exam starts 11:40am</span></label></li><li><label><input type="checkbox" id="a61-5"><span>Water is fine. No food, no calculator, no electronics</span></label></li></ul></div></div>
+ </div>
+</section>
+<section id="cs70">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">02</span><h2>CS 70</h2><span class="notes">Final · Fri Dec 18, 7:00pm</span></div>
+  <div class="facts"><div><b>When</b><span>Fri Dec 18, 7:00 to 10:00pm</span></div><div><b>Same day as</b><span>CS 61A final, 11:30am</span></div><div><b>Format</b><span>Retry topics, Markov chains, synthesis questions</span></div><div><b>Notes allowed</b><span>Check the policies page</span></div><div><b>Room</b><span>Check CalCentral and the course site</span></div></div><div class="grid"><div class="card"><h3>Study in this order (my guides)</h3><ul class="res"><li><div><span class="step">1</span><a href="../cs70/">CS 70, Start to Final</a></div><span>Lessons and checks for every topic, with a mixed final review.</span></li><li><div><span class="step">2</span><a href="../cs70-cheatsheet/">Final Cheat Sheet</a></div><span>Every formula with when to use it, worked examples, and question types.</span></li><li><div><span class="step">3</span><a href="../cs70-quiz11/">Quiz 11 Guide</a></div><span>Concentration inequalities and LLN, continuous distributions, Gaussian and CLT.</span></li><li><div><span class="step">4</span><a href="../cs70-quiz10/">Quiz 10 Guide</a></div><span>Variance, covariance and correlation.</span></li><li><div><span class="step">5</span><a href="../cs70-quiz9/">Quiz 9 Guide</a></div><span>Random variables, distributions, expectation, joint distributions.</span></li><li><div><a href="../cs70-quiz8/">Quiz 8 Guide</a></div><span>Earlier probability topics.</span></li><li><div><a href="../cs70-midterm/">Midterm Guide</a></div><span>Discrete math half of the course, with a quiz.</span></li></ul><p class="note">Skip any retry topic you already passed on a quiz and spend that time on Markov chains and synthesis questions.</p></div><div class="card"><h3>Official course materials</h3><ul class="res"><li><div><a href="https://www.eecs70.org/" class="ext" target="_blank" rel="noopener">Course site</a></div><span>Schedule, notes, homework, announcements.</span></li><li><div><a href="https://www.eecs70.org/resources/" class="ext" target="_blank" rel="noopener">Resources</a></div><span>Past exams, mock exams and solutions.</span></li><li><div><a href="https://www.eecs70.org/discussions/" class="ext" target="_blank" rel="noopener">Discussions</a></div><span>Worksheets and solutions by week. The fastest topical practice.</span></li><li><div><a href="https://www.eecs70.org/policies/" class="ext" target="_blank" rel="noopener">Policies</a></div><span>Final exam format, retry rules, grading, and what notes you may bring.</span></li></ul></div><div class="card"><h3>Practice</h3><ul class="res"><li><div><a href="https://www.eecs70.org/resources/" class="ext" target="_blank" rel="noopener">Past finals and mock exams</a></div><span>Do one full exam at the real time, 7 to 10pm, with your notes sheet.</span></li><li><div><a href="https://www.eecs70.org/discussions/" class="ext" target="_blank" rel="noopener">Discussion worksheets</a></div><span>Redo the Markov chain and synthesis-style problems without notes.</span></li><li><div><a href="../cs70/">Mixed review in my course guide</a></div><span>Exam-style questions across the whole course.</span></li></ul></div><div class="card"><h3>Help</h3><ul class="res"><li><div><a href="https://docs.google.com/document/d/1I70TwRgrQG5AEeNK8MZQ3G1orrZnghJ2AtPZbmqgSI4/edit?usp=sharing" class="ext" target="_blank" rel="noopener">Transfer Empowerment tutoring schedule</a></div><span>Stat tutoring Thu 10am, Gateway 1110. CS tutoring Tue 4:30pm, Gateway 1459. Tutoring party Fri 4pm.</span></li><li><div><a href="https://www.eecs70.org/" class="ext" target="_blank" rel="noopener">Office hours and review sessions</a></div><span>Times are posted on the course site and Ed.</span></li></ul></div><div class="card wide"><h3>Exam-day checklist</h3><ul class="check"><li><label><input type="checkbox" id="c70-0"><span>Notes sheet, within whatever the policies page allows</span></label></li><li><label><input type="checkbox" id="c70-1"><span>Pencils plus a spare, eraser</span></label></li><li><label><input type="checkbox" id="c70-2"><span>Cal ID</span></label></li><li><label><input type="checkbox" id="c70-3"><span>Room confirmed</span></label></li><li><label><input type="checkbox" id="c70-4"><span>Eat and rest between the 61A final (ends 2:30pm) and this one (7:00pm)</span></label></li></ul></div></div>
+ </div>
+</section>
+<section id="both">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">03</span><h2>Both courses</h2><span class="notes">Planning and study spots</span></div>
+  <div class="grid"><div class="card"><h3>Planning</h3><ul class="res"><li><div><a href="../../planner/study/">Finals Runway</a></div><span>My day-by-day study plan through Dec 18.</span></li><li><div><a href="../">All study guides</a></div><span>Every guide on this site, searchable.</span></li></ul></div><div class="card"><h3>Places to study</h3><ul class="res"><li><div><b>Student Union and Eshleman</b></div><span>Open 8am to 10pm through Dec 17, then 8am to 5pm Dec 18 and 19.</span></li><li><div><b>Cramming at Croads</b></div><span>Crossroads Dining Hall, Mon to Thu 10pm to 1am, Fri 10pm to midnight (RRR week). Free food, bring Cal ID.</span></li></ul></div></div>
+ </div>
+</section>
+
+  <footer>Official details come from the course staff posts and sites linked above. If anything here disagrees with an Ed post or a course page, the course is right. Last updated Wed Dec 9, 2026.</footer>
+</main>
+<script src="../../assets/js/theme.js?v=1"></script>
+<script>
+document.querySelectorAll('.check input').forEach(function(b){
+  try{ b.checked = localStorage.getItem('hub_'+b.id)==='1'; }catch(e){}
+  b.addEventListener('change',function(){ try{ localStorage.setItem('hub_'+b.id,b.checked?'1':'0'); }catch(e){} });
+});
+</script>
+</body>
+</html>
