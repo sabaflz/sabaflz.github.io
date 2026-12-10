@@ -72,9 +72,13 @@ window.COURSE = {
     { title: "SQL and software practice", exam: "Final", topics: [
       { id: "sql", lecture: 34, title: "SQL", blurb: "Declarative programming: select, where, order by.", est: 40 },
       { id: "tables", lecture: 35, title: "Tables", blurb: "Joins: combining tables, joining a table with itself, and expressions.", est: 40 },
-      { id: "aggregation", lecture: 36, title: "Aggregation", blurb: "Aggregate functions, group by and having.", est: 40 },
-      { id: "testing", lecture: 37, title: "Software testing", blurb: "Writing tests that catch real mistakes.", est: 30 },
-      { id: "tracing", lecture: 38, title: "Software tracing", blurb: "Following a program's execution to find a bug.", est: 30 }
+      { id: "aggregation", lecture: 36, title: "Aggregation", blurb: "Aggregate functions, group by and having.", est: 40 }
+    ]},
+    { title: "After the final: Lectures 37 to 40", exam: "Not on the final", topics: [
+      { id: "databases", lecture: 37, title: "Databases", blurb: "Create, insert, update and delete, SQL from Python, and SQL injection.", est: 35 },
+      { id: "search", lecture: 38, title: "Search", blurb: "Searching a file system and the web, indexes, and ranking pages.", est: 30 },
+      { id: "ethics", lecture: 39, title: "Ethics", blurb: "Software safety, accountability, privacy, and learning with AI.", est: 15 },
+      { id: "conclusion", lecture: 40, title: "Conclusion", blurb: "The closing puzzle: expressions, objects and a generator.", est: 30 }
     ]},
     { title: "Final review", exam: "Final", topics: [
       { id: "final-review", title: "Mixed review", blurb: "Mixed practice across every unit.", est: 60 }
@@ -114,7 +118,11 @@ window.COURSE.links = {
   "browsers": {"video": "https://www.youtube.com/watch?v=F14KIs5T_Kw&list=PLfjnIJLIo0e4", "slides": "https://cs61a.org/fa26/assets/lec/32-Browsers.pdf", "page": "https://cs61a.org/fa26/lectures/32-browsers/"},
   "applications": {"slides": "https://cs61a.org/fa26/assets/lec/33-Applications.pdf", "page": "https://cs61a.org/fa26/lectures/33-applications/"},
   "sql": {"video": "https://www.youtube.com/watch?v=lombSNkvRR4&list=PL6BsET-8jgYXiGEfLQkDfkGOBqOfb_up7", "slides": "https://cs61a.org/fa26/assets/lec/34-SQL.pdf", "page": "https://cs61a.org/fa26/lectures/34-sql/"},
-  "tables": {"video": "https://www.youtube.com/watch?v=iVhtiPdOSOU&list=PL6BsET-8jgYXDgyR3XJj9T8XS5nDp2nt6"},
-  "aggregation": {"video": "https://www.youtube.com/watch?v=gkAZMbzO5L8&list=PL6BsET-8jgYXazaYcmadXIjJApjL-DFET"}
+  "tables": {"video": "https://www.youtube.com/watch?v=iVhtiPdOSOU&list=PL6BsET-8jgYXDgyR3XJj9T8XS5nDp2nt6", "slides": "https://cs61a.org/fa26/assets/lec/35-Tables.pdf", "page": "https://cs61a.org/fa26/lectures/35-tables/"},
+  "aggregation": {"video": "https://www.youtube.com/watch?v=gkAZMbzO5L8&list=PL6BsET-8jgYXazaYcmadXIjJApjL-DFET", "slides": "https://cs61a.org/fa26/assets/lec/36-Aggregation.pdf", "page": "https://cs61a.org/fa26/lectures/36-aggregation/"},
+  "databases": {"video": "https://www.youtube.com/watch?v=f-Q4rWimfVg&list=PL6BsET-8jgYVQApYDUVHMAUXq_ZwN2UDc", "slides": "https://cs61a.org/fa26/assets/lec/37-Databases.pdf", "page": "https://cs61a.org/fa26/lectures/37-databases/"},
+  "search": {"slides": "https://cs61a.org/fa26/assets/lec/38-Search.pdf", "page": "https://cs61a.org/fa26/lectures/38-search/"},
+  "ethics": {"slides": "https://cs61a.org/fa26/assets/lec/39-Ethics.pdf", "page": "https://cs61a.org/fa26/lectures/39-ethics/"},
+  "conclusion": {"slides": "https://cs61a.org/fa26/assets/lec/40-Conclusion.pdf", "page": "https://cs61a.org/fa26/lectures/40-conclusion/"}
 };
 window.LESSONS = window.LESSONS || {};
