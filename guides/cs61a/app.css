@@ -441,3 +441,6 @@ details.why > p{margin:8px 0 0; padding:10px 14px; border-left:3px solid var(--s
 .plist .pmark{margin-left:6px}
 .plist .pmark:empty{display:none}
 .rlist small.rmark i{color:var(--ink)}
+
+.reftable{margin:0 0 12px}
+.reftable h4{font:600 13px/1 var(--mono,ui-monospace,monospace);margin:0 0 6px;opacity:.75}

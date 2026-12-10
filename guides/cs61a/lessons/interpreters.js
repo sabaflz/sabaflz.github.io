@@ -81,7 +81,7 @@ window.LESSONS["interpreters"] = {
     { type: "mc", code: "type Expr {\n  Num(Int)\n  Var(String)\n  Binary(op: Op, left: Expr, right: Expr)\n}",
       q: "What does Binary(Add, Num(1), Binary(Add, Num(2), Num(3))) represent?", choices: ["(1 + 2) + 3", "1 + (2 + 3)", "1 + 2 * 3"], answer: 1,
       why: "The top addition has 1 on the left and a whole addition on the right, so 2 and 3 are added first." },
-    { type: "type", q: "With the first eval from the lesson, what does eval(Binary(Mul, Binary(Add, Num(1), Num(2)), Num(5))) return?", answer: "15",
+    { type: "type", code: "fn eval(e: Expr) -> Int {\n  case e {\n    Num(n) -> n\n    Var(_) -> 0\n    Binary(op, left, right) -> apply(op, eval(left), eval(right))\n  }\n}\n\nfn apply(op: Op, a: Int, b: Int) -> Int {\n  case op {\n    Add -> a + b\n    Sub -> a - b\n    Mul -> a * b\n    Div -> a / b\n  }\n}", q: "With this eval, what does eval(Binary(Mul, Binary(Add, Num(1), Num(2)), Num(5))) return?", answer: "15",
       why: "The left side is evaluated by a recursive call: 1 + 2 is 3. Then apply(Mul, 3, 5) gives 15." },
     { type: "mc", q: "Looking up a name starts in the first frame of the environment. What happens when the name is not there?", choices: ["It is an error straight away", "The parent frame is searched, and so on until the global frame", "The global frame is searched next, skipping the frames in between"], answer: 1,
       why: "Each local frame has a parent. The search moves up one frame at a time. Only when the global frame does not have the name is it an unbound variable error." },

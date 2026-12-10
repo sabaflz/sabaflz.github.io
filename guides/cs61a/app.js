@@ -762,12 +762,20 @@
   }
 
   /* ---------- check ---------- */
+  // Tables a question depends on, shown with the question so nothing has to be remembered from the lesson.
+  function refTablesHTML(t, q) {
+    var ref = (L[t.id] || {}).refTables || {};
+    return (q.tables || []).map(function (name) {
+      var tb = ref[name];
+      return tb ? '<div class="reftable"><h4>' + esc(name) + "</h4>" + tableHTML(tb.cols, tb.rows) + "</div>" : "";
+    }).join("");
+  }
   function renderCheck(t) {
     var qs = items(t, "check"), s = T(t.id), nx = nextTopic(t);
     var answered = Object.keys(s.check).length, right = qs.filter(function (q, i) { return s.check[i] && s.check[i].ok; }).length;
     var h = crumb(t, "check") + tabs(t, "check") + timeStrip(t, "check") + confBar(t, "the check") + "<h1>Check</h1><p class=\"lede\" style=\"margin-bottom:24px\">Answer each one, then read the explanation. Nothing here is graded.</p>";
     qs.forEach(function (q, i) {
-      h += '<div class="qcard" id="q' + (i + 1) + '"><p class="num">Question ' + (i + 1) + " of " + qs.length + "</p>" + (q.code ? codeHTML(q.code) : "") + questionHTML(q, s.check[i], "check", i) + markHTML(t.id, "check:" + i, "question") + "</div>";
+      h += '<div class="qcard" id="q' + (i + 1) + '"><p class="num">Question ' + (i + 1) + " of " + qs.length + "</p>" + refTablesHTML(t, q) + (q.code ? codeHTML(q.code) : "") + questionHTML(q, s.check[i], "check", i) + markHTML(t.id, "check:" + i, "question") + "</div>";
     });
     h += '<div class="score"><strong>' + (answered < qs.length ? answered + " of " + qs.length + " answered" : right + " of " + qs.length + " correct") + '</strong><div class="row">' +
       (answered ? '<button class="btn small quiet" type="button" data-act="recheck">Try again</button>' : "") +

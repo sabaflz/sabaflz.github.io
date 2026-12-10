@@ -72,7 +72,7 @@ window.LESSONS["applications"] = {
     { type: "mc", code: "html.button([event.on_click(UserReset)], [html.text(\"Start over\")])",
       q: "What does event.on_click(UserReset) mean?", choices: ["Call the function UserReset when the page loads", "When this button is clicked, send the message UserReset to update", "Reset the model right now"], answer: 1,
       why: "The attribute attaches a message to the click event. Nothing happens until the user clicks, and then the message is delivered to update." },
-    { type: "mc", q: "In the lesson's app, why is the total number of minutes not stored in the model?", choices: ["Gleam cannot store numbers in a model", "It can be computed from the list of sessions whenever the view runs", "Totals must be stored on a server"], answer: 1,
+    { type: "mc", q: "The lesson's app keeps a list of study sessions in its model and displays the total minutes. Why is the total not stored in the model?", choices: ["Gleam cannot store numbers in a model", "It can be computed from the list of sessions whenever the view runs", "Totals must be stored on a server"], answer: 1,
       why: "Storing something that can be derived invites the two copies disagreeing. The view computes the total from the sessions each time." },
     { type: "mc", q: "When does an application's update need to return an effect as well as a model?", choices: ["Always", "When handling a message should also do something outside the model, such as a network request", "Only when the view has buttons"], answer: 1,
       why: "An effect describes a side effect for the framework to carry out, such as saving to a server or using the camera. Its outcome comes back later as another message." }

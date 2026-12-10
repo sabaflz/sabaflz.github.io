@@ -485,17 +485,20 @@ window.LESSONS["aggregation"] = {
    "say": "To sum up: an aggregate function turns many rows into one value. GROUP BY forms groups, and the result has one row per group. HAVING filters groups, and WHERE filters rows before they are grouped. The clauses are always written in the order shown here, and it helps to read a query in a different order: FROM first to see the rows, then WHERE, then GROUP BY and HAVING, and SELECT last."
   }
  ],
+ "refTables": {"hikes": {"cols": ["hiker", "trail", "minutes"], "rows": [["Ana", "Seaview", 120], ["Ana", "Jewel Lake", 25], ["Ana", "Tomales Point", 300], ["Ben", "Seaview", 100], ["Ben", "Redwood Loop", 50], ["Ben", "Sunset Falls", 330], ["Cy", "Ocean View", 170], ["Cy", "Seaview", 110], ["Cy", "Chimney Rock", 45]]}, "trails": {"cols": ["name", "park", "miles", "climb"], "rows": [["Seaview", "Tilden", 4, 700], ["Wildcat Peak", "Tilden", 3, 500], ["Jewel Lake", "Tilden", 1, 50], ["Redwood Loop", "Muir Woods", 2, 100], ["Ocean View", "Muir Woods", 5, 1300], ["Tomales Point", "Point Reyes", 9, 1200], ["Chimney Rock", "Point Reyes", 2, 200], ["Sunset Falls", "Big Basin", 10, 2100]]}},
  "check": [
   {
    "type": "type",
    "code": "SELECT COUNT(*) FROM trails WHERE park = 'Tilden';",
-   "q": "Using the lesson's trails table, what is the single value in the result?",
+   "tables": ["trails"],
+   "q": "Using the trails table above, what is the single value in the result?",
    "answer": "3",
    "why": "WHERE keeps the three Tilden rows, and COUNT(*) counts them."
   },
   {
    "type": "type",
    "code": "SELECT MAX(miles) - MIN(miles) FROM trails;",
+   "tables": ["trails"],
    "q": "What is the single value in the result?",
    "answer": "9",
    "why": "The longest trail is 10 miles and the shortest is 1. The two aggregates are computed separately, then subtracted."
@@ -503,6 +506,7 @@ window.LESSONS["aggregation"] = {
   {
    "type": "mc",
    "code": "SELECT hiker, COUNT(*) FROM hikes GROUP BY hiker;",
+   "tables": ["hikes"],
    "q": "What does the result contain?",
    "choices": [
     "One row for every hike",
@@ -515,6 +519,7 @@ window.LESSONS["aggregation"] = {
   {
    "type": "type",
    "code": "SELECT trail FROM hikes GROUP BY trail HAVING COUNT(*) > 1;",
+   "tables": ["hikes"],
    "q": "Which trail name is in the result?",
    "answer": "Seaview",
    "why": "Seaview is the only trail that appears in more than one row of hikes. Every other group has a count of 1 and is dropped by HAVING."
@@ -533,6 +538,7 @@ window.LESSONS["aggregation"] = {
   {
    "type": "mc",
    "code": "SELECT park, MAX(climb) FROM trails GROUP BY park;",
+   "tables": ["trails"],
    "q": "Why is it fine to select park here without aggregating it?",
    "choices": [
     "Every row in a group has the same park, because the rows were grouped by it",

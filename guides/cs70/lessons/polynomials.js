@@ -189,7 +189,7 @@ window.LESSONS["polynomials"] = {
       why: "The slope is 9 − 4 = 5, so p(0) = p(1) − 5 = −1 ≡ 10 (mod 11). The line is 5x + 10. Check: 5 + 10 = 15 ≡ 4 and 10 + 10 = 20 ≡ 9." },
     { type: "type", q: "In Lagrange over GF(7), you need to divide by (4 − 1)(4 − 2) = 6. What do you multiply by instead?", answer: "6",
       why: "6 · 6 = 36 = 5·7 + 1, so 6⁻¹ ≡ 6 (mod 7)." },
-    { type: "mc", q: "Why does Property 2 fail over the integers?",
+    { type: "mc", q: "Property 2 says d + 1 points with distinct x values determine exactly one polynomial of degree at most d. Why does it fail if coefficients must be integers?",
       choices: ["Interpolation needs division, and the result can have fractional coefficients", "Integers have too many roots", "It does not fail"], answer: 0,
       why: "For example, the only line through (0, 0) and (3, 1) is y = x/3, which has no integer form." },
     { type: "mc", q: "Points (1, 2), (2, 4), (3, 8) are given over the reals. Which is true?",

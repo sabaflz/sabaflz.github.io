@@ -752,6 +752,7 @@ window.LESSONS["tables"] = {
    "say": "To sum up: a join builds rows out of a row from each table, and ON says which combinations belong together. Think about what one row of the result needs, find the tables that hold those facts, and write a condition for each link between them. A table can be joined with itself, using aliases, when one result row depends on two of its rows."
   }
  ],
+ "refTables": {"hikes": {"cols": ["hiker", "trail", "minutes"], "rows": [["Ana", "Seaview", 120], ["Ana", "Jewel Lake", 25], ["Ana", "Tomales Point", 300], ["Ben", "Seaview", 100], ["Ben", "Redwood Loop", 50], ["Ben", "Sunset Falls", 330], ["Cy", "Ocean View", 170], ["Cy", "Seaview", 110], ["Cy", "Chimney Rock", 45]]}, "parks": {"cols": ["park", "region", "fee"], "rows": [["Tilden", "East Bay", 0], ["Muir Woods", "Marin", 15], ["Point Reyes", "Marin", 0], ["Big Basin", "South Bay", 10]]}, "trails": {"cols": ["name", "park", "miles", "climb"], "rows": [["Seaview", "Tilden", 4, 700], ["Wildcat Peak", "Tilden", 3, 500], ["Jewel Lake", "Tilden", 1, 50], ["Redwood Loop", "Muir Woods", 2, 100], ["Ocean View", "Muir Woods", 5, 1300], ["Tomales Point", "Point Reyes", 9, 1200], ["Chimney Rock", "Point Reyes", 2, 200], ["Sunset Falls", "Big Basin", 10, 2100]]}},
  "check": [
   {
    "type": "mc",
@@ -767,13 +768,15 @@ window.LESSONS["tables"] = {
   {
    "type": "type",
    "code": "SELECT name FROM trails JOIN parks ON trails.park = parks.park WHERE region = 'Marin';",
-   "q": "Using the lesson's tables, how many rows does this return?",
+   "tables": ["trails", "parks"],
+   "q": "Using the two tables above, how many rows does this return?",
    "answer": "4",
    "why": "Muir Woods and Point Reyes are both in Marin, and each has two trails."
   },
   {
    "type": "mc",
    "code": "SELECT name, region FROM trails, parks WHERE trails.park = parks.park;",
+   "tables": ["trails", "parks"],
    "q": "How does this differ from writing JOIN and ON?",
    "choices": [
     "It gives the same result. A comma is a join, and the condition is in WHERE",
@@ -797,13 +800,15 @@ window.LESSONS["tables"] = {
   {
    "type": "type",
    "code": "SELECT a.hiker, b.hiker FROM hikes AS a JOIN hikes AS b ON a.trail = b.trail WHERE a.hiker < b.hiker;",
-   "q": "Using the lesson's hikes table, how many rows does this return?",
+   "tables": ["hikes"],
+   "q": "Using the hikes table above, how many rows does this return?",
    "answer": "3",
    "why": "Only Seaview was hiked by more than one person: Ana, Ben and Cy. Three hikers make three pairs."
   },
   {
    "type": "type",
    "code": "SELECT 'Trail: ' || name FROM trails WHERE miles = 10;",
+   "tables": ["trails"],
    "q": "What is the single value in the result?",
    "answer": "Trail: Sunset Falls",
    "why": "The only 10 mile trail is Sunset Falls, and the two vertical bars join the text in front of its name."

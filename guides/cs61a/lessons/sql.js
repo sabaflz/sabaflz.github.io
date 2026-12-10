@@ -533,6 +533,7 @@ window.LESSONS["sql"] = {
    "say": "To sum up: a SELECT statement describes a new table. SELECT lists its columns as expressions, optionally named with AS. FROM says which table the rows come from. WHERE keeps the rows that pass a condition. ORDER BY sorts them, and LIMIT caps how many are kept. The clauses are always written in this order."
   }
  ],
+ "refTables": {"trails": {"cols": ["name", "park", "miles", "climb"], "rows": [["Seaview", "Tilden", 4, 700], ["Wildcat Peak", "Tilden", 3, 500], ["Jewel Lake", "Tilden", 1, 50], ["Redwood Loop", "Muir Woods", 2, 100], ["Ocean View", "Muir Woods", 5, 1300], ["Tomales Point", "Point Reyes", 9, 1200], ["Chimney Rock", "Point Reyes", 2, 200], ["Sunset Falls", "Big Basin", 10, 2100]]}},
  "check": [
   {
    "type": "mc",
@@ -548,13 +549,15 @@ window.LESSONS["sql"] = {
   {
    "type": "type",
    "code": "SELECT name FROM trails WHERE miles > 4;",
-   "q": "Using the trails table from the lesson, how many rows does this return?",
+   "tables": ["trails"],
+   "q": "Using the trails table above, how many rows does this return?",
    "answer": "3",
    "why": "Ocean View with 5 miles, Tomales Point with 9 and Sunset Falls with 10. Seaview is exactly 4, which is not greater than 4."
   },
   {
    "type": "mc",
    "code": "SELECT name, miles * 2 AS round_trip FROM trails;",
+   "tables": ["trails"],
    "q": "What are the column names of the result?",
    "choices": [
     "name and miles",
@@ -567,6 +570,7 @@ window.LESSONS["sql"] = {
   {
    "type": "type",
    "code": "SELECT name FROM trails ORDER BY miles LIMIT 1;",
+   "tables": ["trails"],
    "q": "Which trail name does this return?",
    "answer": "Jewel Lake",
    "why": "ORDER BY miles sorts from least to greatest, so the shortest trail, Jewel Lake at 1 mile, is first, and LIMIT 1 keeps it."
@@ -574,6 +578,7 @@ window.LESSONS["sql"] = {
   {
    "type": "mc",
    "code": "SELECT name FROM trails WHERE park = 'Tilden' ORDER BY climb DESC;",
+   "tables": ["trails"],
    "q": "In what order do the names appear?",
    "choices": [
     "Jewel Lake, Wildcat Peak, Seaview",
@@ -586,6 +591,7 @@ window.LESSONS["sql"] = {
   {
    "type": "mc",
    "code": "CREATE TABLE flat AS SELECT name FROM trails WHERE climb < 150;",
+   "tables": ["trails"],
    "q": "What does this statement do?",
    "choices": [
     "Removes steep trails from the trails table",
