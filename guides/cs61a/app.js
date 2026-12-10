@@ -277,7 +277,7 @@
   var EXAMS = []; C.units.forEach(function (u) { if (u.exam && EXAMS.indexOf(u.exam) < 0) EXAMS.push(u.exam); });
   function shownUnits() { return S.filter ? C.units.filter(function (u) { return u.exam === S.filter; }) : C.units; }
   function shownTopics() { var a = []; shownUnits().forEach(function (u) { a = a.concat(u.topics); }); return a; }
-  function filterName(x) { return x === "Final" ? "New for the final" : x + " units"; }
+  function filterName(x) { return x === "Final" ? "New for the final" : /units$/.test(x) ? x : x === "Not on the final" ? x : x + " units"; }
 
   /* Time actually spent, counted only while a lesson, check or problem page is open and in use. */
   function coreSpent(t) { var sp = (S.topics[t.id] || {}).spent || {}; return ((sp.learn || 0) + (sp.check || 0) + (sp.deepen || 0)) / 60; }
