@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS 61A Spring 2025 Final Walkthrough</title>
+<meta name="description" content="The Spring 2025 CS 61A final worked one step at a time: try each part, reveal the reasoning step by step, then check the answer.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='18' fill='%23E9A400'/><text x='50' y='66' font-size='44' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2316193A'>SF</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --surface2:#F5F6F9;
+  --ink:#16193A; --muted:#555A73; --faint:#7E8298; --line:#D3D6DF;
+  --saffron:#E9A400; --saffron-ink:#7E5600; --saffron-soft:#FBF0D6;
+  --indigo:#2E4C9E; --indigo-soft:#E8ECF8; --good:#1F7A4D; --good-soft:#E4F2EA;
+  --display:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --head:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+/* topbar */
+#topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1.5px solid var(--line)}
+#topbar .nav{display:flex;align-items:center;gap:14px;padding:13px 0}
+#topbar .mark{font:800 20px/1 var(--display);text-decoration:none;letter-spacing:-.02em}
+#topbar .crumbs{font:500 14px var(--body);color:var(--muted);display:flex;gap:8px;align-items:center;min-width:0}
+#topbar .crumbs a{text-decoration:none}
+#topbar .crumbs a:hover{color:var(--saffron-ink)}
+#topbar .crumbs b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .spacer{margin-left:auto}
+.t-btn{font:500 12.5px/1 var(--mono);background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.t-btn:hover{border-color:var(--saffron)}
+
+/* intro */
+.intro{padding:26px 0 2px}
+.intro h1{font:600 clamp(1.7rem,5vw,2.4rem)/1.05 var(--display);margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.intro .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--saffron-ink);margin:0 0 10px}
+.intro p.lede{color:var(--muted);max-width:68ch;margin:.3rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:.82rem}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.unitnav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 2px}
+.unitnav a{font:600 12px var(--head);text-decoration:none;color:var(--muted);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 11px}
+.unitnav a:hover{color:var(--saffron-ink);border-color:var(--saffron)}
+
+/* sections */
+section{padding:16px 0;scroll-margin-top:70px}
+.unit-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--saffron);padding-bottom:6px;margin-bottom:16px}
+.unit-head .num{font-family:var(--mono);font-weight:600;color:var(--saffron-ink);font-size:.95rem}
+.unit-head h2{font-family:var(--head);font-weight:700;font-size:1.4rem;margin:0;letter-spacing:-.01em}
+.unit-head .notes{margin-left:auto;font-size:.74rem;color:var(--faint);font-family:var(--mono)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.card h3{font-family:var(--head);font-size:.98rem;font-weight:600;margin:0 0 6px}
+.card p{margin:.3rem 0;font-size:.9rem}
+.use{color:var(--muted);font-size:.86rem;margin:.35rem 0 0}
+.use b{color:var(--ink);font-weight:600}
+
+.fml{font-family:var(--mono);font-size:.92rem;background:var(--surface2);border-left:3px solid var(--saffron);border-radius:0 7px 7px 0;padding:8px 11px;margin:.45rem 0;overflow-x:auto;line-height:1.7}
+.fml.alt{border-left-color:var(--indigo)}
+.lbl{display:inline-block;font-family:var(--head);font-size:.64rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--saffron-ink);margin-bottom:2px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .35em}
+.frac>span:last-child{padding:0 .35em}
+
+.ex{background:var(--indigo-soft);border:1.5px solid var(--line);border-left:3px solid var(--indigo);border-radius:0 7px 7px 0;padding:9px 12px;margin:.5rem 0;font-size:.88rem}
+.ex .lbl{color:var(--indigo)}
+.ex .fml{background:transparent;border-left:none;padding:4px 0;margin:.25rem 0}
+.exam{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:14px}
+.exam>.lbl{color:var(--good);font-size:.68rem;margin-bottom:8px}
+.exam .q{font-family:var(--head);font-weight:600;font-size:.92rem;margin:.6rem 0 .2rem}
+.exam ol{margin:.15rem 0 .2rem 1.1rem;padding:0;font-size:.87rem;color:var(--muted)}
+.exam ol li{margin:.15rem 0}
+.exam ol li b{color:var(--ink);font-weight:600}
+
+table.dist{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:4px}
+table.dist th,table.dist td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.dist th{background:var(--surface2);font-family:var(--head);font-weight:600}
+table.dist td:first-child{font-weight:600}
+.scrollx{overflow-x:auto}
+.mono{font-family:var(--mono)}
+footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px solid var(--line);margin-top:24px}
+@media (max-width:460px){.unit-head h2{font-size:1.2rem}}
+
+/* print: dense, ~9 pages, light, nothing split awkwardly */
+@media print{
+  @page{size:Letter;margin:0.32in;}
+  html,body{font-size:12.8px;line-height:1.42;background:#fff;color:#000}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  #topbar,.unitnav,.sf-theme-float,.print-btn{display:none !important}
+  .wrap{max-width:none;padding:0}
+  .intro{padding:4px 0 0}
+  .intro .eyebrow{display:none}
+  .intro h1{font-size:1.2rem;margin:0 0 4px}
+  .intro p.lede{font-size:.86rem;margin:.2rem 0;max-width:none}
+  .legend{margin-top:4px;font-size:.74rem;gap:8px}
+  section{padding:4px 0}
+  .unit-head{margin-bottom:6px;padding-bottom:3px;break-after:avoid;page-break-after:avoid}
+  .unit-head h2{font-size:1.05rem}
+  .grid{display:block;column-count:2;column-gap:10px}
+  .card{break-inside:avoid;page-break-inside:avoid;width:100%;margin:0 0 7px;padding:8px 10px;border-radius:9px}
+  .card h3{font-size:.87rem;margin-bottom:3px}
+  .card p,.use{font-size:.82rem;line-height:1.38;margin:.22rem 0 0}
+  .fml{font-size:.8rem;line-height:1.45;padding:5px 8px;margin:.3rem 0}
+  .ex{break-inside:avoid;page-break-inside:avoid;font-size:.8rem;padding:6px 9px;margin:.3rem 0;border-radius:7px}
+  .exam{break-inside:auto;page-break-inside:auto;padding:8px 11px;margin-top:8px;border-radius:9px}
+  .exam .q{font-size:.83rem;margin:.35rem 0 .1rem;break-after:avoid;page-break-after:avoid}
+  .exam ol{font-size:.8rem;line-height:1.4}
+  .exam ol li{break-inside:avoid}
+  #tables .grid{column-count:3;column-gap:9px}
+  #tables .grid>.card:first-child{column-span:all}
+  table.dist{font-size:.76rem}
+  table.dist th,table.dist td{padding:3px 6px}
+  footer{display:none}
+}
+
+.res{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.res li{display:grid;gap:.1rem}
+.res a{font-weight:600;color:var(--indigo);text-decoration:none;overflow-wrap:anywhere}
+.res a:hover,.res a:focus-visible{text-decoration:underline}
+.res a.ext::after{content:" \2197";font-weight:400;opacity:.7}
+.res span{font-size:.86rem;opacity:.85}
+.res span:empty{display:none}
+.res .step{font-family:var(--mono);font-size:.74rem;opacity:.7;margin-right:.35rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:.2rem 0 1.1rem}
+.facts div{border:1px solid var(--line,rgba(127,127,127,.3));border-radius:10px;padding:.6rem .75rem;min-width:0}
+.facts b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7;font-weight:600}
+.facts span{font-weight:600}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.check label{display:flex;gap:.55rem;align-items:flex-start;cursor:pointer}
+.check input{margin-top:.25rem;accent-color:var(--saffron)}
+.check input:checked+span{text-decoration:line-through;opacity:.6}
+.card.wide{grid-column:1/-1}
+.note{font-size:.84rem;opacity:.8;margin:.6rem 0 0}
+pre.code{font:400 .82rem/1.5 var(--mono);background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;overflow-x:auto;margin:.5rem 0;white-space:pre;tab-size:4}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface2);border-radius:4px;padding:1px 4px}
+.qcard{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 16px}
+.qcard .topic{font:500 .74rem var(--mono);color:var(--faint);margin:0 0 6px}
+.qcard .intro-p{font-size:.92rem;color:var(--muted);margin:.4rem 0}
+.part{border-top:1.5px solid var(--line);margin-top:12px;padding-top:12px}
+.part h4{font:600 .98rem var(--head);margin:0 0 4px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.part h4 .pt{font:500 .72rem var(--mono);color:var(--faint)}
+.part h4 .lab{font:600 .72rem var(--mono);background:var(--saffron-soft);color:var(--saffron-ink);border-radius:999px;padding:2px 9px}
+ol.steps{margin:.5rem 0 .2rem 1.2rem;padding:0;font-size:.92rem}
+ol.steps li{margin:.4rem 0}
+ol.steps li[hidden]{display:none}
+.ans{background:var(--good-soft);border-left:3px solid var(--good);border-radius:0 8px 8px 0;padding:8px 12px;margin:.6rem 0}
+.ans .lbl{color:var(--good)}
+.ans pre{margin:.2rem 0 0;font:500 .86rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.trap{background:var(--saffron-soft);border-left:3px solid var(--saffron);border-radius:0 8px 8px 0;padding:8px 12px;margin:.6rem 0;font-size:.88rem}
+.take{background:var(--indigo-soft);border-left:3px solid var(--indigo);border-radius:0 8px 8px 0;padding:8px 12px;margin:14px 0 0;font-size:.9rem}
+.take .lbl{color:var(--indigo)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:.5rem 0 0;align-items:center}
+.btn{font:600 .82rem var(--head);background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:hover{border-color:var(--saffron)}
+.btn[disabled]{opacity:.45;cursor:default}
+.count{font:500 .74rem var(--mono);color:var(--faint)}
+.got{font:500 .8rem var(--body);color:var(--muted);display:inline-flex;gap:5px;align-items:center;margin-left:auto}
+.tot{font:600 .9rem var(--mono);margin:.4rem 0}
+.tot b{color:var(--good)}
+@media print{.btns{display:none}ol.steps li[hidden],.ans[hidden],.trap[hidden]{display:list-item !important}.ans[hidden],.trap[hidden]{display:block !important}}
+.oos{font:600 .66rem var(--mono);background:var(--surface2);color:var(--faint);border:1.5px solid var(--line);border-radius:999px;padding:2px 8px}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="../../" aria-label="Back to site">SF</a>
+    <div class="crumbs"><a href="../">Study Guides</a> <span>/</span> <b>CS 61A Spring 2025 Final Walkthrough</b></div>
+    <span class="spacer"></span>
+    <button type="button" id="themeBtn" class="t-btn" aria-label="Toggle theme">theme</button>
+  </nav>
+</header>
+<main class="wrap">
+  <header class="intro">
+    <p class="eyebrow">CS 61A · Fall 2026 · final</p>
+    <h1>Spring 2025 Final Walkthrough</h1>
+    <p class="lede">The Spring 2025 final, worked one step at a time. Take the exam timed and on paper first. Then, for each part you missed, press <b>Next step</b> and stop as soon as you can finish it yourself.</p>
+    <p class="lede">Open the <a href="https://cs61a.org/resources/sp25/final/61a-sp25-final.pdf" target="_blank" rel="noopener">exam PDF</a> beside this page for the full docstrings and answer choices. Answers match the <a href="https://cs61a.org/resources/sp25/final/61a-sp25-final_sol.pdf" target="_blank" rel="noopener">staff solutions</a>, and staff also have a <a href="https://youtube.com/playlist?list=PLx38hZJ5RLZeyOevOODbw2tKFLlQGQ3NI" target="_blank" rel="noopener">video walkthrough</a>. Parts tagged out of scope (2c, 2d, 4b, 5c and all of Question 7) are not on the Fall 2026 final; skip them when timing yourself.</p>
+    <p class="tot" id="tot"></p>
+    <nav class="unitnav" id="qnav"></nav>
+  </header>
+  <div id="qs"></div>
+  <footer>Exam and solutions by CS 61A course staff; the step-by-step explanations are mine. If anything here disagrees with the staff solutions, the staff solutions are right.</footer>
+</main>
+<script>window.PF_KEY="sp25";</script>
+<script src="data.js?v=1"></script>
+<script src="../../assets/js/theme.js?v=1"></script>
+<script>
+(function(){
+  function el(t,c,h){var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;}
+  var NS=(window.PF_KEY||'pfw')+'_';
+  function get(k){try{return localStorage.getItem(NS+k)==='1';}catch(e){return false;}}
+  function set(k,v){try{localStorage.setItem(NS+k,v?'1':'0');}catch(e){}}
+  var qs=document.getElementById('qs'), nav=document.getElementById('qnav'), boxes=[];
+  function total(){var p=0,m=0; boxes.forEach(function(b){m+=b.pts; if(b.box.checked)p+=b.pts;});
+    document.getElementById('tot').innerHTML='Marked as understood: <b>'+p+'</b> of '+m+' in-scope points';}
+  PF.forEach(function(q){
+    var a=el('a',null,'Q'+q.n); a.href='#q'+q.n; nav.appendChild(a);
+    var sec=el('section'); sec.id='q'+q.n;
+    sec.appendChild(el('div','unit-head','<span class="num">Q'+q.n+'</span><h2>'+q.title+'</h2><span class="notes">'+q.pts+' points</span>'));
+    var card=el('div','qcard'); card.appendChild(el('p','topic',q.topic));
+    if(q.intro) card.appendChild(el('p','intro-p',q.intro));
+    var pre=el('pre','code'); pre.textContent=q.code; card.appendChild(pre);
+    q.parts.forEach(function(p,pi){
+      var id='q'+q.n+'p'+pi, part=el('div','part');
+      var h=el('h4',null,'<span class="lab">'+p.label+'</span><span></span><span class="pt">'+p.pts+' pt'+(p.pts===1?'':'s')+'</span>'+(p.oos?'<span class="oos">out of scope this semester</span>':''));
+      h.children[1].textContent=p.ask; part.appendChild(h);
+      var ol=el('ol','steps'); p.steps.forEach(function(s){var li=el('li',null,s); li.hidden=true; ol.appendChild(li);}); part.appendChild(ol);
+      var ans=el('div','ans','<span class="lbl">Answer</span>'); var ap=el('pre'); ap.textContent=p.answer; ans.appendChild(ap); ans.hidden=true; part.appendChild(ans);
+      var trap=null; if(p.trap){trap=el('div','trap','<span class="lbl">Common mistake</span><br>'); trap.appendChild(document.createTextNode(p.trap)); trap.hidden=true; part.appendChild(trap);}
+      var btns=el('div','btns'), next=el('button','btn primary','Next step'), all=el('button','btn','Show answer'), hide=el('button','btn','Hide'), cnt=el('span','count');
+      next.type=all.type=hide.type='button';
+      var shown=0, n=p.steps.length;
+      function draw(){
+        for(var i=0;i<n;i++) ol.children[i].hidden = i>=shown;
+        var done=shown>n; ans.hidden=!done; if(trap)trap.hidden=!done;
+        next.hidden=done; next.textContent = shown<n ? 'Next step' : 'Show answer'; all.hidden = done || shown>=n;
+        cnt.textContent = done ? '' : shown+' of '+n+' steps'; hide.hidden = shown===0;
+      }
+      next.onclick=function(){shown++; draw();}; all.onclick=function(){shown=n+1; draw();}; hide.onclick=function(){shown=0; draw();};
+      var got=el('label','got'), box=el('input'); box.type='checkbox'; box.checked=get(id); got.appendChild(box); got.appendChild(document.createTextNode('I can do this cold'));
+      box.onchange=function(){set(id,box.checked); total();}; if(!p.oos) boxes.push({box:box,pts:p.pts});
+      btns.appendChild(next); btns.appendChild(all); btns.appendChild(hide); btns.appendChild(cnt); btns.appendChild(got); part.appendChild(btns);
+      card.appendChild(part); draw();
+    });
+    card.appendChild(el('div','take','<span class="lbl">Takeaway</span><br>'+q.takeaway));
+    sec.appendChild(card); qs.appendChild(sec);
+  });
+  total();
+})();
+</script>
+<script src="../flags.js?v=1" data-units="h2"></script>
+</body>
+</html>

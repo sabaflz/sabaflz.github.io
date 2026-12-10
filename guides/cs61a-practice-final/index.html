@@ -184,6 +184,7 @@ ol.steps li[hidden]{display:none}
 .tot{font:600 .9rem var(--mono);margin:.4rem 0}
 .tot b{color:var(--good)}
 @media print{.btns{display:none}ol.steps li[hidden],.ans[hidden],.trap[hidden]{display:list-item !important}.ans[hidden],.trap[hidden]{display:block !important}}
+.oos{font:600 .66rem var(--mono);background:var(--surface2);color:var(--faint);border:1.5px solid var(--line);border-radius:999px;padding:2px 8px}
 </style>
 </head>
 <body>
@@ -212,11 +213,12 @@ ol.steps li[hidden]{display:none}
 <script>
 (function(){
   function el(t,c,h){var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;}
-  function get(k){try{return localStorage.getItem('pfw_'+k)==='1';}catch(e){return false;}}
-  function set(k,v){try{localStorage.setItem('pfw_'+k,v?'1':'0');}catch(e){}}
+  var NS=(window.PF_KEY||'pfw')+'_';
+  function get(k){try{return localStorage.getItem(NS+k)==='1';}catch(e){return false;}}
+  function set(k,v){try{localStorage.setItem(NS+k,v?'1':'0');}catch(e){}}
   var qs=document.getElementById('qs'), nav=document.getElementById('qnav'), boxes=[];
   function total(){var p=0,m=0; boxes.forEach(function(b){m+=b.pts; if(b.box.checked)p+=b.pts;});
-    document.getElementById('tot').innerHTML='Marked as understood: <b>'+p+'</b> of '+m+' points';}
+    document.getElementById('tot').innerHTML='Marked as understood: <b>'+p+'</b> of '+m+' in-scope points';}
   PF.forEach(function(q){
     var a=el('a',null,'Q'+q.n); a.href='#q'+q.n; nav.appendChild(a);
     var sec=el('section'); sec.id='q'+q.n;
@@ -226,7 +228,7 @@ ol.steps li[hidden]{display:none}
     var pre=el('pre','code'); pre.textContent=q.code; card.appendChild(pre);
     q.parts.forEach(function(p,pi){
       var id='q'+q.n+'p'+pi, part=el('div','part');
-      var h=el('h4',null,'<span class="lab">'+p.label+'</span><span></span><span class="pt">'+p.pts+' pt'+(p.pts===1?'':'s')+'</span>');
+      var h=el('h4',null,'<span class="lab">'+p.label+'</span><span></span><span class="pt">'+p.pts+' pt'+(p.pts===1?'':'s')+'</span>'+(p.oos?'<span class="oos">out of scope this semester</span>':''));
       h.children[1].textContent=p.ask; part.appendChild(h);
       var ol=el('ol','steps'); p.steps.forEach(function(s){var li=el('li',null,s); li.hidden=true; ol.appendChild(li);}); part.appendChild(ol);
       var ans=el('div','ans','<span class="lbl">Answer</span>'); var ap=el('pre'); ap.textContent=p.answer; ans.appendChild(ap); ans.hidden=true; part.appendChild(ans);
@@ -242,7 +244,7 @@ ol.steps li[hidden]{display:none}
       }
       next.onclick=function(){shown++; draw();}; all.onclick=function(){shown=n+1; draw();}; hide.onclick=function(){shown=0; draw();};
       var got=el('label','got'), box=el('input'); box.type='checkbox'; box.checked=get(id); got.appendChild(box); got.appendChild(document.createTextNode('I can do this cold'));
-      box.onchange=function(){set(id,box.checked); total();}; boxes.push({box:box,pts:p.pts});
+      box.onchange=function(){set(id,box.checked); total();}; if(!p.oos) boxes.push({box:box,pts:p.pts});
       btns.appendChild(next); btns.appendChild(all); btns.appendChild(hide); btns.appendChild(cnt); btns.appendChild(got); part.appendChild(btns);
       card.appendChild(part); draw();
     });
