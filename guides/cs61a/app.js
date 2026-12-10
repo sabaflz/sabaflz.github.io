@@ -157,7 +157,7 @@
     if (stage === "learn") return l ? l.steps : [];
     if (stage === "check") return l ? l.check || [] : [];
     if (stage === "deepen") return l ? l.deepen || [] : [];
-    return poolFor(t);
+    return poolFor(t).concat((l && l.practice) || []);
   }
   function has(t, stage) { return items(t, stage).length > 0; }
   function started(t) {
@@ -631,7 +631,7 @@
       learn: l ? "A step-through lesson with questions along the way. " + cap(dur(stageMin(t, "learn"))) + "." : "The lesson for this topic is not written yet.",
       check: has(t, "check") ? items(t, "check").length + " quick questions to see if the lesson stuck. " + cap(dur(stageMin(t, "check"))) + "." : "Quick questions arrive with the lesson.",
       deepen: has(t, "deepen") ? items(t, "deepen").length + " exam-style problems. " + (items(t, "deepen")[0].norun ? "Write the code, then compare with the solution. " : "Write the code, run it, submit it. ") + cap(dur(stageMin(t, "deepen"))) + "." : "Exam-style problems arrive with the lesson.",
-      practice: has(t, "practice") ? items(t, "practice").length + " past exam problems, " + dur(stageMin(t, "practice")) + " each. Keep going until you feel confident." : "No practice problems for this topic yet."
+      practice: has(t, "practice") ? items(t, "practice").length + " practice problems, " + dur(stageMin(t, "practice")) + " each. Keep going until you feel confident." : "No practice problems for this topic yet."
     };
     var first = level() === "review" ? "check" : "learn", suggested = null;
     STAGES.slice(STAGES.indexOf(first)).concat(STAGES).forEach(function (st) { if (!suggested && has(t, st) && !stageDone(t, st)) suggested = st; });
@@ -811,7 +811,7 @@
     var p = list.filter(function (x) { return x.id === pid; })[0] || list.filter(function (x) { return !s.solved[x.id]; })[0] || list[0];
     cur = { t: t, stage: stage, p: p };
     var intro = stage === "deepen" ? "Exam-style problems on this topic. Try each one before opening a hint."
-      : "Past exam problems. Do as many as you need, then mark the topic confident.";
+      : "More problems on this topic, from past exams where the course has them. Do as many as you need, then mark the topic confident.";
     var h = crumb(t, stage) + tabs(t, stage) + timeStrip(t, stage) + confBar(t, stage === "deepen" ? "deepen" : "practice") + "<h1>" + NAMES[stage] + '</h1><p class="lede" style="margin-bottom:24px">' + intro + '</p><div class="work"><ul class="plist" aria-label="Problems">' +
       list.map(function (x, i) {
         return '<li><a href="#/t/' + t.id + "/" + stage + "/" + x.id + '"' + (x === p ? ' aria-current="true"' : "") + '><span class="tick' + (s.solved[x.id] ? " yes" : "") + '" aria-hidden="true"></span>' + (i + 1) + ". " + esc(x.title) + '<span class="pmark" aria-hidden="true">' + ((getMark(t.id, "p:" + x.id) || {}).e || "") + "</span>" + (s.solved[x.id] ? "" : '<span class="pmin">' + shortMin(stage === "deepen" ? stageMin(t, "deepen") / list.length * factors().deepen : PACE.perPracticeProblem) + "</span>") + (s.solved[x.id] ? '<span class="muted"> (solved)</span>' : "") + "</a></li>";

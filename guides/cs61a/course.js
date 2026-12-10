@@ -81,7 +81,7 @@ window.COURSE = {
       { id: "conclusion", lecture: 40, title: "Conclusion", blurb: "The closing puzzle: expressions, objects and a generator.", est: 30 }
     ]},
     { title: "Final review", exam: "Final", topics: [
-      { id: "final-review", title: "Mixed review", blurb: "Mixed practice across every unit.", est: 60 }
+      { id: "final-review", title: "Mixed review", blurb: "Mixed practice across every unit.", est: 60, pool: ["Recursion", "Lists & Dicts", "Linked Lists", "Trees", "Mutation & Iterators", "Generators", "OOP"] }
     ]}
   ]
 };
