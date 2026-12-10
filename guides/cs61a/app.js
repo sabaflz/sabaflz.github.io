@@ -794,6 +794,18 @@
     var m = /^(?:def|class)\s+(\w+)[^\n]*\n\s+(?:"""|\x27\x27\x27)/m.exec(p.starter) || /^(?:def|class)\s+(\w+)/m.exec(p.starter);
     return m ? m[1] : "";
   }
+  // Code a problem relies on but does not show in its starter: helper functions, example data, Link and Tree.
+  function givenHTML(p) {
+    var parts = [], text = (p.starter || "") + " " + (p.desc || "") + " " + (typeof p.tests === "string" ? p.tests : "");
+    if (!p.lang || p.lang === "Python") {
+      if (/\bLink\b/.test(text) && !/class Link\b/.test(p.starter || "") && L["linked-lists"]) parts.push(L["linked-lists"].snippets.cls);
+      if (/\bTree\b/.test(text) && !/class Tree\b/.test(p.starter || "") && L.trees) parts.push(L.trees.snippets.cls);
+      if (p.setup) parts.push(String(p.setup).replace(/\s+$/, ""));
+    }
+    if (p.gleam && p.gleam.setup) parts.push(String(p.gleam.setup).replace(/\s+$/, ""));
+    if (!parts.length) return "";
+    return '<details class="reveal" open style="margin:0 0 12px"><summary>Already defined for you</summary>' + codeHTML(parts.join("\n\n")) + "</details>";
+  }
   function renderWork(t, stage, pid) {
     var list = items(t, stage), s = T(t.id);
     var p = list.filter(function (x) { return x.id === pid; })[0] || list.filter(function (x) { return !s.solved[x.id]; })[0] || list[0];
@@ -805,7 +817,8 @@
         return '<li><a href="#/t/' + t.id + "/" + stage + "/" + x.id + '"' + (x === p ? ' aria-current="true"' : "") + '><span class="tick' + (s.solved[x.id] ? " yes" : "") + '" aria-hidden="true"></span>' + (i + 1) + ". " + esc(x.title) + '<span class="pmark" aria-hidden="true">' + ((getMark(t.id, "p:" + x.id) || {}).e || "") + "</span>" + (s.solved[x.id] ? "" : '<span class="pmin">' + shortMin(stage === "deepen" ? stageMin(t, "deepen") / list.length * factors().deepen : PACE.perPracticeProblem) + "</span>") + (s.solved[x.id] ? '<span class="muted"> (solved)</span>' : "") + "</a></li>";
       }).join("") + '</ul><div class="prob"><h2>' + esc(p.title) + '</h2><p class="src">' + esc(p.source || "") +
       (p.exam ? ' · <a href="' + esc(p.exam) + '" target="_blank" rel="noopener">exam PDF (opens in a new tab)</a>' : "") + "</p><p>" + esc(p.desc) + "</p>" +
-      (p.sql && p.sql.tables ? '<details class="reveal" style="margin:0 0 12px"><summary>Show the tables</summary>' + p.sql.tables.map(function (t) { return '<h4 class="tblh">' + esc(t.name) + "</h4>" + tableHTML(t.cols, t.rows); }).join("") + "</details>" : "") +
+      (p.sql && p.sql.tables ? '<details class="reveal" open style="margin:0 0 12px"><summary>The tables</summary>' + p.sql.tables.map(function (t) { return '<h4 class="tblh">' + esc(t.name) + "</h4>" + tableHTML(t.cols, t.rows); }).join("") + "</details>" : "") +
+      givenHTML(p) +
       '<textarea class="editor" id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your ' + esc(p.lang || "Python") + ' code">' + esc(S.code[p.id] != null ? S.code[p.id] : p.starter) + "</textarea>" +
       '<div class="row" style="margin-top:12px">' + (p.norun
         ? '<button class="btn small primary" type="button" data-act="reveal">Compare with the solution</button>'
