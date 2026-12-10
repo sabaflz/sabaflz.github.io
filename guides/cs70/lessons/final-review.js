@@ -1,6 +1,6 @@
 /*
   lessons/final-review.js: Mixed review for the final (whole course, Notes 0 to 23
-  and Lectures 24 to 26). A short lesson on how to attack a CS 70 final: which
+  and Lectures 24 to 27). A short lesson on how to attack a CS 70 final: which
   proof technique to reach for, one checklist of facts per area, and the traps
   that cost the most points. Then mixed questions, and four problems that each
   combine two topics.
