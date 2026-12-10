@@ -68,76 +68,334 @@
     save();
   }
   function confChip(id) { var c = confInfo(confOf(id)); return c ? '<span class="chip conf c' + c.v + '" title="Your confidence">' + icon(c.v) + c.l + "</span>" : ""; }
-  /* The bar shown on the topic page and on every stage: rate yourself, or flag the topic. */
+  /* The bar shown on the topic page and on every stage: rate yourself. */
   function confBar(t, where) {
-    var cv = confOf(t.id), s = T(t.id);
+    var cv = confOf(t.id);
     return '<div class="confbar" data-where="' + (where || "topic") + '"><span class="cq">How sure do you feel about ' + esc(t.title) + '?</span><span class="cbtns" role="group" aria-label="Your confidence">' +
       CONF.map(function (c) { return '<button type="button" class="cbtn c' + c.v + '" data-act="conf" data-v="' + c.v + '" aria-pressed="' + (cv === c.v) + '" aria-label="' + c.l + '">' + icon(c.v) + '<small class="ctip" aria-hidden="true">' + c.l + "</small></button>"; }).join("") +
-      '</span><button type="button" class="cbtn flagbtn" data-act="flagt" aria-pressed="' + !!s.flag + '">' + FLAG + "<small>" + (s.flag ? "Flagged for review" : "Flag for review") + "</small></button></div>";
+      "</span></div>";
   }
-  /* ---------- page flags: mark any lesson step, check question or problem with an emoji and a note ---------- */
-  var MARKS = [{ e: "\uD83D\uDEA9", l: "Review" }, { e: "\uD83D\uDE15", l: "Confused" }, { e: "\uD83E\uDD2F", l: "Too hard" }, { e: "\u2753", l: "Ask in office hours" }, { e: "\uD83D\uDC22", l: "Slow" }, { e: "\uD83D\uDD01", l: "Redo" }, { e: "\u2B50", l: "Important" }];
-  var markOpen = null;
-  function markLabel(e) { var m = MARKS.filter(function (x) { return x.e === e; })[0]; return m ? m.l : "Flagged"; }
-  function getMark(tid, key) {
-    var s = S.topics[tid] || {};
-    if (s.marks && s.marks[key]) return s.marks[key];
-    if (key.indexOf("p:") === 0 && s.flags && s.flags[key.slice(2)]) return { e: MARKS[0].e };
-    return null;
-  }
-  function setMark(tid, key, m) {
+  /* ---------- labels: any number of them on a topic, lesson step, check question or problem ----------
+     One click turns a label on or off. Notes are separate (see the notebook below).
+     Saved as S.topics[id].marks[key] = { l: [label ids], at, u }, where key is "topic",
+     "learn:<step>", "check:<question>" or "p:<problem id>". */
+  var LABELS = [
+    { id: "imp", n: "Important" }, { id: "trap", n: "Trap" }, { id: "redo", n: "Must redo" }, { id: "rem", n: "Remember" },
+    { id: "int", n: "Interesting" }, { id: "conf", n: "Confused" }, { id: "ask", n: "Ask in OH" }, { id: "slow", n: "Slow" }, { id: "rev", n: "Review" }, { id: "hard", n: "Too hard" }
+  ];
+  var LID = {}; LABELS.forEach(function (x, i) { x.i = i; LID[x.id] = x; });
+  /* The old flags were one emoji each. They become labels. */
+  var OLDMARK = { "\uD83D\uDEA9": "rev", "\uD83D\uDE15": "conf", "\uD83E\uDD2F": "hard", "\u2753": "ask", "\uD83D\uDC22": "slow", "\uD83D\uDD01": "redo", "\u2B50": "imp" };
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function addNote(tid, key, text, at) { S.notes = S.notes || {}; var id = uid(); S.notes[id] = { t: tid || "", k: key || "", x: String(text).trim(), at: at || Date.now() }; return id; }
+  /* Runs on every load, so flags that arrive later from another device are converted too.
+     The first time it changes anything, the old data is kept under a backup key. */
+  (function migrate() {
+    var changed = false, raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) {}
+    Object.keys(S.topics).forEach(function (tid) {
+      var s = S.topics[tid]; if (!s || typeof s !== "object") return;
+      var marks = s.marks && typeof s.marks === "object" ? s.marks : {};
+      function add(key, lab, at) { var m = marks[key] || (marks[key] = { l: [], at: at || Date.now() }); m.l = m.l || []; if (m.l.indexOf(lab) < 0) m.l.push(lab); changed = true; }
+      Object.keys(marks).forEach(function (key) {
+        var m = marks[key]; if (!m || typeof m !== "object") { delete marks[key]; changed = true; return; }
+        if (m.e) { var e = m.e; delete m.e; add(key, OLDMARK[e] || "rev", m.at); }
+        if (m.n != null) { if (String(m.n).trim()) addNote(tid, key, m.n, m.at); delete m.n; changed = true; }
+        if (!Array.isArray(m.l)) { m.l = []; changed = true; }
+        if (!m.l.length) { delete marks[key]; changed = true; }
+      });
+      if (s.flag) add("topic", "rev");
+      if ("flag" in s) { delete s.flag; changed = true; }
+      Object.keys(s.flags || {}).forEach(function (pid) { if (s.flags[pid]) add("p:" + pid, "rev"); delete s.flags[pid]; changed = true; });
+      if (Object.keys(marks).length || s.marks) s.marks = marks;
+    });
+    if (changed) { try { if (raw && !localStorage.getItem("bk_" + KEY + "_flags")) localStorage.setItem("bk_" + KEY + "_flags", raw); } catch (e) {} save(); }
+  })();
+
+  function getMark(tid, key) { var s = S.topics[tid]; return (s && s.marks && s.marks[key]) || null; }
+  function labsOf(tid, key) { var m = getMark(tid, key); return m && m.l ? m.l.filter(function (x) { return LID[x]; }).sort(function (a, b) { return LID[a].i - LID[b].i; }) : []; }
+  function toggleLab(tid, key, id) {
     var s = T(tid); s.marks = s.marks || {};
-    if (key.indexOf("p:") === 0) delete s.flags[key.slice(2)];
-    if (m) s.marks[key] = m; else delete s.marks[key];
+    var m = s.marks[key] || { l: [], at: Date.now() }, i = (m.l = m.l || []).indexOf(id);
+    if (i >= 0) m.l.splice(i, 1); else m.l.push(id);
+    m.u = Date.now();
+    if (m.l.length) s.marks[key] = m; else delete s.marks[key];
     save();
   }
-  /* key: "learn:<step>", "check:<question>" or "p:<problem id>"; what: "step", "question" or "problem" */
-  function markHTML(tid, key, what) {
-    var m = getMark(tid, key), open = markOpen === tid + "|" + key;
-    var h = '<div class="mark' + (m ? " on" : "") + '" data-t="' + tid + '" data-key="' + esc(key) + '" data-what="' + what + '"><button type="button" class="markbtn" data-act="markopen" aria-expanded="' + open + '">' +
-      (m ? '<span class="me" aria-hidden="true">' + m.e + "</span><span>" + esc(markLabel(m.e)) + (m.n ? '<small class="mn">' + esc(m.n) + "</small>" : "") + "</span>"
-         : '<span class="me" aria-hidden="true">' + FLAG + "</span><span>Flag this " + what + "</span>") + "</button>";
-    if (open) {
-      h += '<div class="markpanel"><span class="markq">What was the problem here?</span><span class="emos" role="group" aria-label="Pick an emoji">' +
-        MARKS.map(function (x) { return '<button type="button" class="emo" data-act="markset" data-e="' + x.e + '" aria-pressed="' + !!(m && m.e === x.e) + '" title="' + x.l + '"><span aria-hidden="true">' + x.e + '</span><small>' + x.l + "</small></button>"; }).join("") +
-        '</span><input class="marknote" data-act="marknote" type="text" maxlength="200" placeholder="Note to yourself (optional)" aria-label="Note" value="' + esc(m && m.n || "") + '"><span class="row">' +
-        '<button type="button" class="btn small" data-act="markclose">Done</button>' + (m ? '<button type="button" class="btn small quiet" data-act="markclear">Remove flag</button>' : "") + "</span></div>";
+  function dots(list) { return list.map(function (id) { return '<i class="ld l-' + id + '" title="' + LID[id].n + '"></i>'; }).join(""); }
+  function chipHTML(x, on, act, extra, title) {
+    return '<button type="button" class="lc l-' + x.id + '" data-act="' + act + '" data-l="' + x.id + '" aria-pressed="' + !!on + '"' + (title ? ' title="' + esc(title) + '"' : "") + '><i aria-hidden="true"></i>' + x.n + (extra || "") + "</button>";
+  }
+  /* Where a key points: what to call it, the link back, and its place in the topic. */
+  function whereOf(t, key) {
+    var tid = t.id, m, found = null;
+    if ((m = /^learn:(\d+)$/.exec(key))) return { kind: "Lesson", text: "Lesson step " + (+m[1] + 1), href: "#/t/" + tid + "/learn/" + (+m[1] + 1), ord: 1000 + +m[1] };
+    if ((m = /^check:(\d+)$/.exec(key))) return { kind: "Check", text: "Check question " + (+m[1] + 1), href: "#/t/" + tid + "/check/" + (+m[1] + 1), ord: 2000 + +m[1] };
+    if (key === "check") return { kind: "Check", text: "Check", href: "#/t/" + tid + "/check", ord: 1999 };
+    if (key && key.indexOf("p:") === 0) {
+      ["deepen", "practice"].forEach(function (st) { items(t, st).forEach(function (p, i) { if (!found && p.id === key.slice(2)) found = { kind: "Problem", text: (st === "deepen" ? "Problem: " : "Practice: ") + p.title, href: "#/t/" + tid + "/" + st + "/" + p.id, ord: (st === "deepen" ? 3000 : 4000) + i }; }); });
+      return found || { kind: "Problem", text: "Problem", href: "#/t/" + tid, ord: 5000 };
+    }
+    return { kind: "Topic", text: "Whole topic", href: "#/t/" + tid, ord: 0 };
+  }
+  /* Everything labeled in a topic, in the order the pages come. */
+  function topicMarks(t) {
+    var s = S.topics[t.id], out = [];
+    if (!s || !s.marks) return out;
+    Object.keys(s.marks).forEach(function (key) { var l = labsOf(t.id, key); if (l.length) out.push({ t: t, key: key, l: l, m: s.marks[key], w: whereOf(t, key) }); });
+    out.sort(function (a, b) { return a.w.ord - b.w.ord; });
+    return out;
+  }
+  function allMarks() { var out = []; TOPICS.forEach(function (t) { out = out.concat(topicMarks(t)); }); return out; }
+  function topicLabs(t) { var seen = {}, n = 0; topicMarks(t).forEach(function (e) { n++; e.l.forEach(function (id) { seen[id] = 1; }); }); return { n: n, ids: LABELS.filter(function (x) { return seen[x.id]; }).map(function (x) { return x.id; }) }; }
+  function topicDots(t) { var x = topicLabs(t); return x.n ? dots(x.ids) + '<b>' + x.n + "</b>" : ""; }
+
+  /* ---------- notes: S.notes[id] = { t: topic id or "", k: key or "", x: text, at } ---------- */
+  var noteEdit = null; // a note id, or "new|<topic>|<key>": the one note form that is open
+  function notesFor(tid, key) { var N = S.notes || {}; return Object.keys(N).filter(function (id) { return N[id] && N[id].x && N[id].t === tid && N[id].k === key; }).sort(function (a, b) { return N[a].at - N[b].at; }); }
+  function noteCount() { var N = S.notes || {}; return Object.keys(N).filter(function (id) { return N[id] && N[id].x; }).length; }
+  function noteForm(id, tid, key, text) {
+    return '<form class="nform" data-act="notesave" data-id="' + esc(id) + '" data-t="' + esc(tid) + '" data-key="' + esc(key) + '"><textarea rows="1" maxlength="4000" placeholder="Write a note. Enter saves, Shift+Enter adds a line." aria-label="Note">' + esc(text || "") + '</textarea><button class="btn small primary" type="submit">Save</button><button class="btn small quiet" type="button" data-act="notecancel">Cancel</button></form>';
+  }
+  function noteActs() { return '<span class="nact"><button type="button" data-act="noteedit">Edit</button><button type="button" data-act="notedel">Delete</button></span>'; }
+  /* The row under every step, question and problem: the labels, then "+ Note". */
+  function labelBar(tid, key, hot, lead) {
+    var on = labsOf(tid, key), nk = "new|" + tid + "|" + key, notes = notesFor(tid, key), N = S.notes || {};
+    var h = '<div class="lb" data-t="' + esc(tid) + '" data-key="' + esc(key) + '"' + (hot ? " data-hot" : "") + (lead ? ' data-lead="' + esc(lead) + '"' : "") + '><div class="lb-row">' + (lead ? '<span class="lb-lead">' + esc(lead) + "</span>" : "") + '<span class="lb-chips" role="group" aria-label="Labels">' +
+      LABELS.map(function (x) { return chipHTML(x, on.indexOf(x.id) >= 0, "lab", "", hot ? x.n + " (press " + ((x.i + 1) % 10) + ")" : ""); }).join("") +
+      '</span><button type="button" class="lb-add" data-act="notenew"><span aria-hidden="true">+</span> Note</button></div>';
+    if (notes.length || noteEdit === nk) {
+      h += '<ul class="lb-notes">' + notes.map(function (id) {
+        return '<li data-id="' + id + '">' + (noteEdit === id ? noteForm(id, tid, key, N[id].x) : '<span class="nt">' + esc(N[id].x) + "</span>" + noteActs()) + "</li>";
+      }).join("") + (noteEdit === nk ? "<li>" + noteForm("", tid, key, "") + "</li>" : "") + "</ul>";
     }
     return h + "</div>";
   }
-  function redrawMark(box, focusSel) {
-    var d = document.createElement("div"); d.innerHTML = markHTML(box.getAttribute("data-t"), box.getAttribute("data-key"), box.getAttribute("data-what"));
-    var nb = d.firstChild; box.parentNode.replaceChild(nb, box);
-    var f = focusSel && nb.querySelector(focusSel); if (f) f.focus();
-    return nb;
+  function redrawBar(box) {
+    var ta = box.querySelector("textarea"), val = ta ? ta.value : null, d = document.createElement("div");
+    d.innerHTML = labelBar(box.getAttribute("data-t"), box.getAttribute("data-key"), box.hasAttribute("data-hot"), box.getAttribute("data-lead") || "");
+    var nb2 = d.firstChild; box.parentNode.replaceChild(nb2, box);
+    var nt = nb2.querySelector("textarea"); if (nt && val != null) { nt.value = val; grow(nt); }
   }
-  function markClick(act, el) {
-    var box = el.closest(".mark"); if (!box) return false;
-    var tid = box.getAttribute("data-t"), key = box.getAttribute("data-key"), id = tid + "|" + key, m = getMark(tid, key);
-    if (act === "markopen") { markOpen = markOpen === id ? null : id; redrawMark(box, markOpen ? ".emo[aria-pressed=true], .emo" : ".markbtn"); }
-    else if (act === "markset") { var e = el.getAttribute("data-e"); setMark(tid, key, { e: e, n: m && m.n || "", at: Date.now() }); redrawMark(box, '.emo[data-e="' + e + '"]'); }
-    else if (act === "markclear") { setMark(tid, key, null); markOpen = null; redrawMark(box, ".markbtn"); }
-    else if (act === "markclose") { markOpen = null; redrawMark(box, ".markbtn"); }
-    else return false;
-    if (/^p:/.test(key) && cur) { var pl = view.querySelector('.plist a[aria-current] .pmark'), nm = getMark(tid, key); if (pl) pl.textContent = nm ? nm.e : ""; }
-    renderSide();
-    return true;
+  function grow(ta) { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, Math.round(window.innerHeight * 0.4)) + "px"; }
+
+  /* ---------- the labels overview: counts, filters and sorting. Shown on the map and in the notebook. ---------- */
+  function LV() { var v = S.labView || (S.labView = {}); if (!Array.isArray(v.f)) v.f = []; v.sort = v.sort || "course"; return v; }
+  function labRow(e) {
+    var N = S.notes || {};
+    return '<li class="lrow" data-t="' + e.t.id + '" data-key="' + esc(e.key) + '"><span class="lr-main"><a href="' + e.w.href + '">' + esc(e.w.kind === "Topic" ? e.t.title : e.w.text) + "</a><small>" + (e.w.kind === "Topic" ? "Whole topic" : esc(e.t.title)) + " · Unit " + (unitOfTopic(e.t.id) + 1) + "</small>" +
+      notesFor(e.t.id, e.key).map(function (id) { return '<small class="lr-note">' + esc(N[id].x) + "</small>"; }).join("") + '</span><span class="lr-labs">' +
+      e.l.map(function (id) { return chipHTML(LID[id], true, "lab", "", "Remove " + LID[id].n); }).join("") + "</span></li>";
   }
-  function markNote(input) {
-    var box = input.closest(".mark"), tid = box.getAttribute("data-t"), key = box.getAttribute("data-key"), m = getMark(tid, key), v = input.value;
-    if (!m && !v.trim()) return;
-    var s = T(tid); s.marks = s.marks || {};
-    if (!m) { setMark(tid, key, { e: MARKS[0].e, n: v, at: Date.now() }); var b = box.querySelector('.emo[data-e="' + MARKS[0].e + '"]'); if (b) b.setAttribute("aria-pressed", "true"); box.classList.add("on"); }
-    else { m.n = v; if (!s.marks[key]) setMark(tid, key, m); else saveSoon(); }
+  function labelsBody() {
+    var all = allMarks(), v = LV(), counts = {};
+    if (!all.length) return '<p class="muted small">No labels yet. Click a label under any lesson step, check question or problem, or on a topic page, and it is listed here.</p>';
+    LABELS.forEach(function (x) { counts[x.id] = 0; });
+    all.forEach(function (e) { e.l.forEach(function (id) { counts[id]++; }); });
+    var list = all.filter(function (e) {
+      if (v.f.length && !e.l.some(function (id) { return v.f.indexOf(id) >= 0; })) return false;
+      if (v.kind && e.w.kind !== v.kind) return false;
+      if (v.unit != null && v.unit !== "" && unitOfTopic(e.t.id) !== +v.unit) return false;
+      if (v.note && !notesFor(e.t.id, e.key).length) return false;
+      return true;
+    });
+    var when = function (e) { return e.m.u || e.m.at || 0; };
+    if (v.sort === "new") list.sort(function (a, b) { return when(b) - when(a); });
+    else if (v.sort === "old") list.sort(function (a, b) { return when(a) - when(b); });
+    else if (v.sort === "most") list.sort(function (a, b) { return b.l.length - a.l.length; });
+    var filtered = v.f.length || v.kind || (v.unit != null && v.unit !== "") || v.note;
+    var opt = function (val, text, cur) { return '<option value="' + val + '"' + (String(cur == null ? "" : cur) === String(val) ? " selected" : "") + ">" + esc(text) + "</option>"; };
+    var h = '<div class="lv-chips" role="group" aria-label="Show only these labels">' + LABELS.map(function (x) { return chipHTML(x, v.f.indexOf(x.id) >= 0, "lvf", "<b>" + counts[x.id] + "</b>"); }).join("") + "</div>" +
+      '<div class="lv-ctl"><label>Sort<select data-act="lvsort">' + [["course", "Course order"], ["new", "Newest first"], ["old", "Oldest first"], ["label", "By label"], ["most", "Most labels"]].map(function (o) { return opt(o[0], o[1], v.sort); }).join("") + "</select></label>" +
+      '<label>Type<select data-act="lvkind">' + [["", "Everything"], ["Topic", "Topics"], ["Lesson", "Lesson steps"], ["Check", "Check questions"], ["Problem", "Problems"]].map(function (o) { return opt(o[0], o[1], v.kind); }).join("") + "</select></label>" +
+      '<label>Unit<select data-act="lvunit">' + opt("", "All units", v.unit) + C.units.map(function (u, i) { return opt(i, (i + 1) + ". " + u.title, v.unit); }).join("") + "</select></label>" +
+      '<label class="toggle"><input type="checkbox" data-act="lvnote"' + (v.note ? " checked" : "") + "> With notes</label>" +
+      '<span class="lv-n">' + (filtered ? list.length + " of " + all.length : all.length + " labeled") + (filtered ? ' <button type="button" class="linkbtn" data-act="lvclear">Clear filters</button>' : "") + "</span></div>";
+    if (!list.length) return h + '<p class="muted small">Nothing matches these filters.</p>';
+    if (v.sort === "label") {
+      LABELS.forEach(function (x) {
+        if (v.f.length && v.f.indexOf(x.id) < 0) return;
+        var g = list.filter(function (e) { return e.l.indexOf(x.id) >= 0; });
+        if (g.length) h += '<h3 class="lgrp l-' + x.id + '"><i class="ld" aria-hidden="true"></i>' + x.n + "<b>" + g.length + '</b></h3><ul class="lrows">' + g.map(labRow).join("") + "</ul>";
+      });
+      return h;
+    }
+    return h + '<ul class="lrows">' + list.map(labRow).join("") + "</ul>";
   }
-  /* All page flags in a topic, in the order the pages come. */
-  function topicMarks(t) {
-    var out = [], tid = t.id;
-    items(t, "learn").forEach(function (x, i) { var m = getMark(tid, "learn:" + i); if (m) out.push({ m: m, where: "Lesson step " + (i + 1), href: "#/t/" + tid + "/learn/" + (i + 1) }); });
-    items(t, "check").forEach(function (x, i) { var m = getMark(tid, "check:" + i); if (m) out.push({ m: m, where: "Check question " + (i + 1), href: "#/t/" + tid + "/check/" + (i + 1) }); });
-    ["deepen", "practice"].forEach(function (st) { items(t, st).forEach(function (p) { var m = getMark(tid, "p:" + p.id); if (m) out.push({ m: m, where: (st === "deepen" ? "Problem: " : "Practice: ") + p.title, href: "#/t/" + tid + "/" + st + "/" + p.id }); }); });
+  function labSummary() {
+    var all = allMarks(), counts = {};
+    all.forEach(function (e) { e.l.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; }); });
+    return '<h2>Labels</h2><span class="cnt">' + all.length + '</span><span class="fold-sum">' + LABELS.filter(function (x) { return counts[x.id]; }).map(function (x) { return '<span class="l-' + x.id + '" title="' + x.n + '"><i class="ld" aria-hidden="true"></i>' + counts[x.id] + "</span>"; }).join("") + "</span>";
+  }
+  function labelsPanel() {
+    var open = S.labOpen == null ? allMarks().length > 0 : S.labOpen;
+    return '<details class="fold" id="labfold" data-fold="labOpen"' + (open ? " open" : "") + "><summary>" + labSummary() + '</summary><div class="fold-body" data-lv>' + labelsBody() + "</div></details>";
+  }
+
+  /* ---------- the notebook: a panel that opens from any page ----------
+     A new note is filed under whatever is on screen (the topic, and the step or problem),
+     and the list is grouped by topic in course order. Notes added under a step, question
+     or problem are the same notes, so they all show up here. */
+  var nb = null, nbTab = "notes", nbQ = "", undo = null;
+  function nbIsOpen() { return document.body.classList.contains("nb-open"); }
+  function ctxNow() {
+    var r = route(), t = r[0] === "t" ? topicById(r[1]) : null, st = r[2], k = "topic";
+    if (!t) return { t: "", k: "" };
+    if (st === "learn" && has(t, "learn")) k = "learn:" + (T(t.id).step || 0);
+    else if ((st === "deepen" || st === "practice") && cur) k = "p:" + cur.p.id;
+    else if (st === "check" && has(t, "check")) k = "check";
+    return { t: t.id, k: k };
+  }
+  function ctxText(c) { var t = c.t && topicById(c.t); return t ? t.title + (c.k && c.k !== "topic" ? " · " + whereOf(t, c.k).text : "") : "General"; }
+  function noteGroups() {
+    var N = S.notes || {}, by = {}, gen = [], q = nbQ.trim().toLowerCase(), scope = S.nbScope === "topic" ? ctxNow().t : "";
+    Object.keys(N).forEach(function (id) {
+      var n = N[id]; if (!n || !n.x) return;
+      var t = n.t ? topicById(n.t) : null;
+      if (scope && n.t !== scope) return;
+      if (q && (n.x + " " + (t ? t.title : "general")).toLowerCase().indexOf(q) < 0) return;
+      if (t) (by[t.id] = by[t.id] || []).push(id); else gen.push(id);
+    });
+    var out = [];
+    if (gen.length) out.push({ t: null, ids: gen.sort(function (a, b) { return N[a].at - N[b].at; }) });
+    TOPICS.forEach(function (t) { if (by[t.id]) out.push({ t: t, ids: by[t.id].sort(function (a, b) { return whereOf(t, N[a].k).ord - whereOf(t, N[b].k).ord || N[a].at - N[b].at; }) }); });
     return out;
   }
+  function nbListHTML() {
+    var N = S.notes || {}, groups = noteGroups(), h = "";
+    if (undo) h += '<p class="nb-undo">Note deleted. <button type="button" class="linkbtn" data-act="noteundo">Undo</button></p>';
+    if (!groups.length) return h + '<p class="muted small">' + (noteCount() ? "No notes match." : "No notes yet. Write one above, or use + Note under any step, question or problem.") + "</p>";
+    groups.forEach(function (g) {
+      h += '<section class="nb-sec"><h3>' + (g.t ? '<a href="#/t/' + g.t.id + '">' + esc(g.t.title) + "</a><small>Unit " + (unitOfTopic(g.t.id) + 1) + "</small>" : "General") + "<b>" + g.ids.length + "</b></h3><ul>" + g.ids.map(function (id) {
+        var n = N[id], w = g.t ? whereOf(g.t, n.k) : null;
+        if (noteEdit === id) return '<li class="nn" data-id="' + id + '">' + noteForm(id, n.t, n.k, n.x) + "</li>";
+        return '<li class="nn" data-id="' + id + '"><p class="nt">' + esc(n.x) + '</p><p class="nm">' + (w && w.kind !== "Topic" ? '<a href="' + w.href + '">' + esc(w.text) + "</a> · " : "") + new Date(n.at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + (g.t ? dots(labsOf(g.t.id, n.k)) : "") + noteActs() + "</p></li>";
+      }).join("") + "</ul></section>";
+    });
+    return h;
+  }
+  function nbRender() {
+    if (!nb) return;
+    var old = document.getElementById("nbNew"), draft = old ? old.value : "", c = ctxNow(), onTopic = !!c.t, scope = S.nbScope === "topic" && onTopic ? "topic" : "all";
+    var h = '<div class="nb-head"><div class="seg" role="group" aria-label="Notebook">' +
+      '<button type="button" data-act="nbtab" data-x="notes" aria-pressed="' + (nbTab === "notes") + '">Notes<b id="nbN1">' + noteCount() + "</b></button>" +
+      '<button type="button" data-act="nbtab" data-x="labels" aria-pressed="' + (nbTab === "labels") + '">Labels<b id="nbN2">' + allMarks().length + "</b></button></div>" +
+      '<button type="button" class="iconbtn" data-act="nbclose" aria-label="Close the notebook"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="nb-body">';
+    if (nbTab === "notes") {
+      h += '<form class="nb-add" data-act="notesave" data-id="" data-t="' + esc(c.t) + '" data-key="' + esc(c.k) + '"><textarea id="nbNew" rows="2" maxlength="4000" placeholder="Write a note. Enter saves." aria-label="New note">' + esc(draft) + '</textarea><div class="nb-addrow"><span class="nb-ctx">Files under <b id="nbCtx">' + esc(ctxText(c)) + '</b></span><button class="btn small primary" type="submit">Add</button></div></form>' +
+        '<div class="nb-tools"><input type="search" id="nbQ" placeholder="Search notes" aria-label="Search notes" value="' + esc(nbQ) + '"><div class="seg sm" role="group" aria-label="Which notes"><button type="button" data-act="nbscope" data-x="all" aria-pressed="' + (scope === "all") + '">All</button><button type="button" data-act="nbscope" data-x="topic" aria-pressed="' + (scope === "topic") + '"' + (onTopic ? "" : " disabled") + '>This topic</button></div><button type="button" class="linkbtn" data-act="nbcopy">Copy all</button></div>' +
+        '<div id="nbList">' + nbListHTML() + "</div>";
+    } else h += '<div class="nb-lv" data-lv>' + labelsBody() + "</div>";
+    nb.innerHTML = h + "</div>";
+    var ta = document.getElementById("nbNew"); if (ta && draft) grow(ta);
+  }
+  /* Light update: the place a new note is filed under, the list, and the counts. Keeps what is being typed. */
+  function nbRefresh() {
+    var n = noteCount(), l = allMarks().length, bc = document.getElementById("nbCount"), a = document.getElementById("nbN1"), b = document.getElementById("nbN2");
+    if (bc) { bc.textContent = n + l ? n + l : ""; bc.hidden = !(n + l); }
+    if (a) a.textContent = n; if (b) b.textContent = l;
+    if (!nb || !nbIsOpen() || nbTab !== "notes") return;
+    var c = ctxNow(), f = nb.querySelector(".nb-add"), x = document.getElementById("nbCtx"), list = document.getElementById("nbList");
+    if (f) { f.setAttribute("data-t", c.t); f.setAttribute("data-key", c.k); }
+    if (x) x.textContent = ctxText(c);
+    var sb = nb.querySelectorAll('[data-act="nbscope"]'), onTopic = !!c.t, scope = S.nbScope === "topic" && onTopic ? "topic" : "all";
+    for (var i = 0; i < sb.length; i++) { var isT = sb[i].getAttribute("data-x") === "topic"; if (isT) sb[i].disabled = !onTopic; sb[i].setAttribute("aria-pressed", (isT ? "topic" : "all") === scope); }
+    if (list) list.innerHTML = nbListHTML();
+  }
+  function nbShow(v, focus) {
+    if (!nb) { nb = document.createElement("aside"); nb.id = "nb"; nb.className = "nb"; nb.setAttribute("aria-label", "Notebook"); document.body.appendChild(nb); }
+    document.body.classList.toggle("nb-open", v);
+    var btn = document.getElementById("nbBtn"); if (btn) btn.setAttribute("aria-expanded", v);
+    if (v) { nbRender(); if (focus) { var ta = document.getElementById("nbNew"); if (ta) ta.focus(); } }
+    else if (btn && nb.contains(document.activeElement)) btn.focus();
+  }
+  function notesText() {
+    var N = S.notes || {}, keepQ = nbQ, keepS = S.nbScope, out = [(document.title.split(" · ").slice(-2, -1)[0] || "Course") + " notes"];
+    nbQ = ""; S.nbScope = "all";
+    noteGroups().forEach(function (g) {
+      out.push("", g.t ? g.t.title + " (Unit " + (unitOfTopic(g.t.id) + 1) + ")" : "General");
+      g.ids.forEach(function (id) { var n = N[id], w = g.t ? whereOf(g.t, n.k) : null, labs = g.t ? labsOf(g.t.id, n.k).map(function (l) { return LID[l].n; }) : []; out.push("- " + (w && w.kind !== "Topic" ? "[" + w.text + "] " : "") + n.x.replace(/\n/g, "\n  ") + (labs.length ? "  (" + labs.join(", ") + ")" : "")); });
+    });
+    nbQ = keepQ; S.nbScope = keepS;
+    return out.join("\n");
+  }
+  function copyText(text, btn) {
+    var done = function () { if (!btn) return; var was = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = was; }, 1400); };
+    var fallback = function () { var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+
+  /* After a label or a note changes: redraw every place that shows them, and keep the keyboard where it was. */
+  function q(s) { return String(s).replace(/["\\]/g, "\\$&"); }
+  function refreshAll() {
+    var a = document.activeElement, sel = null;
+    if (a && a !== document.body && a.getAttribute) {
+      var root = a.closest("#nb") ? "#nb " : a.closest("#labfold") ? "#labfold " : "#view ", act = a.getAttribute("data-act"), host = a.closest("[data-key]");
+      if (a.id) sel = "#" + a.id;
+      else if (act) sel = root + (host && host !== a ? '[data-t="' + q(host.getAttribute("data-t")) + '"][data-key="' + q(host.getAttribute("data-key")) + '"] ' : "") + '[data-act="' + act + '"]' + (a.hasAttribute("data-l") ? '[data-l="' + a.getAttribute("data-l") + '"]' : "") + (a.hasAttribute("data-x") ? '[data-x="' + a.getAttribute("data-x") + '"]' : "");
+    }
+    [].forEach.call(view.querySelectorAll(".lb"), redrawBar);
+    [].forEach.call(document.querySelectorAll("[data-lv]"), function (el) { el.innerHTML = labelsBody(); });
+    var fs = document.querySelector("#labfold > summary"); if (fs) fs.innerHTML = labSummary();
+    var t = topicById(route()[1]);
+    if (t) [].forEach.call(view.querySelectorAll(".pmark[data-pid]"), function (el) { el.innerHTML = dots(labsOf(t.id, "p:" + el.getAttribute("data-pid"))); });
+    [].forEach.call(view.querySelectorAll(".tl[data-tid]"), function (el) { var tt = topicById(el.getAttribute("data-tid")); if (tt) el.innerHTML = topicDots(tt); });
+    renderSide(); nbRefresh();
+    if (sel) { try { var f = document.querySelector(sel); if (f && f !== document.activeElement) f.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function focusForm(root, id) { var f = (root || document).querySelector('form.nform[data-id="' + q(id) + '"] textarea'); if (f) { grow(f); f.focus(); f.selectionStart = f.selectionEnd = f.value.length; } }
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("[data-act]"); if (!el || el.tagName === "FORM") return;
+    var act = el.getAttribute("data-act"), host = el.closest("[data-key]"), tid = host && host.getAttribute("data-t"), key = host && host.getAttribute("data-key");
+    var li = el.closest("[data-id]"), id = li && li.getAttribute("data-id");
+    if (act === "lab" && host) { toggleLab(tid, key, el.getAttribute("data-l")); refreshAll(); }
+    else if (act === "notenew" && host) { noteEdit = "new|" + tid + "|" + key; refreshAll(); focusForm(view.querySelector('.lb[data-t="' + q(tid) + '"][data-key="' + q(key) + '"]'), ""); }
+    else if (act === "noteedit" && id) { var inNb = !!el.closest("#nb"), bt = host && host.getAttribute("data-t"), bk = host && host.getAttribute("data-key"); noteEdit = id; refreshAll(); focusForm(inNb ? nb : view.querySelector('.lb[data-t="' + q(bt) + '"][data-key="' + q(bk) + '"]'), id); }
+    else if (act === "notecancel") { noteEdit = null; refreshAll(); }
+    else if (act === "notedel" && id && S.notes && S.notes[id]) { undo = { id: id, n: S.notes[id] }; delete S.notes[id]; noteEdit = null; save(); refreshAll(); }
+    else if (act === "noteundo" && undo) { S.notes = S.notes || {}; S.notes[undo.id] = undo.n; undo = null; save(); refreshAll(); }
+    else if (act === "nbtoggle") nbShow(!nbIsOpen(), true);
+    else if (act === "nbclose") nbShow(false);
+    else if (act === "nbtab") { nbTab = el.getAttribute("data-x"); nbRender(); var nt = nb.querySelector('[data-act="nbtab"][aria-pressed="true"]'); if (nt) nt.focus(); }
+    else if (act === "nbscope") { S.nbScope = el.getAttribute("data-x"); saveSoon(); nbRefresh(); }
+    else if (act === "nbcopy") copyText(notesText(), el);
+    else if (act === "lvf") { var v = LV(), l = el.getAttribute("data-l"), i = v.f.indexOf(l); if (i >= 0) v.f.splice(i, 1); else v.f.push(l); saveSoon(); refreshAll(); }
+    else if (act === "lvclear") { S.labView = { sort: LV().sort }; saveSoon(); refreshAll(); }
+  });
+  /* On a phone the notebook covers the page, so following a link from it closes it. */
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("#nb a[href]"); if (a && window.innerWidth < 700) nbShow(false); });
+  document.addEventListener("change", function (e) {
+    var act = e.target.getAttribute && e.target.getAttribute("data-act");
+    if (act === "lvsort") { LV().sort = e.target.value; }
+    else if (act === "lvkind") { LV().kind = e.target.value; }
+    else if (act === "lvunit") { LV().unit = e.target.value; }
+    else if (act === "lvnote") { LV().note = e.target.checked; }
+    else return;
+    saveSoon(); refreshAll();
+  });
+  document.addEventListener("input", function (e) {
+    var el = e.target;
+    if (el.id === "nbQ") { nbQ = el.value; var list = document.getElementById("nbList"); if (list) list.innerHTML = nbListHTML(); }
+    else if (el.tagName === "TEXTAREA" && (el.id === "nbNew" || el.closest(".nform"))) grow(el);
+  });
+  document.addEventListener("submit", function (e) {
+    var f = e.target; if (!f.getAttribute || f.getAttribute("data-act") !== "notesave") return;
+    e.preventDefault();
+    var ta = f.querySelector("textarea"), text = ta.value.trim(), id = f.getAttribute("data-id"), tid = f.getAttribute("data-t"), key = f.getAttribute("data-key"), bar = f.closest(".lb");
+    S.notes = S.notes || {};
+    if (id) { if (!S.notes[id]) return; if (text) { S.notes[id].x = text; S.notes[id].u = Date.now(); } else { undo = { id: id, n: S.notes[id] }; delete S.notes[id]; } }
+    else if (text) { addNote(tid, key, text); undo = null; }
+    else if (f.classList.contains("nb-add")) return;
+    ta.value = ""; if (f.classList.contains("nb-add")) ta.style.height = "";
+    noteEdit = null; save(); refreshAll();
+    if (bar) { var nbar = view.querySelector('.lb[data-t="' + q(tid) + '"][data-key="' + q(key) + '"] .lb-add'); if (nbar) nbar.focus(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    var el = e.target, inNote = el.tagName === "TEXTAREA" && (el.id === "nbNew" || (el.closest && el.closest(".nform")));
+    if (inNote && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); var f = el.closest("form"); if (f.requestSubmit) f.requestSubmit(); else f.querySelector('[type="submit"]').click(); }
+    else if (inNote && e.key === "Escape") { e.stopPropagation(); if (el.id === "nbNew") { if (el.value) el.blur(); else nbShow(false); } else { noteEdit = null; refreshAll(); } }
+    else if (e.key === "Escape" && nbIsOpen() && !document.body.classList.contains("side-open")) nbShow(false);
+  });
 
   function confHistory(t) {
     var log = (S.topics[t.id] || {}).confLog || [];
@@ -338,7 +596,7 @@
   }
   function niceDate(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
 
-  /* Review list: things you flagged, plus topics where the app saw you struggle. */
+  /* Needs another look: topics where the app saw you slip. Labels have their own list above it. */
   function reviewItems() {
     var out = [];
     TOPICS.forEach(function (t) {
@@ -347,27 +605,23 @@
       Object.keys(s.check || {}).forEach(function (k) { if (!s.check[k].ok) missed++; });
       Object.keys(s.asks || {}).forEach(function (k) { if (!s.asks[k].ok) asks++; });
       ["deepen", "practice"].forEach(function (st) { items(t, st).forEach(function (p) { if ((s.hints || {})[p.id] >= 2) hinted.push(p); }); });
-      if (s.flag) why.push("you flagged this topic");
       var cv = confOf(t.id); if (cv && cv <= 2) why.push("you rated it " + confInfo(cv).l);
       if (missed) why.push(missed + " check question" + (missed === 1 ? "" : "s") + " missed");
       if (asks >= 2) why.push(asks + " lesson questions missed");
       if (hinted.length) why.push(hinted.length + " problem" + (hinted.length === 1 ? "" : "s") + " needed two or more hints");
-      var flagged = topicMarks(t);
-      if (why.length || flagged.length) out.push({ t: t, why: why, flagged: flagged, weight: (s.flag ? 3 : 0) + (cv && cv <= 2 ? (3 - cv) * 2 : 0) + missed * 2 + asks + hinted.length * 2 + flagged.length * 2, link: missed ? "/check" : "" });
+      if (why.length) out.push({ t: t, why: why, weight: (cv && cv <= 2 ? (3 - cv) * 2 : 0) + missed * 2 + asks + hinted.length * 2, link: missed ? "/check" : "" });
     });
     out.sort(function (a, b) { return b.weight - a.weight; });
     return out;
   }
   function reviewHTML() {
-    var list = reviewItems(), h = '<section class="review"><h2>Review list<small>What you flagged, and where you slipped</small></h2>';
-    if (!list.length) {
-      if (S.noReviewExample) return h + '<p class="muted">Nothing here yet. Flag a topic or any page with an emoji, or miss a check question, and it shows up here.</p></section>';
-      return h + '<ul class="rlist"><li class="example"><span><strong>Example: Induction</strong><small>2 check questions missed · 1 problem needed two or more hints</small><small>Flagged problem: Tiling with trominoes</small></span><button type="button" class="linkbtn" data-act="hideexample">Remove example</button></li></ul><p class="muted" style="font-size:14px">This is what an entry looks like. Real ones appear when you flag something or miss questions.</p></section>';
-    }
-    return h + '<ul class="rlist">' + list.map(function (r) {
-      return '<li><span><a href="#/t/' + r.t.id + r.link + '"><strong>' + esc(r.t.title) + "</strong></a>" + (r.why.length ? "<small>" + esc(cap(r.why.join(" · "))) + "</small>" : "") +
-        r.flagged.map(function (f) { return '<small class="rmark"><span aria-hidden="true">' + f.m.e + '</span> <a href="' + f.href + '">' + esc(f.where) + "</a> \u00B7 " + esc(markLabel(f.m.e)) + (f.m.n ? ": <i>" + esc(f.m.n) + "</i>" : "") + "</small>"; }).join("") + '</span><span class="meta">' + ((S.topics[r.t.id] || {}).confident ? "marked confident" : leftText(leftMine(r.t))) + "</span></li>";
-    }).join("") + "</ul></section>";
+    var list = reviewItems();
+    var h = '<div class="folds">' + labelsPanel() + '<details class="fold" data-fold="revOpen"' + (S.revOpen ? " open" : "") + '><summary><h2>Needs another look</h2><span class="cnt">' + list.length + '</span><span class="fold-sum">missed questions, hints, low ratings</span></summary><div class="fold-body">';
+    if (!list.length) h += '<p class="muted small">Nothing yet. A topic shows up here when you miss check questions, need two or more hints on a problem, or rate yourself Lost or Shaky.</p>';
+    else h += '<ul class="lrows">' + list.map(function (r) {
+      return '<li class="lrow"><span class="lr-main"><a href="#/t/' + r.t.id + r.link + '">' + esc(r.t.title) + "</a><small>" + esc(cap(r.why.join(" \u00B7 "))) + '</small></span><span class="meta">' + ((S.topics[r.t.id] || {}).confident ? "marked confident" : leftText(leftMine(r.t))) + "</span></li>";
+    }).join("") + "</ul>";
+    return h + "</div></details></div>";
   }
   function sumMin(list) { return list.reduce(function (a, t) { return a + topicMin(t); }, 0); }
   function dur(m) {
@@ -410,7 +664,9 @@
     }).join("") + "</ul>";
   }
   function crumb(t, stage) {
-    return '<p class="crumb"><a href="#/">Course map</a> / <a href="#/t/' + t.id + '">' + esc(t.title) + "</a>" + (stage ? " / " + NAMES[stage] : "") + "</p>";
+    var i = TOPICS.indexOf(t), pv = i > 0 ? TOPICS[i - 1] : null, nx = nextTopic(t);
+    return '<p class="crumb"><span><a href="#/">Course map</a> / <a href="#/t/' + t.id + '">' + esc(t.title) + "</a>" + (stage ? " / " + NAMES[stage] : "") + '</span><span class="crumb-nav">' +
+      (pv ? '<a href="#/t/' + pv.id + '" title="' + esc(pv.title) + '"><span aria-hidden="true">\u2039</span> Previous topic</a>' : "") + (nx ? '<a href="#/t/' + nx.id + '" title="' + esc(nx.title) + '">Next topic <span aria-hidden="true">\u203A</span></a>' : "") + "</span></p>";
   }
 
   /* A quiet line of links to the official lecture materials. They open in a new tab. */
@@ -481,24 +737,39 @@
   function confCount(u) { var n = u.topics.filter(function (t) { return (S.topics[t.id] || {}).confident; }).length; return n + " of " + u.topics.length + " confident"; }
 
   /* ---------- left sidebar: every unit and topic, and the stages of the topic you are on ---------- */
-  var side = document.getElementById("side");
+  var side = document.getElementById("side"), sideNav = null, sdq = "";
+  if (side) {
+    side.innerHTML = '<div class="sd-find"><input type="search" id="sdQ" placeholder="Jump to a topic" aria-label="Jump to a topic" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd></div><div id="sideNav"></div>';
+    sideNav = document.getElementById("sideNav");
+    var sdInput = document.getElementById("sdQ");
+    sdInput.addEventListener("input", function () { sdq = sdInput.value.trim().toLowerCase(); renderSide(); });
+    sdInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { var first = sideNav.querySelector(".sd-hits a"); if (first) { e.preventDefault(); location.hash = first.getAttribute("href"); sdInput.value = ""; sdq = ""; renderSide(); sideOpen(false); sdInput.blur(); } }
+      else if (e.key === "Escape") { e.stopPropagation(); if (sdInput.value) { sdInput.value = ""; sdq = ""; renderSide(); } else sdInput.blur(); }
+    });
+  }
   function renderSide() {
     if (!side) return;
     var r = route(), here = r[0] === "t" ? r[1] : "", stage = r[2] || "", hu = here ? unitOfTopic(here) : -1, so = S.sideOpen || {};
     var h = '<nav aria-label="Course contents"><ul class="sd-top"><li><a href="#/"' + (!r.length ? ' aria-current="page"' : "") + '>Course map</a></li><li><a href="#/progress"' + (r[0] === "progress" ? ' aria-current="page"' : "") + ">Progress</a></li></ul>";
+    if (sdq) {
+      var hits = TOPICS.filter(function (t) { return (t.title + " " + (t.unit || "")).toLowerCase().indexOf(sdq) >= 0; });
+      sideNav.innerHTML = h + (hits.length ? '<ul class="sd-hits">' + hits.map(function (t) { return '<li><a href="#/t/' + t.id + '"><span class="sd-tt">' + esc(t.title) + '<small>' + esc(t.unit || "") + "</small></span></a></li>"; }).join("") + "</ul>" : '<p class="muted small" style="padding:8px 10px">No topic matches.</p>') + "</nav>";
+      return;
+    }
     C.units.forEach(function (u, ui) {
       var open = ui in so ? !!so[ui] : (hu >= 0 ? ui === hu : ui === currentUnit());
       if (ui === hu && !(ui in so)) open = true;
       h += '<details class="sd-unit" data-sui="' + ui + '"' + (open ? " open" : "") + '><summary><span class="sd-n">' + (ui + 1) + '</span><span class="sd-t">' + esc(u.title) + '<small class="sd-ut">' + (sumMine(u.topics) < 1 ? "all done" : shortMin(sumMine(u.topics)) + " left") + "</small></span><small>" + u.topics.filter(function (t) { return (S.topics[t.id] || {}).confident; }).length + "/" + u.topics.length + "</small></summary><ul>" +
         u.topics.map(function (t) {
           var cv = confOf(t.id), on = t.id === here, mark = cv ? icon(cv) : '<span class="sd-dot' + (started(t) ? " started" : "") + '" aria-hidden="true"></span>';
-          var x = '<li><a href="#/t/' + t.id + '"' + (on && !stage ? ' aria-current="page"' : on ? ' aria-current="true"' : "") + ">" + mark + '<span class="sd-tt">' + esc(t.title) + "</span>" + '<span class="sd-min">' + (leftMine(t) < 1 ? "\u2713" : shortMin(leftMine(t))) + "</span>" + ((S.topics[t.id] || {}).flag || topicMarks(t).length ? '<span class="sd-flag" aria-label="flagged">' + FLAG + "</span>" : "") + "</a>";
+          var x = '<li><a href="#/t/' + t.id + '"' + (on && !stage ? ' aria-current="page"' : on ? ' aria-current="true"' : "") + ">" + mark + '<span class="sd-tt">' + esc(t.title) + "</span>" + '<span class="sd-min">' + (leftMine(t) < 1 ? "\u2713" : shortMin(leftMine(t))) + "</span>" + (topicMarks(t).length ? '<span class="sd-lab" title="Labeled items">' + topicMarks(t).length + "</span>" : "") + "</a>";
           if (on) x += '<ul class="sd-stages">' + STAGES.filter(function (st) { return has(t, st); }).map(function (st) { return '<li><a href="#/t/' + t.id + "/" + st + '"' + (st === stage ? ' aria-current="page"' : "") + ">" + NAMES[st] + (stageDone(t, st) ? ' <span class="sd-ok" aria-label="done">\u2713</span>' : st === "practice" ? "" : '<span class="sd-min">' + shortMin(Math.max(1, stageLeft(t, st))) + "</span>") + "</a></li>"; }).join("") + "</ul>";
           return x + "</li>";
         }).join("") + "</ul></details>";
     });
     var keep = side.scrollTop;
-    side.innerHTML = h + "</nav>";
+    sideNav.innerHTML = h + "</nav>";
     side.scrollTop = keep;
     var a = side.querySelector('a[aria-current="page"], a[aria-current="true"]');
     if (a && (a.offsetTop < side.scrollTop || a.offsetTop > side.scrollTop + side.clientHeight - 40)) side.scrollTop = a.offsetTop - side.clientHeight / 3;
@@ -508,15 +779,16 @@
     var d = e.target; if (!d || d.tagName !== "DETAILS") return;
     if (d.classList.contains("why") && e.isTrusted) { S.whyOpen = d.open; saveSoon(); }
     if (d.hasAttribute("data-ui")) { S.unitOpen = S.unitOpen || {}; S.unitOpen[d.getAttribute("data-ui")] = d.open; saveSoon(); }
+    if (d.hasAttribute("data-fold")) { S[d.getAttribute("data-fold")] = d.open; saveSoon(); }
     if (d.hasAttribute("data-sui")) { S.sideOpen = S.sideOpen || {}; S.sideOpen[d.getAttribute("data-sui")] = d.open; saveSoon(); }
   }, true);
   /* Phones and narrow windows: the sidebar slides in from the left. */
-  function sideOpen(v) { document.body.classList.toggle("side-open", v); var b = document.getElementById("sideBtn"); if (b) b.setAttribute("aria-expanded", v); if (v && side) { var f = side.querySelector("a"); if (f) f.focus(); } }
+  function sideOpen(v) { document.body.classList.toggle("side-open", v); var b = document.getElementById("sideBtn"); if (b) b.setAttribute("aria-expanded", v); if (v && side) { var f = side.querySelector("#sideNav a"); if (f) f.focus(); } }
   (function () {
     var b = document.getElementById("sideBtn"), scrim = document.getElementById("sideScrim");
     if (b) b.addEventListener("click", function () { sideOpen(!document.body.classList.contains("side-open")); });
     if (scrim) scrim.addEventListener("click", function () { sideOpen(false); });
-    if (side) side.addEventListener("click", function (e) { if (e.target.closest("a")) sideOpen(false); });
+    if (side) side.addEventListener("click", function (e) { if (e.target.closest("a")) { sideOpen(false); if (sdq) { sdq = ""; document.getElementById("sdQ").value = ""; renderSide(); } } });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("side-open")) { sideOpen(false); if (b) b.focus(); } });
     var bar = document.querySelector(".appbar");
     function barH() { if (bar) document.documentElement.style.setProperty("--barh", bar.offsetHeight + "px"); }
@@ -553,7 +825,7 @@
         else if (started(t)) chips += '<span class="chip go">In progress</span>';
         if ((t.testOut || []).indexOf(lv) >= 0 && !s.confident) chips += '<span class="chip info">Optional at your level</span>';
         chips += '<span class="chip">' + (has(t, "learn") ? (has(t, "practice") ? "Lesson and practice" : "Lesson ready") : has(t, "practice") ? "Practice only" : "Coming soon") + "</span>";
-        return '<li><a class="topic" href="#/t/' + t.id + '"><span class="dot ' + dot + '" aria-hidden="true"></span><span class="txt"><h3>' + esc(t.title) + "</h3><p>" + esc(t.blurb) + '</p><p class="meta">' + (t.lecture ? "Lecture " + t.lecture + (t.note && t.note !== "slides" ? " · Note " + esc(t.note) : "") + (t.quiz ? " · " + esc(t.quiz) : "") + " · " : "") + dur(topicMin(t)) + (started(t) ? " · " + leftText(leftMine(t)) : "") + (allSpent(t) >= 1 ? " · " + Math.round(allSpent(t)) + " min spent" : "") + '</p></span><span class="chips">' + (s.flag ? '<span class="chip flag">Flagged</span>' : "") + chips + "</span></a></li>";
+        return '<li><a class="topic" href="#/t/' + t.id + '"><span class="dot ' + dot + '" aria-hidden="true"></span><span class="txt"><h3>' + esc(t.title) + "</h3><p>" + esc(t.blurb) + '</p><p class="meta">' + (t.lecture ? "Lecture " + t.lecture + (t.note && t.note !== "slides" ? " · Note " + esc(t.note) : "") + (t.quiz ? " · " + esc(t.quiz) : "") + " · " : "") + dur(topicMin(t)) + (started(t) ? " · " + leftText(leftMine(t)) : "") + (allSpent(t) >= 1 ? " · " + Math.round(allSpent(t)) + " min spent" : "") + '</p></span><span class="chips">' + '<span class="tl" data-tid="' + t.id + '">' + topicDots(t) + "</span>" + chips + "</span></a></li>";
       }).join("") + "</ul></details>";
     });
     view.innerHTML = h;
@@ -683,7 +955,7 @@
       h += '<li class="stage' + (done ? " done" : "") + '"><div><h2>' + NAMES[st] + (ok ? (st === "practice" ? '<span class="tleft">' + shortMin(stageMin(t, st)) + " per problem</span>" : leftChip(stageLeft(t, st))) : "") + "</h2><p>" + esc(desc[st]) + '</p></div><div class="act">' +
         (ok ? '<a class="btn small' + (st === suggested ? " primary" : "") + '" href="#/t/' + t.id + "/" + st + '">' + label + "</a>" : '<span class="chip">Coming soon</span>') + "</div></li>";
     });
-    h += "</ol>" + confBar(t, "topic") + confHistory(t) + '<div class="finish">' +
+    h += "</ol>" + confBar(t, "topic") + confHistory(t) + labelBar(t.id, "topic", 1, "Label this topic") + '<div class="finish">' +
       (nx ? '<a class="btn small" href="#/t/' + nx.id + '">Next topic: ' + esc(nx.title) + "</a>" : "") + "</div>";
     view.innerHTML = h;
   }
@@ -768,7 +1040,7 @@
     if (st.basics && lv === "first") h += '<p class="note"><b>Notation.</b> ' + esc(st.basics) + "</p>";
     if (st.tip && lv !== "review") h += '<p class="note"><b>Exam tip.</b> ' + esc(st.tip) + "</p>";
     if (st.ask) h += '<div class="ask">' + questionHTML(st.ask, a, "ask", i) + "</div>";
-    h += markHTML(t.id, "learn:" + i, "step");
+    h += labelBar(t.id, "learn:" + i, 1);
     h += '</div><div class="controls"><span class="count">Step ' + (i + 1) + " of " + n + (stageLeft(t, "learn") >= 1 ? " \u00B7 " + shortMin(stageLeft(t, "learn")) + " left" : "") + "</span>" +
       (canSpeak ? '<span class="narctl" role="group" aria-label="Read aloud player"><button class="btn small quiet nbtn" type="button" data-act="nprev" title="Back a sentence"><span aria-hidden="true">⏮</span><span class="sr">Back a sentence</span></button>' +
           '<button class="btn small" type="button" id="nplay" data-act="nplay"></button>' +
@@ -790,7 +1062,7 @@
     var answered = Object.keys(s.check).length, right = qs.filter(function (q, i) { return s.check[i] && s.check[i].ok; }).length;
     var h = crumb(t, "check") + tabs(t, "check") + timeStrip(t, "check") + confBar(t, "the check") + "<h1>Check</h1><p class=\"lede\" style=\"margin-bottom:24px\">Answer each one, then read the explanation. Nothing here is graded.</p>";
     qs.forEach(function (q, i) {
-      h += '<div class="qcard" id="q' + (i + 1) + '"><p class="num">Question ' + (i + 1) + " of " + qs.length + "</p>" + (q.board ? codeHTML(q.board) : "") + questionHTML(q, s.check[i], "check", i) + markHTML(t.id, "check:" + i, "question") + "</div>";
+      h += '<div class="qcard" id="q' + (i + 1) + '"><p class="num">Question ' + (i + 1) + " of " + qs.length + "</p>" + (q.board ? codeHTML(q.board) : "") + questionHTML(q, s.check[i], "check", i) + labelBar(t.id, "check:" + i) + "</div>";
     });
     h += '<div class="score"><strong>' + (answered < qs.length ? answered + " of " + qs.length + " answered" : right + " of " + qs.length + " correct") + '</strong><div class="row">' +
       (answered ? '<button class="btn small quiet" type="button" data-act="recheck">Try again</button>' : "") +
@@ -810,14 +1082,14 @@
       : "Problems from the official discussions and homework. Open the problem, solve it on paper, then check the official solutions. Do as many as you need, then mark the topic confident.";
     var h = crumb(t, stage) + tabs(t, stage) + timeStrip(t, stage) + confBar(t, stage === "deepen" ? "deepen" : "practice") + "<h1>" + NAMES[stage] + '</h1><p class="lede" style="margin-bottom:24px">' + intro + '</p><div class="work"><ul class="plist" aria-label="Problems">' +
       list.map(function (x, i) {
-        return '<li><a href="#/t/' + t.id + "/" + stage + "/" + x.id + '"' + (x === p ? ' aria-current="true"' : "") + '><span class="tick' + (s.solved[x.id] ? " yes" : "") + '" aria-hidden="true"></span>' + (i + 1) + ". " + esc(x.title) + '<span class="pmark" aria-hidden="true">' + ((getMark(t.id, "p:" + x.id) || {}).e || "") + "</span>" + (s.solved[x.id] ? "" : '<span class="pmin">' + shortMin(stage === "deepen" ? stageMin(t, "deepen") / list.length * factors().deepen : PACE.perPracticeProblem) + "</span>") + (s.solved[x.id] ? '<span class="muted"> (solved)</span>' : "") + "</a></li>";
+        return '<li><a href="#/t/' + t.id + "/" + stage + "/" + x.id + '"' + (x === p ? ' aria-current="true"' : "") + '><span class="tick' + (s.solved[x.id] ? " yes" : "") + '" aria-hidden="true"></span>' + (i + 1) + ". " + esc(x.title) + '<span class="pmark" data-pid="' + esc(x.id) + '">' + dots(labsOf(t.id, "p:" + x.id)) + "</span>" + (s.solved[x.id] ? "" : '<span class="pmin">' + shortMin(stage === "deepen" ? stageMin(t, "deepen") / list.length * factors().deepen : PACE.perPracticeProblem) + "</span>") + (s.solved[x.id] ? '<span class="muted"> (solved)</span>' : "") + "</a></li>";
       }).join("") + '</ul><div class="prob"><h2>' + esc(p.title) + '</h2><p class="src">' + esc(p.source || "") + "</p>";
     if (stage === "practice") {
       h += '<p>This one is in ' + esc(p.source) + '. It opens in a new tab.</p><div class="row" style="margin:14px 0">' +
         '<a class="btn small primary" href="' + esc(p.pdf) + '" target="_blank" rel="noopener">Open the problem<span class="sr"> (opens in a new tab)</span></a>' +
         (p.sol ? '<a class="btn small" href="' + esc(p.sol) + '" target="_blank" rel="noopener">Official solutions<span class="sr"> (opens in a new tab)</span></a>' : '<span class="chip">Solutions not posted yet</span>') + "</div>" +
         '<label class="worklabel" for="editor">Your work (saved in this browser)</label><textarea class="editor mathwork" id="editor" spellcheck="false" aria-label="Your work">' + esc(S.code[p.id] || "") + "</textarea>" +
-        '<div class="row" style="margin-top:12px"><button class="btn small primary" type="button" data-act="selfsolve">I solved it</button></div>' + markHTML(t.id, "p:" + p.id, "problem") +
+        '<div class="row" style="margin-top:12px"><button class="btn small primary" type="button" data-act="selfsolve">I solved it</button></div>' + labelBar(t.id, "p:" + p.id, 1) +
         '<div class="result" id="result" aria-live="polite">' + (s.solved[p.id] ? solvedHTML() : "") + "</div></div></div>";
       view.innerHTML = h; return;
     }
@@ -826,7 +1098,7 @@
       (p.answer != null ? '<form class="typed final" data-act="final"><label for="finalIn">' + esc(p.answerLabel || "Final answer") + '</label><input id="finalIn" autocomplete="off" spellcheck="false" value="' + esc((s.finals || {})[p.id] || "") + '"><button class="btn small" type="submit">Check answer</button></form><p class="fb" id="finalFb" aria-live="polite"></p>' : "") +
       '<div class="row" style="margin-top:12px"><button class="btn small primary" type="button" data-act="reveal">Compare with the solution</button>' +
       (p.hints ? '<button class="btn small quiet" type="button" data-act="hint">Hint</button>' : "") +
-      '' + (s.solved[p.id] || s.hints[p.id] || (s.finals || {})[p.id] || S.code[p.id] ? '<button class="btn small quiet" type="button" data-act="resetp">Start over</button>' : "") + '</div>' + markHTML(t.id, "p:" + p.id, "problem") + '<div id="hints">' + hintsHTML(p, s) + '</div><div class="result" id="result" aria-live="polite">' +
+      '' + (s.solved[p.id] || s.hints[p.id] || (s.finals || {})[p.id] || S.code[p.id] ? '<button class="btn small quiet" type="button" data-act="resetp">Start over</button>' : "") + '</div>' + labelBar(t.id, "p:" + p.id, 1) + '<div id="hints">' + hintsHTML(p, s) + '</div><div class="result" id="result" aria-live="polite">' +
       (s.solved[p.id] ? solvedHTML() : "") + "</div></div></div>";
     view.innerHTML = h;
   }
@@ -858,7 +1130,7 @@
   function render(keepScroll) {
     hush();
     var r = route(), t = r[0] === "t" ? topicById(r[1]) : null, stage = r[2];
-    cur = null; markOpen = null;
+    cur = null; noteEdit = null;
     if (t && stage === "learn" && /^\d+$/.test(r[3] || "") && has(t, "learn")) { T(t.id).step = Math.min(Math.max(0, +r[3] - 1), L[t.id].steps.length - 1); save(); try { history.replaceState(null, "", "#/t/" + t.id + "/learn"); } catch (e) {} r = route(); }
     if (r[0] === "progress") renderProgress();
     else if (!t) renderMap();
@@ -867,7 +1139,7 @@
     else if ((stage === "deepen" || stage === "practice") && has(t, stage)) renderWork(t, stage, r[3]);
     else renderTopic(t);
     if (t) { S.last = "#/" + r.join("/"); save(); }
-    progress(); renderSide();
+    progress(); renderSide(); nbRefresh();
     document.title = (t ? t.title + " · " : r[0] === "progress" ? "Progress · " : "") + "CS 70 · Saba Feilizadeh";
     if (!keepScroll) { window.scrollTo(0, 0); try { view.focus({ preventScroll: true }); } catch (e) {} }
     var qa = t && stage === "check" && /^\d+$/.test(r[3] || "") && document.getElementById("q" + r[3]); if (qa) qa.scrollIntoView({ block: "start" });
@@ -902,7 +1174,6 @@
     if (sn && !String(window.getSelection && window.getSelection()).trim()) { speakFrom(Array.prototype.indexOf.call(sn.parentNode.querySelectorAll(".sent"), sn)); return; }
     var el = e.target.closest("[data-act]"); if (!el || el.tagName === "FORM") return;
     var act = el.getAttribute("data-act"), r = route(), t = topicById(r[1]);
-    if (markClick(act, el)) return;
     if (act === "pick") answer(el.getAttribute("data-ctx"), +el.getAttribute("data-n"), +el.getAttribute("data-i"));
     else if (act === "giveup") answer(el.getAttribute("data-ctx"), +el.getAttribute("data-n"), null, true);
     else if (act === "next") stepBy(1);
@@ -935,7 +1206,6 @@
     else if (act === "hint" && cur) { var s = T(cur.t.id); s.hints[cur.p.id] = Math.min((s.hints[cur.p.id] || 0) + 1, cur.p.hints.length); save(); document.getElementById("hints").innerHTML = hintsHTML(cur.p, s); }
     else if (act === "confidentbtn" && cur) { setConf(cur.t, 4, cur.stage); refreshConf(cur.t); document.getElementById("result").innerHTML = solvedHTML(); }
     else if (act === "conf" && t) { setConf(t, +el.getAttribute("data-v"), (el.closest(".confbar") || el).getAttribute("data-where")); refreshConf(t); }
-    else if (act === "flagt" && t) { var fts = T(t.id); fts.flag = !fts.flag; save(); refreshConf(t); }
     else if (act === "nprev") narStep(-1);
     else if (act === "nnext") narStep(1);
     else if (act === "nplay") narToggle();
@@ -943,7 +1213,6 @@
   });
   view.addEventListener("change", function (e) {
     var act = e.target.getAttribute && e.target.getAttribute("data-act"), t = topicById(route()[1]);
-    if (act === "flagtopic" && t) { T(t.id).flag = e.target.checked; save(); }
     if (act === "confident" && t) { T(t.id).confident = e.target.checked; save(); render(true); }
     if (act === "narrate") { S.narrate = e.target.checked; save(); if (S.narrate && !NAR.playing && t && route()[2] === "learn") speakFrom(NAR.done ? 0 : NAR.i, NAR.done ? 0 : NAR.ch); }
   });
@@ -963,11 +1232,6 @@
   });
   view.addEventListener("input", function (e) {
     if (e.target.id === "editor" && cur) { S.code[cur.p.id] = e.target.value; saveSoon(); }
-    if (e.target.getAttribute("data-act") === "marknote") markNote(e.target);
-  });
-  view.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && e.target.getAttribute && e.target.getAttribute("data-act") === "marknote") { e.preventDefault(); markOpen = null; save(); redrawMark(e.target.closest(".mark"), ".markbtn"); }
-    else if (e.key === "Escape" && e.target.closest && e.target.closest(".markpanel")) { e.stopPropagation(); markOpen = null; save(); redrawMark(e.target.closest(".mark"), ".markbtn"); }
   });
   view.addEventListener("keydown", function (e) {
     if (e.target.id === "editor" && e.key === "Escape") { e.target.blur(); view.focus({ preventScroll: true }); } // lets keyboard users leave the box
@@ -980,6 +1244,10 @@
       if (e.key === ",") { narStep(-1); return; }
       if (e.key === ".") { narStep(1); return; }
     }
+    /* n opens the notebook, / jumps to a topic, the number keys label what is on screen (0 is the tenth) */
+    if (e.key === "n" || e.key === "N") { e.preventDefault(); nbTab = "notes"; nbShow(true, true); return; }
+    if (e.key === "/") { var sq = document.getElementById("sdQ"); if (sq) { e.preventDefault(); if (window.innerWidth < 1180) sideOpen(true); sq.focus(); } return; }
+    if (/^[0-9]$/.test(e.key) && (+e.key + 9) % 10 < LABELS.length) { var hb = view.querySelector(".lb[data-hot]"); if (hb) { toggleLab(hb.getAttribute("data-t"), hb.getAttribute("data-key"), LABELS[(+e.key + 9) % 10].id); refreshAll(); } return; }
     if (e.key === "ArrowRight") stepBy(1);
     if (e.key === "ArrowLeft") stepBy(-1);
   });
