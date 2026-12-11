@@ -612,7 +612,7 @@ details.unit > summary h2 small,details.unit .uconf{font-size:12px}
 .lc{display:inline-flex; align-items:center; gap:6px; padding:4px 9px 4px 7px; border:1px solid transparent; border-radius:999px; background:transparent; color:var(--muted); font:500 12.5px/1.2 var(--body); cursor:pointer; white-space:nowrap}
 .lc i{flex:none; width:8px; height:8px; border-radius:50%; border:1.5px solid var(--c)}
 .lc:hover{color:var(--ink); background:color-mix(in srgb,var(--c) 10%,transparent)}
-.lc[aria-pressed="true"]{color:var(--ink); font-weight:600; background:color-mix(in srgb,var(--c) 15%,transparent); border-color:color-mix(in srgb,var(--c) 42%,transparent)}
+.lc[aria-pressed="true"]{color:var(--ink); background:color-mix(in srgb,var(--c) 15%,transparent); border-color:color-mix(in srgb,var(--c) 42%,transparent)}
 .lc[aria-pressed="true"] i{background:var(--c)}
 .lc b{font:500 11px/1 var(--mono); color:var(--muted); margin-left:1px}
 .ld{display:inline-block; flex:none; width:7px; height:7px; border-radius:50%; background:var(--c); margin-left:3px}

@@ -171,11 +171,16 @@
     }
     return h + "</div>";
   }
+  /* Update a label row in place: flip the chips that changed, and rebuild the notes under it only
+     when they changed. Nothing is replaced that did not change, so the page and the keyboard stay put. */
   function redrawBar(box) {
-    var ta = box.querySelector("textarea"), val = ta ? ta.value : null, d = document.createElement("div");
-    d.innerHTML = labelBar(box.getAttribute("data-t"), box.getAttribute("data-key"), box.hasAttribute("data-hot"), box.getAttribute("data-lead") || "");
-    var nb2 = d.firstChild; box.parentNode.replaceChild(nb2, box);
-    var nt = nb2.querySelector("textarea"); if (nt && val != null) { nt.value = val; grow(nt); }
+    var tid = box.getAttribute("data-t"), key = box.getAttribute("data-key"), on = labsOf(tid, key), d = document.createElement("div");
+    [].forEach.call(box.querySelectorAll('.lb-chips [data-act="lab"]'), function (c) { var v = String(on.indexOf(c.getAttribute("data-l")) >= 0); if (c.getAttribute("aria-pressed") !== v) c.setAttribute("aria-pressed", v); });
+    d.innerHTML = labelBar(tid, key, box.hasAttribute("data-hot"), box.getAttribute("data-lead") || "");
+    var fresh = d.firstChild.querySelector(".lb-notes"), old = box.querySelector(".lb-notes"), ta = old && old.querySelector("textarea"), val = ta ? ta.value : null;
+    if ((old ? old.outerHTML : "") === (fresh ? fresh.outerHTML : "") && !(ta && noteEdit == null)) return;
+    if (old && fresh) box.replaceChild(fresh, old); else if (fresh) box.appendChild(fresh); else if (old) box.removeChild(old);
+    var nt = fresh && fresh.querySelector("textarea"); if (nt && val != null) { nt.value = val; grow(nt); }
   }
   function grow(ta) { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, Math.round(window.innerHeight * 0.4)) + "px"; }
 
