@@ -716,3 +716,15 @@ body.nb-open .nb{transform:none; visibility:visible}
   .crumb-nav{display:none}
 }
 @media (prefers-reduced-motion:reduce){ .nb, details.fold > summary::before{transition:none} }
+
+/* ---- percent done per topic ---- */
+.topic .dot.started,.sd-dot.started{background:conic-gradient(var(--saffron) var(--p,50%), transparent 0)}
+.pct{display:inline-flex; align-items:center; gap:7px; font:600 12px/1 var(--mono); color:var(--ink); white-space:nowrap}
+.pbar{display:block; width:44px; height:4px; border-radius:99px; background:var(--line); overflow:hidden}
+.pbar i{display:block; height:100%; border-radius:99px; background:var(--saffron)}
+.pct.full .pbar i{background:var(--ok)}
+.pct.zero b{color:var(--muted); font-weight:500}
+.navside .sd-pct{flex:none; margin-left:auto; font:600 11px/1 var(--mono); color:var(--saffron-ink)}
+.navside .sd-pct.zero{color:var(--muted); font-weight:500; opacity:.7}
+.navside .sd-pct + .sd-min{margin-left:0; min-width:44px; text-align:right}
+.stage h2 .tleft + .tleft{margin-left:6px}

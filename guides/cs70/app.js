@@ -482,6 +482,18 @@
     if (!L[t.id]) return topicMin(t) * F.all;
     var p = leftParts(t); return p.learn * F.learn + p.check * F.check + p.deepen * F.deepen;
   }
+  /* How much of a topic is finished, as a percent of its estimated time: lesson steps reached,
+     check questions answered, exam-style problems solved. Practice is extra and not counted. */
+  function stagePct(t, st) {
+    var n = items(t, st).length, s = S.topics[t.id] || {};
+    if (!n) return 0;
+    if (st === "learn") return s.lessonDone ? 100 : Math.round(100 * Math.min(n, s.step || 0) / n);
+    if (st === "check") return Math.round(100 * Math.min(n, Object.keys(s.check || {}).length) / n);
+    return Math.round(100 * items(t, st).filter(function (q) { return (s.solved || {})[q.id]; }).length / n);
+  }
+  function topicPct(t) { var tot = topicMin(t); return L[t.id] && tot ? Math.max(0, Math.min(100, Math.round(100 * (1 - leftMin(t, true) / tot)))) : 0; }
+  function listPct(list) { var tot = 0, left = 0; list.forEach(function (t) { if (L[t.id]) { tot += topicMin(t); left += leftMin(t, true); } }); return tot ? Math.max(0, Math.min(100, Math.round(100 * (1 - left / tot)))) : 0; }
+  function pctChip(p) { return '<span class="pct' + (p >= 100 ? " full" : p ? "" : " zero") + '" title="Lesson, check and exam-style problems finished"><span class="pbar"><i style="width:' + p + '%"></i></span><b>' + p + "%</b></span>"; }
   function sumMine(list) { return list.reduce(function (a, t) { return a + leftMine(t); }, 0); }
   function sumLeft(list) { return list.reduce(function (a, t) { return a + leftMin(t); }, 0); }
   /* Time left for one stage at your own pace, and short forms for tight spaces. */
@@ -762,9 +774,9 @@
       if (ui === hu && !(ui in so)) open = true;
       h += '<details class="sd-unit" data-sui="' + ui + '"' + (open ? " open" : "") + '><summary><span class="sd-n">' + (ui + 1) + '</span><span class="sd-t">' + esc(u.title) + '<small class="sd-ut">' + (sumMine(u.topics) < 1 ? "all done" : shortMin(sumMine(u.topics)) + " left") + "</small></span><small>" + u.topics.filter(function (t) { return (S.topics[t.id] || {}).confident; }).length + "/" + u.topics.length + "</small></summary><ul>" +
         u.topics.map(function (t) {
-          var cv = confOf(t.id), on = t.id === here, mark = cv ? icon(cv) : '<span class="sd-dot' + (started(t) ? " started" : "") + '" aria-hidden="true"></span>';
-          var x = '<li><a href="#/t/' + t.id + '"' + (on && !stage ? ' aria-current="page"' : on ? ' aria-current="true"' : "") + ">" + mark + '<span class="sd-tt">' + esc(t.title) + "</span>" + '<span class="sd-min">' + (leftMine(t) < 1 ? "\u2713" : shortMin(leftMine(t))) + "</span>" + (topicMarks(t).length ? '<span class="sd-lab" title="Labeled items">' + topicMarks(t).length + "</span>" : "") + "</a>";
-          if (on) x += '<ul class="sd-stages">' + STAGES.filter(function (st) { return has(t, st); }).map(function (st) { return '<li><a href="#/t/' + t.id + "/" + st + '"' + (st === stage ? ' aria-current="page"' : "") + ">" + NAMES[st] + (stageDone(t, st) ? ' <span class="sd-ok" aria-label="done">\u2713</span>' : st === "practice" ? "" : '<span class="sd-min">' + shortMin(Math.max(1, stageLeft(t, st))) + "</span>") + "</a></li>"; }).join("") + "</ul>";
+          var cv = confOf(t.id), on = t.id === here, tp = topicPct(t), mark = cv ? icon(cv) : '<span class="sd-dot' + (started(t) ? " started" : "") + '" style="--p:' + tp + '%" aria-hidden="true"></span>';
+          var x = '<li><a href="#/t/' + t.id + '"' + (on && !stage ? ' aria-current="page"' : on ? ' aria-current="true"' : "") + ">" + mark + '<span class="sd-tt">' + esc(t.title) + "</span>" + (L[t.id] ? '<span class="sd-pct' + (tp ? "" : " zero") + '">' + tp + "%</span>" : "") + '<span class="sd-min">' + (leftMine(t) < 1 ? "\u2713" : shortMin(leftMine(t))) + "</span>" + (topicMarks(t).length ? '<span class="sd-lab" title="Labeled items">' + topicMarks(t).length + "</span>" : "") + "</a>";
+          if (on) x += '<ul class="sd-stages">' + STAGES.filter(function (st) { return has(t, st); }).map(function (st) { return '<li><a href="#/t/' + t.id + "/" + st + '"' + (st === stage ? ' aria-current="page"' : "") + ">" + NAMES[st] + (stageDone(t, st) ? ' <span class="sd-ok" aria-label="done">\u2713</span>' : st === "practice" ? "" : '<span class="sd-min">' + (stagePct(t, st) ? stagePct(t, st) + "% \u00B7 " : "") + shortMin(Math.max(1, stageLeft(t, st))) + "</span>") + "</a></li>"; }).join("") + "</ul>";
           return x + "</li>";
         }).join("") + "</ul></details>";
     });
@@ -818,14 +830,14 @@
       '<div class="unitctl"><button type="button" class="linkbtn" data-act="units" data-x="1">Expand all units</button><button type="button" class="linkbtn" data-act="units" data-x="0">Collapse all</button></div>';
 
     shownUnits().forEach(function (u) { var ui = C.units.indexOf(u);
-      h += '<details class="unit" data-ui="' + ui + '"' + (unitOpen(ui) ? " open" : "") + '><summary><h2>' + esc(u.title) + '<span class="uconf">' + confCount(u) + "</span><small>Unit " + (ui + 1) + (u.exam ? " · for " + esc(u.exam) : "") + " · " + dur(sumMin(u.topics)) + " · " + leftText(sumMine(u.topics)) + (factors().known && sumMine(u.topics) >= 2.5 ? " at your pace" : "") + '</small></h2></summary><ul class="topics">' + u.topics.map(function (t) {
+      h += '<details class="unit" data-ui="' + ui + '"' + (unitOpen(ui) ? " open" : "") + '><summary><h2>' + esc(u.title) + '<span class="uconf">' + confCount(u) + "</span><small>Unit " + (ui + 1) + (u.exam ? " · for " + esc(u.exam) : "") + " · " + listPct(u.topics) + "% done · " + dur(sumMin(u.topics)) + " · " + leftText(sumMine(u.topics)) + (factors().known && sumMine(u.topics) >= 2.5 ? " at your pace" : "") + '</small></h2></summary><ul class="topics">' + u.topics.map(function (t) {
         var s = T(t.id), dot = s.confident ? "done" : started(t) ? "started" : "";
         var chips = "";
         if (confOf(t.id)) chips += confChip(t.id);
         else if (started(t)) chips += '<span class="chip go">In progress</span>';
         if ((t.testOut || []).indexOf(lv) >= 0 && !s.confident) chips += '<span class="chip info">Optional at your level</span>';
         chips += '<span class="chip">' + (has(t, "learn") ? (has(t, "practice") ? "Lesson and practice" : "Lesson ready") : has(t, "practice") ? "Practice only" : "Coming soon") + "</span>";
-        return '<li><a class="topic" href="#/t/' + t.id + '"><span class="dot ' + dot + '" aria-hidden="true"></span><span class="txt"><h3>' + esc(t.title) + "</h3><p>" + esc(t.blurb) + '</p><p class="meta">' + (t.lecture ? "Lecture " + t.lecture + (t.note && t.note !== "slides" ? " · Note " + esc(t.note) : "") + (t.quiz ? " · " + esc(t.quiz) : "") + " · " : "") + dur(topicMin(t)) + (started(t) ? " · " + leftText(leftMine(t)) : "") + (allSpent(t) >= 1 ? " · " + Math.round(allSpent(t)) + " min spent" : "") + '</p></span><span class="chips">' + '<span class="tl" data-tid="' + t.id + '">' + topicDots(t) + "</span>" + chips + "</span></a></li>";
+        return '<li><a class="topic" href="#/t/' + t.id + '"><span class="dot ' + dot + '" style="--p:' + topicPct(t) + '%" aria-hidden="true"></span><span class="txt"><h3>' + esc(t.title) + "</h3><p>" + esc(t.blurb) + '</p><p class="meta">' + (t.lecture ? "Lecture " + t.lecture + (t.note && t.note !== "slides" ? " · Note " + esc(t.note) : "") + (t.quiz ? " · " + esc(t.quiz) : "") + " · " : "") + dur(topicMin(t)) + (started(t) ? " · " + leftText(leftMine(t)) : "") + (allSpent(t) >= 1 ? " · " + Math.round(allSpent(t)) + " min spent" : "") + '</p></span><span class="chips">' + (L[t.id] ? pctChip(topicPct(t)) : "") + '<span class="tl" data-tid="' + t.id + '">' + topicDots(t) + "</span>" + chips + "</span></a></li>";
       }).join("") + "</ul></details>";
     });
     view.innerHTML = h;
@@ -946,13 +958,13 @@
     var first = level() === "review" ? "check" : "learn", suggested = null;
     STAGES.slice(STAGES.indexOf(first)).concat(STAGES).forEach(function (st) { if (!suggested && has(t, st) && !stageDone(t, st)) suggested = st; });
     var h = crumb(t) + '<p class="eyebrow">' + esc(t.unit || "") + "</p><h1>" + esc(t.title) + '</h1><p class="lede">' + esc(t.blurb) + '</p><p class="meta" style="margin-top:14px">' + (t.lecture ? "Lecture " + t.lecture + (t.date ? ", " + esc(t.date) : "") + (t.note && t.note !== "slides" ? " · Note " + esc(t.note) : "") + (t.quiz ? " · tested on " + esc(t.quiz) : "") + " · " : "") +
-      (l ? cap(dur(topicMin(t))) + " for the lesson, check and exam-style problems" + (started(t) ? " · " + leftText(leftMine(t)) : "") + (allSpent(t) >= 1 ? " · you have spent " + Math.round(allSpent(t)) + " min" : "") : "Planned: " + dur(topicMin(t))) + (has(t, "practice") ? " · Practice is extra" : "") + "</p>" + sources(t, "From the course" + (t.lecture ? ", Lecture " + t.lecture : "") + ":") + '<ol class="stages">';
+      (l ? cap(dur(topicMin(t))) + " for the lesson, check and exam-style problems" + " · " + topicPct(t) + "% done" + (started(t) ? " · " + leftText(leftMine(t)) : "") + (allSpent(t) >= 1 ? " · you have spent " + Math.round(allSpent(t)) + " min" : "") : "Planned: " + dur(topicMin(t))) + (has(t, "practice") ? " · Practice is extra" : "") + "</p>" + sources(t, "From the course" + (t.lecture ? ", Lecture " + t.lecture : "") + ":") + '<ol class="stages">';
     STAGES.forEach(function (st) {
       var ok = has(t, st), done = stageDone(t, st), label = "Start";
       if (st === "learn" && ok) label = s.lessonDone ? "Replay" : s.step ? "Continue" : "Start";
       if (st === "check" && ok) label = done ? "Review" : Object.keys(s.check).length ? "Continue" : "Start";
       if ((st === "deepen" || st === "practice") && ok) { var k = solvedCount(t, st); label = k ? "Continue (" + k + " of " + items(t, st).length + " solved)" : "Start"; }
-      h += '<li class="stage' + (done ? " done" : "") + '"><div><h2>' + NAMES[st] + (ok ? (st === "practice" ? '<span class="tleft">' + shortMin(stageMin(t, st)) + " per problem</span>" : leftChip(stageLeft(t, st))) : "") + "</h2><p>" + esc(desc[st]) + '</p></div><div class="act">' +
+      h += '<li class="stage' + (done ? " done" : "") + '"><div><h2>' + NAMES[st] + (ok ? (st === "practice" ? '<span class="tleft">' + shortMin(stageMin(t, st)) + " per problem</span>" : (done ? "" : '<span class="tleft">' + stagePct(t, st) + "% done</span>") + leftChip(stageLeft(t, st))) : "") + "</h2><p>" + esc(desc[st]) + '</p></div><div class="act">' +
         (ok ? '<a class="btn small' + (st === suggested ? " primary" : "") + '" href="#/t/' + t.id + "/" + st + '">' + label + "</a>" : '<span class="chip">Coming soon</span>') + "</div></li>";
     });
     h += "</ol>" + confBar(t, "topic") + confHistory(t) + labelBar(t.id, "topic", 1, "Label this topic") + '<div class="finish">' +
@@ -1148,7 +1160,7 @@
     logProgress(); saveSoon();
     var done = TOPICS.filter(function (t) { return (S.topics[t.id] || {}).confident; }).length;
     var lm = sumLeft(TOPICS);
-    document.getElementById("prog").textContent = done + " of " + TOPICS.length + " topics confident · " + (lm < 2.5 ? "all done" : dur(lm).replace("about ", "") + " left");
+    document.getElementById("prog").textContent = listPct(TOPICS) + "% done · " + done + " of " + TOPICS.length + " topics confident · " + (lm < 2.5 ? "all done" : dur(lm).replace("about ", "") + " left");
     var res = document.getElementById("resume"), onMap = !route().length;
     if (S.last && onMap) { res.hidden = false; res.setAttribute("href", S.last); } else res.hidden = true;
   }
