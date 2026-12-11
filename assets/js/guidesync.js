@@ -19,7 +19,7 @@
 
   var REPO = "/repos/sabaflz/sabaflz.github.io/contents/sync/guides.json";
   var BRANCH = "sync";
-  var PREFIXES = ["sf_cs61a_", "sf_cs70_", "sf_asamst_", "cs61a_", "cs70_", "guideflags:"];
+  var PREFIXES = ["sf_cs61a_", "sf_cs70_", "sf_asamst_", "sf_pad_", "cs61a_", "cs70_", "guideflags:"];
   var META = "sf_sync_meta";                 // { key: last change time } for this browser
   var ITER = 600000;
 

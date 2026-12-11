@@ -730,3 +730,12 @@ body.nb-open .nb{transform:none; visibility:visible}
 .stage h2 .tleft + .tleft{margin-left:6px}
 
 .qbody:focus{outline:0}
+
+/* ---- running note ---- */
+.pad{display:flex; flex-direction:column; gap:8px; height:100%}
+.nb-body:has(.pad){display:flex; flex-direction:column; padding-bottom:12px}
+.pad textarea{flex:1; min-height:240px; width:100%; font:400 14.5px/1.55 var(--body); padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); resize:none}
+.pad textarea:focus{outline:2px solid var(--saffron); outline-offset:0}
+.pad-row{display:flex; align-items:center; gap:14px; font-size:12.5px}
+#padState{margin-left:auto; font:500 11.5px/1 var(--mono); color:var(--muted)}
+.nb-head .seg button{padding:6px 9px}

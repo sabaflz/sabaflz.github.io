@@ -242,6 +242,15 @@
      and the list is grouped by topic in course order. Notes added under a step, question
      or problem are the same notes, so they all show up here. */
   var nb = null, nbTab = "notes", nbQ = "", undo = null;
+  /* The running note: one free-form page, the same one in every course guide. Saves as you type. */
+  var PADKEY = "sf_pad_v1", padTimer = null;
+  function padGet() { try { var o = JSON.parse(localStorage.getItem(PADKEY) || "null"); return o && typeof o.x === "string" ? o.x : ""; } catch (e) { return ""; } }
+  function padSave(text) { var ok = true; try { localStorage.setItem(PADKEY, JSON.stringify({ x: text, u: Date.now() })); } catch (e) { ok = false; } var st = document.getElementById("padState"); if (st) st.textContent = ok ? "Saved" : "Could not save in this browser"; }
+  function padFlush() { var ta = document.getElementById("padText"); if (ta && padTimer) { clearTimeout(padTimer); padTimer = null; padSave(ta.value); } }
+  function padFocus() { var ta = document.getElementById("padText"); if (ta) { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; ta.scrollTop = ta.scrollHeight; } }
+  window.addEventListener("storage", function (e) { if (e.key === PADKEY) { var ta = document.getElementById("padText"); if (ta && document.activeElement !== ta) ta.value = padGet(); } });
+  window.addEventListener("pagehide", padFlush);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) padFlush(); });
   function nbIsOpen() { return document.body.classList.contains("nb-open"); }
   function ctxNow() {
     var r = route(), t = r[0] === "t" ? topicById(r[1]) : null, st = r[2], k = "topic";
@@ -281,15 +290,19 @@
   }
   function nbRender() {
     if (!nb) return;
+    padFlush();
     var old = document.getElementById("nbNew"), draft = old ? old.value : "", c = ctxNow(), onTopic = !!c.t, scope = S.nbScope === "topic" && onTopic ? "topic" : "all";
     var h = '<div class="nb-head"><div class="seg" role="group" aria-label="Notebook">' +
       '<button type="button" data-act="nbtab" data-x="notes" aria-pressed="' + (nbTab === "notes") + '">Notes<b id="nbN1">' + noteCount() + "</b></button>" +
-      '<button type="button" data-act="nbtab" data-x="labels" aria-pressed="' + (nbTab === "labels") + '">Labels<b id="nbN2">' + allMarks().length + "</b></button></div>" +
+      '<button type="button" data-act="nbtab" data-x="labels" aria-pressed="' + (nbTab === "labels") + '">Labels<b id="nbN2">' + allMarks().length + "</b></button>" +
+      '<button type="button" data-act="nbtab" data-x="pad" aria-pressed="' + (nbTab === "pad") + '">Running note</button></div>' +
       '<button type="button" class="iconbtn" data-act="nbclose" aria-label="Close the notebook"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="nb-body">';
     if (nbTab === "notes") {
       h += '<form class="nb-add" data-act="notesave" data-id="" data-t="' + esc(c.t) + '" data-key="' + esc(c.k) + '"><textarea id="nbNew" rows="2" maxlength="4000" placeholder="Write a note. Enter saves." aria-label="New note">' + esc(draft) + '</textarea><div class="nb-addrow"><span class="nb-ctx">Files under <b id="nbCtx">' + esc(ctxText(c)) + '</b></span><button class="btn small primary" type="submit">Add</button></div></form>' +
         '<div class="nb-tools"><input type="search" id="nbQ" placeholder="Search notes" aria-label="Search notes" value="' + esc(nbQ) + '"><div class="seg sm" role="group" aria-label="Which notes"><button type="button" data-act="nbscope" data-x="all" aria-pressed="' + (scope === "all") + '">All</button><button type="button" data-act="nbscope" data-x="topic" aria-pressed="' + (scope === "topic") + '"' + (onTopic ? "" : " disabled") + '>This topic</button></div><button type="button" class="linkbtn" data-act="nbcopy">Copy all</button></div>' +
         '<div id="nbList">' + nbListHTML() + "</div>";
+    } else if (nbTab === "pad") {
+      h += '<div class="pad"><textarea id="padText" placeholder="One running note for everything. It saves as you type, and it is the same note in CS 61A and CS 70." aria-label="Running note">' + esc(padGet()) + '</textarea><div class="pad-row"><button type="button" class="linkbtn" data-act="padstamp">Add where I am</button><button type="button" class="linkbtn" data-act="padcopy">Copy</button><span id="padState">Saved</span></div></div>';
     } else h += '<div class="nb-lv" data-lv>' + labelsBody() + "</div>";
     nb.innerHTML = h + "</div>";
     var ta = document.getElementById("nbNew"); if (ta && draft) grow(ta);
@@ -311,8 +324,9 @@
     if (!nb) { nb = document.createElement("aside"); nb.id = "nb"; nb.className = "nb"; nb.setAttribute("aria-label", "Notebook"); document.body.appendChild(nb); }
     document.body.classList.toggle("nb-open", v);
     var btn = document.getElementById("nbBtn"); if (btn) btn.setAttribute("aria-expanded", v);
-    if (v) { nbRender(); if (focus) { var ta = document.getElementById("nbNew"); if (ta) ta.focus(); } }
-    else if (btn && nb.contains(document.activeElement)) btn.focus();
+    if (v) { nbRender(); if (focus) { if (nbTab === "pad") padFocus(); else { var ta = document.getElementById("nbNew"); if (ta) ta.focus(); } } }
+    else { padFlush(); }
+    if (!v) if (btn && nb.contains(document.activeElement)) btn.focus();
   }
   function notesText() {
     var N = S.notes || {}, keepQ = nbQ, keepS = S.nbScope, out = [(document.title.split(" · ").slice(-2, -1)[0] || "Course") + " notes"];
@@ -361,7 +375,14 @@
     else if (act === "noteundo" && undo) { S.notes = S.notes || {}; S.notes[undo.id] = undo.n; undo = null; save(); refreshAll(); }
     else if (act === "nbtoggle") nbShow(!nbIsOpen(), true);
     else if (act === "nbclose") nbShow(false);
-    else if (act === "nbtab") { nbTab = el.getAttribute("data-x"); nbRender(); var nt = nb.querySelector('[data-act="nbtab"][aria-pressed="true"]'); if (nt) nt.focus(); }
+    else if (act === "nbtab") { nbTab = el.getAttribute("data-x"); nbRender(); if (nbTab === "pad") padFocus(); else { var nt = nb.querySelector('[data-act="nbtab"][aria-pressed="true"]'); if (nt) nt.focus(); } }
+    else if (act === "padcopy") { var pc = document.getElementById("padText"); if (pc) copyText(pc.value, el); }
+    else if (act === "padstamp") {
+      var pt = document.getElementById("padText"); if (!pt) return;
+      var stamp = "[" + (document.title.split(" \u00B7 ").slice(-2, -1)[0] || "Course") + " \u00B7 " + ctxText(ctxNow()) + "]\n", at = pt.selectionStart == null ? pt.value.length : pt.selectionStart, pre = pt.value.slice(0, at);
+      if (pre && pre.slice(-1) !== "\n") stamp = "\n" + stamp;
+      pt.value = pre + stamp + pt.value.slice(pt.selectionEnd == null ? at : pt.selectionEnd); padSave(pt.value); pt.focus(); pt.selectionStart = pt.selectionEnd = at + stamp.length;
+    }
     else if (act === "nbscope") { S.nbScope = el.getAttribute("data-x"); saveSoon(); nbRefresh(); }
     else if (act === "nbcopy") copyText(notesText(), el);
     else if (act === "lvf") { var v = LV(), l = el.getAttribute("data-l"), i = v.f.indexOf(l); if (i >= 0) v.f.splice(i, 1); else v.f.push(l); saveSoon(); refreshAll(); }
@@ -380,7 +401,8 @@
   });
   document.addEventListener("input", function (e) {
     var el = e.target;
-    if (el.id === "nbQ") { nbQ = el.value; var list = document.getElementById("nbList"); if (list) list.innerHTML = nbListHTML(); }
+    if (el.id === "padText") { var ps = document.getElementById("padState"); if (ps) ps.textContent = "Saving"; clearTimeout(padTimer); padTimer = setTimeout(function () { padTimer = null; padSave(el.value); }, 400); }
+    else if (el.id === "nbQ") { nbQ = el.value; var list = document.getElementById("nbList"); if (list) list.innerHTML = nbListHTML(); }
     else if (el.tagName === "TEXTAREA" && (el.id === "nbNew" || el.closest(".nform"))) grow(el);
   });
   document.addEventListener("submit", function (e) {
@@ -1274,8 +1296,8 @@
       if (e.key === ",") { narStep(-1); return; }
       if (e.key === ".") { narStep(1); return; }
     }
-    /* n opens the notebook, / jumps to a topic, the number keys label what is on screen (0 is the tenth) */
-    if (e.key === "n" || e.key === "N") { e.preventDefault(); nbTab = "notes"; nbShow(true, true); return; }
+    /* n opens the notebook (Shift+N opens the running note), / jumps to a topic, the number keys label what is on screen (0 is the tenth) */
+    if (e.key === "n" || e.key === "N") { e.preventDefault(); nbTab = e.shiftKey ? "pad" : "notes"; nbShow(true, true); return; }
     if (e.key === "/") { var sq = document.getElementById("sdQ"); if (sq) { e.preventDefault(); if (window.innerWidth < 1180) sideOpen(true); sq.focus(); } return; }
     if (/^[0-9]$/.test(e.key) && (+e.key + 9) % 10 < LABELS.length) { var hb = view.querySelector(".lb[data-hot]"); if (hb) { toggleLab(hb.getAttribute("data-t"), hb.getAttribute("data-key"), LABELS[(+e.key + 9) % 10].id); refreshAll(); } return; }
     if (e.key === "ArrowRight") stepBy(1);
