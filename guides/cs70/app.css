@@ -734,3 +734,5 @@ body.nb-open .nb{transform:none; visibility:visible}
 .navside .sd-pct.zero{color:var(--muted); font-weight:500; opacity:.7}
 .navside .sd-pct + .sd-min{margin-left:0; min-width:44px; text-align:right}
 .stage h2 .tleft + .tleft{margin-left:6px}
+
+.qbody:focus{outline:0}

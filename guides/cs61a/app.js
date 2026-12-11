@@ -1054,19 +1054,25 @@
       return tb ? '<div class="reftable"><h4>' + esc(name) + "</h4>" + tableHTML(tb.cols, tb.rows) + "</div>" : "";
     }).join("");
   }
+  /* The tally and the next-step buttons under the check questions. */
+  function checkScoreHTML(t) {
+    var qs = items(t, "check"), s = T(t.id), nx = nextTopic(t);
+    var answered = Object.keys(s.check).length, right = qs.filter(function (q, i) { return s.check[i] && s.check[i].ok; }).length;
+    var h = '<div class="score"><strong>' + (answered < qs.length ? answered + " of " + qs.length + " answered" : right + " of " + qs.length + " correct") + '</strong><div class="row">' +
+      (answered ? '<button class="btn small quiet" type="button" data-act="recheck">Try again</button>' : "") +
+      (has(t, "deepen") ? '<a class="btn small' + (answered >= qs.length ? " primary" : "") + '" href="#/t/' + t.id + '/deepen">Deepen with exam-style problems</a>' : "") +
+      (nx ? '<a class="btn small" href="#/t/' + nx.id + '">Next topic</a>' : "") + "</div></div>";
+    if (answered >= qs.length && right < qs.length - 1) h += '<p class="muted">Missed a few? <a href="#/t/' + t.id + '/learn">Replay the lesson</a> and try again.</p>';
+    return h;
+  }
   function renderCheck(t) {
     var qs = items(t, "check"), s = T(t.id), nx = nextTopic(t);
     var answered = Object.keys(s.check).length, right = qs.filter(function (q, i) { return s.check[i] && s.check[i].ok; }).length;
     var h = crumb(t, "check") + tabs(t, "check") + timeStrip(t, "check") + confBar(t, "the check") + "<h1>Check</h1><p class=\"lede\" style=\"margin-bottom:24px\">Answer each one, then read the explanation. Nothing here is graded.</p>";
     qs.forEach(function (q, i) {
-      h += '<div class="qcard" id="q' + (i + 1) + '"><p class="num">Question ' + (i + 1) + " of " + qs.length + "</p>" + refTablesHTML(t, q) + (q.code ? codeHTML(q.code) : "") + questionHTML(q, s.check[i], "check", i) + labelBar(t.id, "check:" + i) + "</div>";
+      h += '<div class="qcard" id="q' + (i + 1) + '"><p class="num">Question ' + (i + 1) + " of " + qs.length + "</p>" + refTablesHTML(t, q) + (q.code ? codeHTML(q.code) : "") + '<div class="qbody" tabindex="-1">' + questionHTML(q, s.check[i], "check", i) + "</div>" + labelBar(t.id, "check:" + i) + "</div>";
     });
-    h += '<div class="score"><strong>' + (answered < qs.length ? answered + " of " + qs.length + " answered" : right + " of " + qs.length + " correct") + '</strong><div class="row">' +
-      (answered ? '<button class="btn small quiet" type="button" data-act="recheck">Try again</button>' : "") +
-      (has(t, "deepen") ? '<a class="btn small' + (answered >= qs.length ? " primary" : "") + '" href="#/t/' + t.id + '/deepen">Deepen with exam-style problems</a>' : "") +
-      (nx ? '<a class="btn small" href="#/t/' + nx.id + '">Next topic</a>' : "") + "</div></div>";
-    if (answered >= qs.length && right < qs.length - 1) h += '<p class="muted">Missed a few? <a href="#/t/' + t.id + '/learn">Replay the lesson</a> and try again.</p>';
-    view.innerHTML = h;
+    view.innerHTML = h + '<div id="cscore">' + checkScoreHTML(t) + "</div>";
   }
 
   /* ---------- deepen and practice (real Python) ---------- */
@@ -1358,7 +1364,14 @@
     var s = T(t.id), q = ctx === "ask" ? L[t.id].steps[n].ask : items(t, "check")[n];
     var rec = { picked: picked, ok: !gave && grade(q, picked), gave: !!gave };
     if (ctx === "ask") { s.asks[n] = rec; save(); renderLearn(t, true); }
-    else { s.check[n] = rec; save(); var y = window.scrollY; renderCheck(t); window.scrollTo(0, y); progress(); }
+    else {
+      /* Redraw only the question that was answered and the tally, so the page stays where it is. */
+      s.check[n] = rec; save();
+      var card = document.getElementById("q" + (n + 1)), qb = card && card.querySelector(".qbody"), sc = document.getElementById("cscore");
+      if (qb && sc) { qb.innerHTML = questionHTML(q, rec, "check", n); sc.innerHTML = checkScoreHTML(t); try { qb.focus({ preventScroll: true }); } catch (e) {} renderSide(); }
+      else { var y = window.scrollY; renderCheck(t); window.scrollTo({ top: y, behavior: "instant" }); }
+      progress();
+    }
   }
   function stepBy(d) {
     var r = route(), t = topicById(r[1]); if (!t || r[2] !== "learn" || !has(t, "learn")) return;
