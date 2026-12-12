@@ -1,6 +1,6 @@
 /* Page flags for the study guides.
    Every heading in the guide gets a small flag button. Tap it, pick an emoji for
-   what went wrong (confused, too hard, ask in office hours...), add a note if you
+   a label (review, redo, important, cheat sheet), add a note if you
    want, and the "My flags" button in the corner lists every flag with a link
    straight back to it. Saved in this browser only.
 
@@ -19,13 +19,19 @@
   var UNITS = (me && me.getAttribute("data-units")) || "h1, h2, h3";
   var KEY = "guideflags:" + location.pathname.replace(/index\.html$/, "");
   var MARKS = [
-    { e: "🚩", l: "Review" }, { e: "😕", l: "Confused" }, { e: "🤯", l: "Too hard" },
-    { e: "❓", l: "Ask in office hours" }, { e: "🐢", l: "Slow" }, { e: "🔁", l: "Redo" }, { e: "⭐", l: "Important" }
+    { e: "🚩", l: "Review" }, { e: "🔁", l: "Redo" }, { e: "⭐", l: "Important" }, { e: "📝", l: "Cheat sheet" }
   ];
+  /* Flags that were removed. Anything saved with one of them becomes Review. */
+  var RETIRED = ["😕", "🤯", "❓", "🐢"];
   var FLAG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M6.5 21V3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 4.2h11.2l-2.9 4.1 2.9 4.1H6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
   var store = {};
   try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  (function migrate() {
+    var changed = false;
+    Object.keys(store).forEach(function (k) { var m = store[k]; if (m && RETIRED.indexOf(m.e) >= 0) { m.e = MARKS[0].e; changed = true; } });
+    if (changed) { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  })();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function label(e) { var m = MARKS.filter(function (x) { return x.e === e; })[0]; return m ? m.l : "Flagged"; }
@@ -91,7 +97,7 @@
     var html = '<button type="button" class="gf-btn" data-gf="open" aria-expanded="' + open + '" title="' + (m ? esc(label(m.e) + (m.n ? ": " + m.n : "")) : "Flag this part") + '">' +
       (m ? '<span class="gf-e" aria-hidden="true">' + m.e + '</span><span class="gf-t">' + esc(label(m.e)) + "</span>" : FLAG + '<span class="gf-t">Flag</span>') + "</button>";
     if (open) {
-      html += '<span class="gf-panel" role="dialog" aria-label="Flag this part"><span class="gf-q">What was the problem here?</span><span class="gf-emos" role="group" aria-label="Pick an emoji">' +
+      html += '<span class="gf-panel" role="dialog" aria-label="Flag this part"><span class="gf-q">Label this part</span><span class="gf-emos" role="group" aria-label="Pick an emoji">' +
         MARKS.map(function (x) { return '<button type="button" class="gf-emo" data-gf="set" data-e="' + x.e + '" aria-pressed="' + !!(m && m.e === x.e) + '" title="' + x.l + '"><span aria-hidden="true">' + x.e + "</span>" + x.l + "</button>"; }).join("") +
         '</span><input class="gf-note" data-gf="note" type="text" maxlength="200" placeholder="Note to yourself (optional)" aria-label="Note" value="' + esc(m && m.n || "") + '">' +
         '<span class="gf-row"><button type="button" class="gf-b" data-gf="close">Done</button>' + (m ? '<button type="button" class="gf-b quiet" data-gf="clear">Remove flag</button>' : "") + "</span></span>";
