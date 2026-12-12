@@ -81,11 +81,13 @@
      "learn:<step>", "check:<question>" or "p:<problem id>". */
   var LABELS = [
     { id: "imp", n: "Important" }, { id: "trap", n: "Trap" }, { id: "redo", n: "Must redo" }, { id: "rem", n: "Remember" },
-    { id: "int", n: "Interesting" }, { id: "conf", n: "Confused" }, { id: "ask", n: "Ask in OH" }, { id: "slow", n: "Slow" }, { id: "rev", n: "Review" }, { id: "hard", n: "Too hard" }
+    { id: "rev", n: "Review" }, { id: "cs", n: "Cheat sheet" }
   ];
+  /* Labels that were removed. Anything that carried one of them is labeled Review instead. */
+  var RETIRED = { "int": "rev", "conf": "rev", "ask": "rev", "slow": "rev", "hard": "rev" };
   var LID = {}; LABELS.forEach(function (x, i) { x.i = i; LID[x.id] = x; });
   /* The old flags were one emoji each. They become labels. */
-  var OLDMARK = { "\uD83D\uDEA9": "rev", "\uD83D\uDE15": "conf", "\uD83E\uDD2F": "hard", "\u2753": "ask", "\uD83D\uDC22": "slow", "\uD83D\uDD01": "redo", "\u2B50": "imp" };
+  var OLDMARK = { "\uD83D\uDEA9": "rev", "\uD83D\uDE15": "rev", "\uD83E\uDD2F": "rev", "\u2753": "rev", "\uD83D\uDC22": "rev", "\uD83D\uDD01": "redo", "\u2B50": "imp" };
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function addNote(tid, key, text, at) { S.notes = S.notes || {}; var id = uid(); S.notes[id] = { t: tid || "", k: key || "", x: String(text).trim(), at: at || Date.now() }; return id; }
   /* Runs on every load, so flags that arrive later from another device are converted too.
@@ -102,6 +104,11 @@
         if (m.e) { var e = m.e; delete m.e; add(key, OLDMARK[e] || "rev", m.at); }
         if (m.n != null) { if (String(m.n).trim()) addNote(tid, key, m.n, m.at); delete m.n; changed = true; }
         if (!Array.isArray(m.l)) { m.l = []; changed = true; }
+        if (m.l.some(function (id) { return RETIRED[id]; })) {
+          var kept = [];
+          m.l.forEach(function (id) { id = RETIRED[id] || id; if (kept.indexOf(id) < 0) kept.push(id); });
+          m.l = kept; changed = true;
+        }
         if (!m.l.length) { delete marks[key]; changed = true; }
       });
       if (s.flag) add("topic", "rev");
@@ -109,6 +116,11 @@
       Object.keys(s.flags || {}).forEach(function (pid) { if (s.flags[pid]) add("p:" + pid, "rev"); delete s.flags[pid]; changed = true; });
       if (Object.keys(marks).length || s.marks) s.marks = marks;
     });
+    if (S.labView && Array.isArray(S.labView.f) && S.labView.f.some(function (id) { return RETIRED[id]; })) {
+      var f = [];
+      S.labView.f.forEach(function (id) { id = RETIRED[id] || id; if (f.indexOf(id) < 0) f.push(id); });
+      S.labView.f = f; changed = true;
+    }
     if (changed) { try { if (raw && !localStorage.getItem("bk_" + KEY + "_flags")) localStorage.setItem("bk_" + KEY + "_flags", raw); } catch (e) {} save(); }
   })();
 

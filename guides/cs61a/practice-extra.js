@@ -2999,6 +2999,53 @@
    ],
    "explain": "Tree recursion over choices: each call tries both possible next steps and the answers are joined with or."
   }
+ ],
+ "ethics":[
+  {
+   "id": "px_eth_interlock",
+   "title": "A safety interlock",
+   "source": "Original question",
+   "desc": "The Therac-25 let software fire the beam in a setting the old hardware would have blocked. Write the check in software. fire(mode, shield_in, dose) returns the string \"fired\" only when the settings are safe. The mode must be \"electron\" or \"xray\". In \"xray\" mode the shield must be in place. The dose must be greater than 0 and at most 200. Otherwise return a message that names the first problem found, checked in that order: \"unknown mode\", \"shield missing\", \"bad dose\".",
+   "starter": "def fire(mode, shield_in, dose):\n    \"\"\"Return 'fired' when the settings are safe, or name the first problem.\n    >>> fire('electron', False, 150)\n    'fired'\n    >>> fire('xray', True, 200)\n    'fired'\n    >>> fire('xray', False, 150)\n    'shield missing'\n    >>> fire('laser', True, 150)\n    'unknown mode'\n    >>> fire('electron', True, 250)\n    'bad dose'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n",
+   "solution": "def fire(mode, shield_in, dose):\n    if mode != 'electron' and mode != 'xray':\n        return 'unknown mode'\n    if mode == 'xray' and not shield_in:\n        return 'shield missing'\n    if dose <= 0 or dose > 200:\n        return 'bad dose'\n    return 'fired'",
+   "tests": "assert fire('electron', False, 150) == 'fired'\nassert fire('xray', True, 200) == 'fired'\nassert fire('xray', False, 150) == 'shield missing'\nassert fire('laser', True, 150) == 'unknown mode'\nassert fire('electron', True, 250) == 'bad dose'\nassert fire('electron', False, 0) == 'bad dose'\nassert fire('xray', False, -5) == 'shield missing'\nassert fire('laser', False, 999) == 'unknown mode'\nassert fire('xray', True, 1) == 'fired'",
+   "hints": [
+    "Check for each problem in the order given, and return as soon as you find one.",
+    "The shield only matters in 'xray' mode.",
+    "The last line, reached only when nothing was wrong, is return 'fired'."
+   ],
+   "explain": "Every unsafe case returns early with its own message, so the beam fires only on the last line. That is two of the lecture's practices at once: safety is built into the code path, and the error tells the operator what is wrong."
+  },
+  {
+   "id": "px_eth_private",
+   "title": "Private by default",
+   "source": "Original question",
+   "desc": "Google Buzz made each user's most-emailed contacts public unless they turned it off. Write the opposite default. A user is a dictionary with a \"contacts\" list and maybe a \"share\" key. shown(user) returns the contacts list only when \"share\" is present and is exactly True. In every other case, including when the key is missing, it returns an empty list.",
+   "starter": "def shown(user):\n    \"\"\"Return the user's contacts only if they chose to share them.\n    >>> shown({'contacts': ['ana', 'ben'], 'share': True})\n    ['ana', 'ben']\n    >>> shown({'contacts': ['ana', 'ben'], 'share': False})\n    []\n    >>> shown({'contacts': ['ana', 'ben']})\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n",
+   "solution": "def shown(user):\n    if user.get('share') is True:\n        return user['contacts']\n    return []",
+   "tests": "assert shown({'contacts': ['ana', 'ben'], 'share': True}) == ['ana', 'ben']\nassert shown({'contacts': ['ana', 'ben'], 'share': False}) == []\nassert shown({'contacts': ['ana', 'ben']}) == []\nassert shown({'contacts': ['cy'], 'share': 'no'}) == []\nassert shown({'contacts': ['cy'], 'share': None}) == []\nassert shown({'contacts': [], 'share': True}) == []",
+   "hints": [
+    "user['share'] raises an error when the key is missing. user.get('share') returns None instead.",
+    "Only the value True counts as a yes. A string such as 'no' is truthy, so test with is True.",
+    "Return [] in every other case."
+   ],
+   "explain": "The safe answer is the one you get when nothing was chosen. A missing key, False, None and an unexpected value all fall through to the empty list, so sharing happens only after a clear yes."
+  },
+  {
+   "id": "px_eth_parse",
+   "title": "Unexpected input",
+   "source": "Original question",
+   "desc": "The lecture's advice is to test unexpected uses, not only expected ones. An operator types a dose as text. parse_dose(text) returns the dose as an integer when the text is a whole number from 1 to 200, with spaces around it allowed. For anything else (an empty string, letters, a decimal point, a minus sign, a number out of range) it returns None. It must never raise an error.",
+   "starter": "def parse_dose(text):\n    \"\"\"Return the dose typed in text as an int, or None if it is not a\n    whole number from 1 to 200.\n    >>> parse_dose('150')\n    150\n    >>> parse_dose('  20 ')\n    20\n    >>> print(parse_dose('abc'))\n    None\n    >>> print(parse_dose('250'))\n    None\n    >>> print(parse_dose(''))\n    None\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n",
+   "solution": "def parse_dose(text):\n    text = text.strip()\n    if not text.isdigit():\n        return None\n    dose = int(text)\n    if dose < 1 or dose > 200:\n        return None\n    return dose",
+   "tests": "assert parse_dose('150') == 150\nassert parse_dose('  20 ') == 20\nassert parse_dose('abc') is None\nassert parse_dose('250') is None\nassert parse_dose('') is None\nassert parse_dose('   ') is None\nassert parse_dose('-5') is None\nassert parse_dose('1.5') is None\nassert parse_dose('0') is None\nassert parse_dose('200') == 200\nassert parse_dose('1') == 1\nassert parse_dose('12a') is None",
+   "hints": [
+    "text.strip() removes the spaces at both ends.",
+    "text.isdigit() is True only when the text is not empty and every character is a digit, so it rejects '', '-5' and '1.5'.",
+    "Only call int(text) after that check passes, then test the range."
+   ],
+   "explain": "Checking before converting means int() is never given text it cannot handle. Most of the hidden tests are the unexpected cases: blank, negative, decimal, zero and mixed text."
+  }
  ]
 };
   Object.keys(EXTRA).forEach(function (id) { if (window.LESSONS[id]) window.LESSONS[id].practice = EXTRA[id]; });

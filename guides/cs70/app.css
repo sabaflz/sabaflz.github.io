@@ -453,19 +453,19 @@ details.why > p{margin:8px 0 0; padding:10px 14px; border-left:3px solid var(--s
 
 /* ================= December refresh: lighter type, hairlines, labels, notebook ================= */
 :root{
-  --l-imp:#C98A00; --l-trap:#C2382E; --l-redo:#6D4BC4; --l-rem:#0F7F86; --l-int:#C2417F; --l-conf:#C96A12; --l-ask:#2E5FC0; --l-slow:#6A718C; --l-rev:#2E8B57; --l-hard:#8C4A3C;
+  --l-imp:#C98A00; --l-trap:#C2382E; --l-redo:#6D4BC4; --l-rem:#0F7F86; --l-rev:#2E8B57; --l-cs:#2E5FC0;
   --r:10px; --shadow:0 1px 2px rgba(16,19,48,.04), 0 8px 24px rgba(16,19,48,.06);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --l-imp:#F4B71C; --l-trap:#FF8A80; --l-redo:#B39DFF; --l-rem:#5FD0D6; --l-int:#FF8FC0; --l-conf:#FFAA5C; --l-ask:#8FB0FF; --l-slow:#A0A5BE; --l-rev:#6FD39B; --l-hard:#E0A090;
+  --l-imp:#F4B71C; --l-trap:#FF8A80; --l-redo:#B39DFF; --l-rem:#5FD0D6; --l-rev:#6FD39B; --l-cs:#8FB0FF;
   --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
 }}
 :root[data-theme="dark"]{
-  --l-imp:#F4B71C; --l-trap:#FF8A80; --l-redo:#B39DFF; --l-rem:#5FD0D6; --l-int:#FF8FC0; --l-conf:#FFAA5C; --l-ask:#8FB0FF; --l-slow:#A0A5BE; --l-rev:#6FD39B; --l-hard:#E0A090;
+  --l-imp:#F4B71C; --l-trap:#FF8A80; --l-redo:#B39DFF; --l-rem:#5FD0D6; --l-rev:#6FD39B; --l-cs:#8FB0FF;
   --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
 }
 .l-imp{--c:var(--l-imp)} .l-trap{--c:var(--l-trap)} .l-redo{--c:var(--l-redo)} .l-rem{--c:var(--l-rem)}
-.l-int{--c:var(--l-int)} .l-conf{--c:var(--l-conf)} .l-ask{--c:var(--l-ask)} .l-slow{--c:var(--l-slow)} .l-rev{--c:var(--l-rev)} .l-hard{--c:var(--l-hard)}
+.l-rev{--c:var(--l-rev)} .l-cs{--c:var(--l-cs)}
 
 /* ---- type and spacing ---- */
 body{font-size:16px; line-height:1.55}
