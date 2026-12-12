@@ -484,6 +484,8 @@ h3{font:600 1rem/1.25 var(--display); letter-spacing:-.005em}
 .barbtn{display:inline-flex; align-items:center; gap:7px; font:600 13.5px/1 var(--body); padding:7px 11px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; white-space:nowrap}
 .barbtn:hover,.barbtn[aria-expanded="true"]{border-color:var(--saffron)}
 .barbtn svg{width:15px; height:15px}
+/* Fixed height, so the count badge appearing does not make the top bar taller and nudge the page. */
+.barbtn{min-height:34px; box-sizing:border-box}
 .barbtn #nbCount{font:600 11px/1 var(--mono); padding:3px 6px; border-radius:99px; background:var(--saffron-soft); color:var(--saffron-ink)}
 @media (max-width:560px){ .appbar .barlink[href="#/progress"], .appbar .barlink[href="#/"]:not(#resume), .barbtn .bt{display:none} .barbtn{padding:7px 9px} .bar{gap:10px} }
 
