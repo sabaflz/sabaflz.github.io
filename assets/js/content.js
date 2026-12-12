@@ -27,7 +27,7 @@ window.SITE = {
     email: "saba.feilizadeh@berkeley.edu",
     github: "https://github.com/sabaflz",
     linkedin: "https://linkedin.com/in/saba-feilizadeh",
-    photo: "assets/img/profile.jpg",
+    photo: "assets/img/profile.jpg?v=2",
     photoAlt: "Portrait of Saba Feilizadeh",
     // To update your resume: replace this PDF with a new download from Overleaf,
     // keeping the same file name. Nothing else needs to change.

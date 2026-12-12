@@ -161,7 +161,7 @@ kbd{font:500 13px var(--mono); border:1.5px solid var(--line); border-bottom-wid
 
 @media (max-width:820px){
   .hero{grid-template-columns:1fr; min-height:0; padding-top:8px}
-  .portrait{justify-self:start; width:120px; order:-1}
+  .portrait{justify-self:center; width:150px; order:-1; margin-top:44px}
   .feature,.split{grid-template-columns:1fr}
   .row{grid-template-columns:1fr}
   .lead{grid-template-columns:1fr}
