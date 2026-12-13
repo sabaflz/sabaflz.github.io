@@ -597,12 +597,15 @@
   }
   /* Which units the map shows. "" means everything. */
   var EXAMS = []; C.units.forEach(function (u) { if (u.exam && EXAMS.indexOf(u.exam) < 0) EXAMS.push(u.exam); });
-  function shownUnits() { return S.filter ? C.units.filter(function (u) { return u.exam === S.filter; }) : C.units; }
-  function shownTopics() { var a = []; shownUnits().forEach(function (u) { a = a.concat(u.topics); }); return a; }
+  /* A topic counts for an exam when its unit does, or when the topic says so itself with
+     also: ["Final"] (a midterm topic that is tested again on the final). */
+  function topicsFor(u, x) { return !x || u.exam === x ? u.topics : u.topics.filter(function (t) { return (t.also || []).indexOf(x) >= 0; }); }
+  function shownUnits() { return S.filter ? C.units.filter(function (u) { return topicsFor(u, S.filter).length; }) : C.units; }
+  function shownTopics() { var a = []; shownUnits().forEach(function (u) { a = a.concat(topicsFor(u, S.filter)); }); return a; }
   function filterName(x) { return x === "Final" ? "Final exam only" : x + " units"; }
   /* Estimated minutes left, for everything and for each exam's units, saved with each day so the
      progress chart can follow whichever one is being tracked. */
-  function leftNow() { var o = { all: Math.round(sumLeft(TOPICS)) }; EXAMS.forEach(function (x) { var a = []; C.units.forEach(function (u) { if (u.exam === x) a = a.concat(u.topics); }); o[x] = Math.round(sumLeft(a)); }); return o; }
+  function leftNow() { var o = { all: Math.round(sumLeft(TOPICS)) }; EXAMS.forEach(function (x) { var a = []; C.units.forEach(function (u) { a = a.concat(topicsFor(u, x)); }); o[x] = Math.round(sumLeft(a)); }); return o; }
   function setLeft(d) { var o = leftNow(); d.left = o.all; d.lf = o; }
   function filterChips(label) {
     return '<div class="filters" role="group" aria-label="' + label + '">' + [""].concat(EXAMS).map(function (x) {
@@ -875,8 +878,8 @@
     h += filterChips("Show and track units for") + reviewHTML() +
       '<div class="unitctl"><button type="button" class="linkbtn" data-act="units" data-x="1">Expand all units</button><button type="button" class="linkbtn" data-act="units" data-x="0">Collapse all</button></div>';
 
-    shownUnits().forEach(function (u) { var ui = C.units.indexOf(u);
-      h += '<details class="unit" data-ui="' + ui + '"' + (unitOpen(ui) ? " open" : "") + '><summary><h2>' + esc(u.title) + '<span class="uconf">' + confCount(u) + "</span><small>Unit " + (ui + 1) + (u.exam ? " · for " + esc(u.exam) : "") + " · " + listPct(u.topics) + "% done · " + dur(sumMin(u.topics)) + " · " + leftText(sumMine(u.topics)) + (factors().known && sumMine(u.topics) >= 2.5 ? " at your pace" : "") + '</small></h2></summary><ul class="topics">' + u.topics.map(function (t) {
+    shownUnits().forEach(function (u) { var ui = C.units.indexOf(u), ut = topicsFor(u, S.filter);
+      h += '<details class="unit" data-ui="' + ui + '"' + (unitOpen(ui) ? " open" : "") + '><summary><h2>' + esc(u.title) + '<span class="uconf">' + confCount(u) + "</span><small>Unit " + (ui + 1) + (u.exam ? " · for " + esc(u.exam) : "") + (ut.length < u.topics.length ? " · only what is on the final again" : "") + " · " + listPct(ut) + "% done · " + dur(sumMin(ut)) + " · " + leftText(sumMine(ut)) + (factors().known && sumMine(ut) >= 2.5 ? " at your pace" : "") + '</small></h2></summary><ul class="topics">' + ut.map(function (t) {
         var s = T(t.id), dot = s.confident ? "done" : started(t) ? "started" : "";
         var chips = "";
         if (confOf(t.id)) chips += confChip(t.id);
@@ -943,7 +946,7 @@
     var real = S.days || {}, hasReal = Object.keys(real).some(function (k) { var sp = real[k].sp || {}; return (sp.learn || 0) + (sp.check || 0) + (sp.deepen || 0) + (sp.practice || 0) >= 60; });
     var example = !hasReal && !S.noProgExample, days = hasReal ? real : example ? exampleDays() : {};
     var h = '<nav class="crumb" aria-label="Breadcrumb"><a href="#/">Course map</a> / Progress</nav><h1>Progress</h1><p class="lede">What you have done each day, how long it took, and how that compares with the estimates. Recorded in this browser from the day you started using this page.</p>';
-    h += '<p class="meta" style="margin:16px 0 8px">Track progress for:</p>' + filterChips("Track progress for") + (S.filter ? '<p class="meta" style="margin:-6px 0 0">' + (S.filter === "Final" ? "Only the units taught after the midterm count below, from Countability on. " : "Only the " + esc(S.filter.toLowerCase()) + " units count below. ") + "Time studied and speed still count everything you do.</p>" : "");
+    h += '<p class="meta" style="margin:16px 0 8px">Track progress for:</p>' + filterChips("Track progress for") + (S.filter ? '<p class="meta" style="margin:-6px 0 0">' + (S.filter === "Final" ? "Only the units taught after the midterm count below, from Countability on, plus Stable matching. " : "Only the " + esc(S.filter.toLowerCase()) + " units count below. ") + "Time studied and speed still count everything you do.</p>" : "");
     if (!hasReal && !example) { view.innerHTML = h + '<p class="empty">Nothing recorded yet. Open a lesson or a problem and work for a minute, then come back.</p>'; return; }
     if (example) h += '<p class="banner wait" style="margin-top:18px">This is example data, so you can see what the page looks like. Your own replaces it as soon as you have studied for a minute. <button type="button" class="linkbtn" data-act="hideprogexample">Remove example</button></p>';
     var rows = dayRows(days, example ? "" : S.examDate), past = rows.filter(function (r) { return !r.future; });
