@@ -775,6 +775,8 @@
       else if (e.key === "Escape") { e.stopPropagation(); if (sdInput.value) { sdInput.value = ""; sdq = ""; renderSide(); } else sdInput.blur(); }
     });
   }
+  /* Counted in the sidebar: every stage of the topic is done, or you marked it confident. */
+  function topicFinished(t) { return !!(S.topics[t.id] || {}).confident || (!!L[t.id] && topicPct(t) >= 100); }
   function renderSide() {
     if (!side) return;
     var r = route(), here = r[0] === "t" ? r[1] : "", stage = r[2] || "", hu = here ? unitOfTopic(here) : -1, so = S.sideOpen || {};
@@ -787,7 +789,7 @@
     C.units.forEach(function (u, ui) {
       var open = ui in so ? !!so[ui] : (hu >= 0 ? ui === hu : ui === currentUnit());
       if (ui === hu && !(ui in so)) open = true;
-      h += '<details class="sd-unit" data-sui="' + ui + '"' + (open ? " open" : "") + '><summary><span class="sd-n">' + (ui + 1) + '</span><span class="sd-t">' + esc(u.title) + '<small class="sd-ut">' + (sumMine(u.topics) < 1 ? "all done" : shortMin(sumMine(u.topics)) + " left") + "</small></span><small>" + u.topics.filter(function (t) { return (S.topics[t.id] || {}).confident; }).length + "/" + u.topics.length + "</small></summary><ul>" +
+      h += '<details class="sd-unit" data-sui="' + ui + '"' + (open ? " open" : "") + '><summary><span class="sd-n">' + (ui + 1) + '</span><span class="sd-t">' + esc(u.title) + '<small class="sd-ut">' + (sumMine(u.topics) < 1 ? "all done" : shortMin(sumMine(u.topics)) + " left") + "</small></span><small title='Topics finished or marked confident'>" + u.topics.filter(topicFinished).length + "/" + u.topics.length + "</small></summary><ul>" +
         u.topics.map(function (t) {
           var cv = confOf(t.id), on = t.id === here, tp = topicPct(t), mark = cv ? icon(cv) : '<span class="sd-dot' + (started(t) ? " started" : "") + '" style="--p:' + tp + '%" aria-hidden="true"></span>';
           var x = '<li><a href="#/t/' + t.id + '"' + (on && !stage ? ' aria-current="page"' : on ? ' aria-current="true"' : "") + ">" + mark + '<span class="sd-tt">' + esc(t.title) + "</span>" + (L[t.id] ? '<span class="sd-pct' + (tp ? "" : " zero") + '">' + tp + "%</span>" : "") + '<span class="sd-min">' + (leftMine(t) < 1 ? "\u2713" : shortMin(leftMine(t))) + "</span>" + (topicMarks(t).length ? '<span class="sd-lab" title="Labeled items">' + topicMarks(t).length + "</span>" : "") + "</a>";
