@@ -900,6 +900,8 @@
   /* One row per calendar day from the first logged day to today (or to the day before the exam). */
   /* The charts on the Progress page start here: the first day of studying for the finals. */
   var CHART_FROM = "2026-12-09";
+  /* S.chartFrom: a date picked on the page, or "" for every day. Not set means the default above. */
+  function chartFrom() { return S.chartFrom == null ? CHART_FROM : S.chartFrom; }
   function dayRows(days, examIso) {
     var keys = Object.keys(days).sort(); if (!keys.length) return [];
     var rows = [], d = fromIso(keys[0]), end = fromIso(today()), last = null, t = today();
@@ -960,7 +962,8 @@
     var total = past.reduce(function (a, r) { return a + r.spent; }, 0), active = past.filter(function (r) { return r.spent >= 1; }).length, doneEst = past.reduce(function (a, r) { return a + r.done; }, 0);
     var week = past.slice(-7), avg = week.reduce(function (a, r) { return a + r.spent; }, 0) / Math.max(1, week.length);
     var nDays = past.length;
-    if (!example) { var cut = rows.filter(function (r) { return r.k >= CHART_FROM; }); if (cut.length) { rows = cut; past = rows.filter(function (r) { return !r.future; }); } }
+    var from = chartFrom(), firstDay = rows.length ? rows[0].k : "", hidden = 0;
+    if (!example && from) { var cut = rows.filter(function (r) { return r.k >= from; }); if (cut.filter(function (r) { return !r.future; }).length) { hidden = rows.length - cut.length; rows = cut; past = rows.filter(function (r) { return !r.future; }); } }
     var F = example ? { known: true, all: total / Math.max(1, doneEst), learn: 1, check: 1, deepen: 1, own: {} } : factors(), left = example ? past[past.length - 1].left : sumMine(shownTopics());
     var speedTxt = F.known ? (Math.round(F.all * 100) / 100) + "x" : "not yet";
     var tile = function (v, l) { return "<div><strong>" + esc(v) + "</strong><span>" + esc(l) + "</span></div>"; };
@@ -976,6 +979,10 @@
     else h += '<p class="meta" style="margin-top:12px">Set an exam date on the course map to see whether you are on track.</p>';
     if (!example && F.known) h += '<p class="meta" style="margin-top:10px">Speed by kind of work: lessons ' + (F.own.learn ? F.learn.toFixed(2) + "x" : "not enough yet") + " · checks " + (F.own.check ? F.check.toFixed(2) + "x" : "not enough yet") + " · problems " + (F.own.deepen ? F.deepen.toFixed(2) + "x" : "not enough yet") + ". 1x means exactly the estimate. Recent days count more.</p>";
 
+    if (!example) h += '<div class="dateform" style="margin-top:22px"><label for="chartfrom">Charts start on</label><input type="date" id="chartfrom" data-act="chartfrom" value="' + esc(from) + '"' + (firstDay ? ' min="' + esc(firstDay) + '"' : "") + ' max="' + today() + '">' +
+      (from ? '<button type="button" class="linkbtn" data-act="chartall">Show every day</button>' : '<span class="meta">Showing every day.</span>') +
+      (from && !hidden && firstDay > from ? '<span class="meta">Your first recorded day is ' + esc(shortDay(firstDay)) + ".</span>" : "") +
+      (from && past.length && past[0].k < from ? '<span class="meta">Nothing recorded on or after that date yet, so every day is shown.</span>' : "") + "</div>";
     var lab = function (r) { return shortDay(r.k); };
     var burn = rows.map(function (r) { return { label: lab(r), v: r.left == null ? null : r.left / 60, tip: r.left == null ? "" : lab(r) + ": " + hm(r.left) + " left" }; });
     var bopt = { fmt: function (v) { return (Math.round(v * 10) / 10) + " h"; }, aria: "Estimated hours of course left, by day" };
@@ -1267,6 +1274,7 @@
     else if (act === "filter") { S.filter = el.getAttribute("data-x") || ""; save(); render(true); }
     else if (act === "dateopen") { dateOpen = true; render(true); }
     else if (act === "goalclear") { delete S.dailyGoal; save(); render(true); }
+    else if (act === "chartall") { S.chartFrom = ""; save(); render(true); }
     else if (act === "dateclear") { delete S.examDate; S.noDefaultDate = true; dateOpen = false; save(); render(true); }
     else if (act === "hideprogexample") { S.noProgExample = true; save(); render(true); }
     else if (act === "hideexample") { S.noReviewExample = true; save(); render(true); }
@@ -1297,6 +1305,7 @@
   });
   view.addEventListener("change", function (e) {
     var act = e.target.getAttribute && e.target.getAttribute("data-act"), t = topicById(route()[1]);
+    if (act === "chartfrom") { S.chartFrom = /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? e.target.value : ""; save(); render(true); return; }
     if (act === "confident" && t) { T(t.id).confident = e.target.checked; save(); render(true); }
     if (act === "narrate") { S.narrate = e.target.checked; save(); if (S.narrate && !NAR.playing && t && route()[2] === "learn") speakFrom(NAR.done ? 0 : NAR.i, NAR.done ? 0 : NAR.ch); }
   });
