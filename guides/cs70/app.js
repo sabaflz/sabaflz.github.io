@@ -599,6 +599,8 @@
   var EXAMS = []; C.units.forEach(function (u) { if (u.exam && EXAMS.indexOf(u.exam) < 0) EXAMS.push(u.exam); });
   /* A topic counts for an exam when its unit does, or when the topic says so itself with
      also: ["Final"] (a midterm topic that is tested again on the final). */
+  /* Final exam only is the starting choice. Set once, so picking Everything later sticks. */
+  if (!S.fdef) { S.filter = "Final"; S.fdef = 1; save(); }
   function topicsFor(u, x) { return !x || u.exam === x ? u.topics : u.topics.filter(function (t) { return (t.also || []).indexOf(x) >= 0; }); }
   function shownUnits() { return S.filter ? C.units.filter(function (u) { return topicsFor(u, S.filter).length; }) : C.units; }
   function shownTopics() { var a = []; shownUnits().forEach(function (u) { a = a.concat(topicsFor(u, S.filter)); }); return a; }

@@ -586,6 +586,8 @@
   var EXAMS = []; C.units.forEach(function (u) { if (u.exam && EXAMS.indexOf(u.exam) < 0) EXAMS.push(u.exam); });
   /* "OnFinal" is every unit the final covers: all of them except the lectures after its cutoff. */
   var ONFINAL = "OnFinal", FILTERS = [ONFINAL].concat(EXAMS);
+  /* Final exam only is the starting choice. Set once, so picking Everything later sticks. */
+  if (!S.fdef) { S.filter = ONFINAL; S.fdef = 1; save(); }
   function inFilter(u, x) { return !x || (x === ONFINAL ? u.exam !== "Not on the final" : u.exam === x); }
   function shownUnits() { return S.filter ? C.units.filter(function (u) { return inFilter(u, S.filter); }) : C.units; }
   function shownTopics() { var a = []; shownUnits().forEach(function (u) { a = a.concat(u.topics); }); return a; }
