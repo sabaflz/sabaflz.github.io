@@ -795,11 +795,11 @@
   function currentUnit() {
     var m = /#\/t\/([^/]+)/.exec(S.last || ""), u = m ? unitOfTopic(m[1]) : -1;
     if (u >= 0) return u;
-    for (var i = 0; i < C.units.length; i++) if (C.units[i].topics.some(function (t) { return !(S.topics[t.id] || {}).confident; })) return i;
+    for (var i = 0; i < C.units.length; i++) if (C.units[i].topics.some(function (t) { return !topicFinished(t); })) return i;
     return 0;
   }
   function unitOpen(ui) { var o = S.unitOpen || {}; return ui in o ? !!o[ui] : ui === currentUnit(); }
-  function confCount(u) { var n = u.topics.filter(function (t) { return (S.topics[t.id] || {}).confident; }).length; return n + " of " + u.topics.length + " confident"; }
+  function confCount(u, list) { list = list || u.topics; return list.filter(topicFinished).length + " of " + list.length + " finished"; }
 
   /* ---------- left sidebar: every unit and topic, and the stages of the topic you are on ---------- */
   var side = document.getElementById("side"), sideNav = null, sdq = "";
@@ -813,7 +813,7 @@
       else if (e.key === "Escape") { e.stopPropagation(); if (sdInput.value) { sdInput.value = ""; sdq = ""; renderSide(); } else sdInput.blur(); }
     });
   }
-  /* Counted in the sidebar: every stage of the topic is done, or you marked it confident. */
+  /* Counted in the sidebar, the top bar and the course map: every stage of the topic is done, or you marked it confident. */
   function topicFinished(t) { return !!(S.topics[t.id] || {}).confident || (!!L[t.id] && topicPct(t) >= 100); }
   function renderSide() {
     if (!side) return;
@@ -883,7 +883,7 @@
       '<div class="unitctl"><button type="button" class="linkbtn" data-act="units" data-x="1">Expand all units</button><button type="button" class="linkbtn" data-act="units" data-x="0">Collapse all</button></div>';
 
     shownUnits().forEach(function (u) { var ui = C.units.indexOf(u), ut = topicsFor(u, S.filter);
-      h += '<details class="unit" data-ui="' + ui + '"' + (unitOpen(ui) ? " open" : "") + '><summary><h2>' + esc(u.title) + '<span class="uconf">' + confCount(u) + "</span><small>Unit " + (ui + 1) + (u.exam ? " · for " + esc(u.exam) : "") + (ut.length < u.topics.length ? " · only what is on the final again" : "") + " · " + listPct(ut) + "% done · " + dur(sumMin(ut)) + " · " + leftText(sumMine(ut)) + (factors().known && sumMine(ut) >= 2.5 ? " at your pace" : "") + '</small></h2></summary><ul class="topics">' + ut.map(function (t) {
+      h += '<details class="unit" data-ui="' + ui + '"' + (unitOpen(ui) ? " open" : "") + '><summary><h2>' + esc(u.title) + '<span class="uconf">' + confCount(u, ut) + "</span><small>Unit " + (ui + 1) + (u.exam ? " · for " + esc(u.exam) : "") + (ut.length < u.topics.length ? " · only what is on the final again" : "") + " · " + listPct(ut) + "% done · " + dur(sumMin(ut)) + " · " + leftText(sumMine(ut)) + (factors().known && sumMine(ut) >= 2.5 ? " at your pace" : "") + '</small></h2></summary><ul class="topics">' + ut.map(function (t) {
         var s = T(t.id), dot = s.confident ? "done" : started(t) ? "started" : "";
         var chips = "";
         if (confOf(t.id)) chips += confChip(t.id);
@@ -1232,9 +1232,9 @@
   }
   function progress() {
     logProgress(); saveSoon();
-    var list = shownTopics(), done = list.filter(function (t) { return (S.topics[t.id] || {}).confident; }).length;
+    var list = shownTopics(), done = list.filter(topicFinished).length;
     var lm = sumLeft(list);
-    document.getElementById("prog").textContent = (S.filter ? filterName(S.filter) + ": " : "") + listPct(list) + "% done · " + done + " of " + list.length + " topics confident · " + (lm < 2.5 ? "all done" : dur(lm).replace("about ", "") + " left");
+    document.getElementById("prog").textContent = (S.filter ? filterName(S.filter) + ": " : "") + listPct(list) + "% done · " + done + " of " + list.length + " topics finished · " + (lm < 2.5 ? "all done" : dur(lm).replace("about ", "") + " left");
     var res = document.getElementById("resume"), onMap = !route().length;
     if (S.last && onMap) { res.hidden = false; res.setAttribute("href", S.last); } else res.hidden = true;
   }
