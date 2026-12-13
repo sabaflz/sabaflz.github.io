@@ -898,15 +898,20 @@
   function hm(m) { m = Math.round(m); return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); }
   function shortDay(k) { return fromIso(k).toLocaleDateString(undefined, { month: "short", day: "numeric" }); }
   /* One row per calendar day from the first logged day to today (or to the day before the exam). */
+  /* The charts on the Progress page start here: the first day of studying for the finals. */
+  var CHART_FROM = "2026-12-09";
   function dayRows(days, examIso) {
     var keys = Object.keys(days).sort(); if (!keys.length) return [];
     var rows = [], d = fromIso(keys[0]), end = fromIso(today()), last = null, t = today();
+    /* Days saved before a choice could be tracked only have the whole-course figure. For those, take off
+       what is outside the choice today, which assumes that part has not changed since. */
+    var now = S.filter ? leftNow() : null, outside = now ? Math.max(0, now.all - (now[S.filter] || 0)) : 0;
     if (examIso) { var ex = fromIso(examIso); ex.setDate(ex.getDate() - 1); if (ex > end && (ex - end) / 86400000 <= 120) end = ex; }
     if ((end - d) / 86400000 > 200) { d = new Date(end); d.setDate(d.getDate() - 200); }
     for (; d <= end; d.setDate(d.getDate() + 1)) {
       var k = iso(d), r = days[k] || {}, sp = r.sp || {}, est = r.est || {}, future = k > t;
       var core = ((sp.learn || 0) + (sp.check || 0) + (sp.deepen || 0)) / 60, e = (est.learn || 0) + (est.check || 0) + (est.deepen || 0);
-      if (S.filter) { if (r.lf && r.lf[S.filter] != null) last = r.lf[S.filter]; } else if (r.left != null) last = r.left;
+      if (S.filter) { if (r.lf && r.lf[S.filter] != null) last = r.lf[S.filter]; else if (r.left != null) last = Math.max(0, r.left - outside); } else if (r.left != null) last = r.left;
       rows.push({ k: k, future: future, rec: future || r.rec == null ? null : r.rec, spent: future ? null : core + (sp.practice || 0) / 60, done: future ? null : e, left: future ? null : last, speed: !future && e >= 5 && core > 0 ? core / e : null });
     }
     return rows;
@@ -954,10 +959,12 @@
     var rows = dayRows(days, example ? "" : S.examDate), past = rows.filter(function (r) { return !r.future; });
     var total = past.reduce(function (a, r) { return a + r.spent; }, 0), active = past.filter(function (r) { return r.spent >= 1; }).length, doneEst = past.reduce(function (a, r) { return a + r.done; }, 0);
     var week = past.slice(-7), avg = week.reduce(function (a, r) { return a + r.spent; }, 0) / Math.max(1, week.length);
+    var nDays = past.length;
+    if (!example) { var cut = rows.filter(function (r) { return r.k >= CHART_FROM; }); if (cut.length) { rows = cut; past = rows.filter(function (r) { return !r.future; }); } }
     var F = example ? { known: true, all: total / Math.max(1, doneEst), learn: 1, check: 1, deepen: 1, own: {} } : factors(), left = example ? past[past.length - 1].left : sumMine(shownTopics());
     var speedTxt = F.known ? (Math.round(F.all * 100) / 100) + "x" : "not yet";
     var tile = function (v, l) { return "<div><strong>" + esc(v) + "</strong><span>" + esc(l) + "</span></div>"; };
-    h += '<div class="tiles">' + tile(hm(total), "studied in total") + tile(active + " of " + past.length, "days studied") + tile(hm(avg), "a day, last " + week.length + " day" + (week.length === 1 ? "" : "s")) + tile(speedTxt, "your time vs the estimates") + "</div>";
+    h += '<div class="tiles">' + tile(hm(total), "studied in total") + tile(active + " of " + nDays, "days studied") + tile(hm(avg), "a day, last " + week.length + " day" + (week.length === 1 ? "" : "s")) + tile(speedTxt, "your time vs the estimates") + "</div>";
     if (left >= 5 && avg >= 1) {
       var need = Math.ceil(left / avg), fin = new Date(); fin.setDate(fin.getDate() + need - 1);
       var msg = "At that daily average you finish " + (S.filter ? "these units" : "the course") + " on " + fin.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + ".", du = example ? null : daysUntil(S.examDate);
@@ -974,7 +981,7 @@
     var bopt = { fmt: function (v) { return (Math.round(v * 10) / 10) + " h"; }, aria: "Estimated hours of course left, by day" };
     var firstLeft = null, firstAt = 0; rows.forEach(function (r, i) { if (firstLeft === null && r.left != null) { firstLeft = r.left + (i ? 0 : r.done); firstAt = i; } });
     if (!example && S.examDate && rows.length > 1 && rows[rows.length - 1].future && firstLeft) { bopt.target = [{ i: firstAt, v: firstLeft / 60 }, { i: rows.length - 1, v: 0 }]; bopt.targetLabel = "on track for your exam"; }
-    h += '<section class="chartbox"><h2>' + (S.filter ? esc(filterName(S.filter)) + ": time left" : "Course time left") + '</h2><p class="meta">Estimated hours still to do, at the end of each day. Marking a topic confident also brings this down.' + (S.filter ? " Days from before this option existed are not shown." : "") + "</p>" + chartSVG("line", burn, bopt) + "</section>";
+    h += '<section class="chartbox"><h2>' + (S.filter ? esc(filterName(S.filter)) + ": time left" : "Course time left") + '</h2><p class="meta">Estimated hours still to do, at the end of each day. Marking a topic confident also brings this down.' + (S.filter ? " Days from before this choice existed are estimated from the whole-course figure." : "") + "</p>" + chartSVG("line", burn, bopt) + "</section>";
     h += '<section class="chartbox"><h2>Time studied each day</h2><p class="meta">Minutes with a lesson, check or problem open and in use, practice included. The short line over each day is the time recommended for that day.</p>' +
       '<p class="legend"><span><i class="sw bar"></i>studied</span><span><i class="sw tk"></i>recommended</span></p>' +
       chartSVG("bar", past.map(function (r) { return { label: lab(r), v: r.spent, tip: lab(r) + ": " + hm(r.spent) + " studied" + (r.rec != null ? ", " + hm(r.rec) + " recommended" : "") }; }), { marks: past.map(function (r) { return r.rec; }), fmt: function (v) { return Math.round(v) + " min"; }, aria: "Minutes studied each day" }) + "</section>";
