@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS 70 Final Plan</title>
+<meta name="description" content="Focus list for the CS 70 final: the topics to lock, in the order to study them, with a method reminder, links into the cheat sheet and quiz guides, and a 6-hour exam-day schedule.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='18' fill='%23E9A400'/><text x='50' y='66' font-size='44' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2316193A'>SF</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --surface2:#F5F6F9;
+  --ink:#16193A; --muted:#555A73; --faint:#7E8298; --line:#D3D6DF;
+  --saffron:#E9A400; --saffron-ink:#7E5600; --saffron-soft:#FBF0D6;
+  --indigo:#2E4C9E; --indigo-soft:#E8ECF8; --good:#1F7A4D; --good-soft:#E4F2EA;
+  --display:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --head:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+#topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1.5px solid var(--line)}
+#topbar .nav{display:flex;align-items:center;gap:14px;padding:13px 0}
+#topbar .mark{font:800 20px/1 var(--display);text-decoration:none;letter-spacing:-.02em}
+#topbar .crumbs{font:500 14px var(--body);color:var(--muted);display:flex;gap:8px;align-items:center;min-width:0}
+#topbar .crumbs a{text-decoration:none}
+#topbar .crumbs a:hover{color:var(--saffron-ink)}
+#topbar .crumbs b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .spacer{margin-left:auto}
+.t-btn{font:500 12.5px/1 var(--mono);background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.t-btn:hover{border-color:var(--saffron)}
+
+.intro{padding:26px 0 2px}
+.intro .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--saffron-ink);margin:0 0 10px}
+.intro h1{font:600 clamp(1.7rem,5vw,2.4rem)/1.05 var(--display);margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.intro p.lede{color:var(--muted);max-width:66ch;margin:.3rem 0}
+.logi{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.logi span{font:500 12.5px var(--mono);color:var(--ink);background:var(--saffron-soft);border:1.5px solid var(--saffron);border-radius:999px;padding:5px 11px}
+
+.progwrap{margin:18px 0 6px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 15px}
+.progwrap .lab{font:600 13px var(--head);display:flex;justify-content:space-between;align-items:baseline}
+.progwrap .lab b{color:var(--saffron-ink)}
+.track{height:9px;background:var(--surface2);border-radius:999px;margin-top:8px;overflow:hidden;border:1px solid var(--line)}
+.track>i{display:block;height:100%;width:0;background:var(--good);transition:width .25s ease}
+
+section{padding:18px 0;scroll-margin-top:70px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--saffron);padding-bottom:6px;margin-bottom:14px}
+.sec-head h2{font-family:var(--head);font-weight:700;font-size:1.35rem;margin:0;letter-spacing:-.01em}
+.sec-head .sub{margin-left:auto;font:500 12.5px var(--mono);color:var(--faint)}
+
+.tier{margin:16px 0 6px}
+.tier-lab{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.tier-lab .badge{font:700 12px var(--head);color:#fff;border-radius:7px;padding:3px 9px;letter-spacing:.02em}
+.tier-a .badge{background:var(--good)} .tier-b .badge{background:var(--indigo)} .tier-c .badge{background:var(--saffron-ink)}
+.tier-lab .cap{font:500 13px var(--body);color:var(--muted)}
+
+.row{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin:7px 0}
+.row.done{opacity:.62}
+.row .chk{flex:0 0 auto;margin-top:2px}
+.row .chk input{width:20px;height:20px;accent-color:var(--good);cursor:pointer}
+.row .num{flex:0 0 auto;font:700 14px var(--mono);color:var(--saffron-ink);width:1.6em;text-align:right}
+.row .body{min-width:0;flex:1}
+.row .name{font:600 1rem var(--head);margin:0}
+.row.done .name{text-decoration:line-through}
+.row .how{color:var(--muted);font-size:.86rem;margin:.2rem 0 .35rem}
+.row .how code{font-family:var(--mono);font-size:.92em;background:var(--surface2);padding:1px 5px;border-radius:5px}
+.row .links{display:flex;flex-wrap:wrap;gap:7px}
+.row .links a{font:600 11.5px var(--head);text-decoration:none;color:var(--indigo);background:var(--indigo-soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.row .links a.sheet{color:var(--saffron-ink);background:var(--saffron-soft);border-color:var(--saffron)}
+.row .links a:hover{border-color:var(--saffron)}
+
+.note{background:var(--surface2);border-left:3px solid var(--saffron);border-radius:0 8px 8px 0;padding:9px 13px;margin:12px 0;font-size:.9rem;color:var(--muted)}
+.note b{color:var(--ink)}
+
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:flex;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.sched li:last-child{border-bottom:none}
+.sched .time{flex:0 0 auto;font:600 13px var(--mono);color:var(--saffron-ink);width:118px}
+.sched .what{min-width:0}
+.sched .what b{font-weight:600}
+.sched .what span{color:var(--muted);font-size:.9rem;display:block;margin-top:1px}
+.rules{margin:14px 0 0;padding:0;list-style:none}
+.rules li{position:relative;padding-left:20px;margin:.4rem 0;color:var(--muted);font-size:.92rem}
+.rules li::before{content:"→";position:absolute;left:0;color:var(--saffron-ink);font-weight:700}
+.rules li b{color:var(--ink)}
+footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px solid var(--line);margin-top:24px}
+@media (max-width:460px){.sched li{flex-direction:column;gap:2px}.sched .time{width:auto}}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="../../" aria-label="Back to site">SF</a>
+    <div class="crumbs"><a href="../">Study Guides</a> <span>/</span> <b>CS 70 Final Plan</b></div>
+    <span class="spacer"></span>
+    <button type="button" id="themeBtn" class="t-btn" aria-label="Toggle theme">theme</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">Final focus · Dec 18</p>
+    <h1>CS 70 Final Plan</h1>
+    <p class="lede">The topics to lock for the final, in the order to study them. Work top to bottom: the earlier ones are the quickest to get a clean pass, so bank those first. Tick each off as you finish it. Boxes save in this browser only.</p>
+    <div class="logi">
+      <span>Fri Dec 18</span><span>4:00–10:00pm</span><span>6 hours</span><span>Markov Chains: 2 attempts</span>
+    </div>
+    <div class="progwrap">
+      <div class="lab"><span>Topics locked</span><span><b id="pdone">0</b> of 13</span></div>
+      <div class="track"><i id="pbar"></i></div>
+    </div>
+  </section>
+
+  <section id="order">
+    <div class="sec-head"><h2>Study order</h2><span class="sub">easiest to hardest to pass</span></div>
+
+    <div class="tier tier-a">
+      <div class="tier-lab"><span class="badge">Tier A</span><span class="cap">Bank first. One formula, few steps, lowest chance of a slip.</span></div>
+
+      <div class="row" data-id="concentration">
+        <span class="chk"><input type="checkbox"></span><span class="num">1</span>
+        <span class="body"><p class="name">Concentration &amp; LLN</p>
+        <p class="how">Markov <code>E[X]/a</code>, Chebyshev <code>Var/a²</code>, sample size <code>n ≥ σ²/(ε²δ)</code>. Pure plug-in.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#concentration">Cheat sheet</a><a href="../cs70-quiz11/">Quiz 11 guide</a></span></span>
+      </div>
+
+      <div class="row" data-id="expectation">
+        <span class="chk"><input type="checkbox"></span><span class="num">2</span>
+        <span class="body"><p class="name">Expectation &amp; Linearity</p>
+        <p class="how">Indicators plus <code>E[ΣI] = ΣP</code>. Mechanical, and it feeds the next two.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#rvs">Cheat sheet</a><a href="../cs70-quiz9/">Quiz 9 guide</a></span></span>
+      </div>
+
+      <div class="row" data-id="variance">
+        <span class="chk"><input type="checkbox"></span><span class="num">3</span>
+        <span class="body"><p class="name">Variance</p>
+        <p class="how"><code>E[X²] − (E[X])²</code>, and <code>Var(aX+b) = a²Var</code>. Watch the square.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#variance">Cheat sheet</a><a href="../cs70-quiz10/">Quiz 10 guide</a></span></span>
+      </div>
+
+      <div class="row" data-id="covariance">
+        <span class="chk"><input type="checkbox"></span><span class="num">4</span>
+        <span class="body"><p class="name">Covariance &amp; Correlation</p>
+        <p class="how"><code>Cov = E[XY] − E[X]E[Y]</code>, <code>ρ = Cov/(σσ)</code>. Pairs right after Variance.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#variance">Cheat sheet</a><a href="../cs70-quiz10/">Quiz 10 guide</a></span></span>
+      </div>
+
+      <div class="row" data-id="inclusion">
+        <span class="chk"><input type="checkbox"></span><span class="num">5</span>
+        <span class="body"><p class="name">Inclusion-Exclusion &amp; Union Bound</p>
+        <p class="how"><code>P(A∪B)=P(A)+P(B)−P(A∩B)</code>, union bound <code>≤ ΣP</code>. Mind the overlap term.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#probability">Cheat sheet</a><a href="../cs70-quiz8/">Quiz 8 guide</a></span></span>
+      </div>
+
+      <div class="row" data-id="bayes">
+        <span class="chk"><input type="checkbox"></span><span class="num">6</span>
+        <span class="body"><p class="name">Conditional Probability &amp; Bayes</p>
+        <p class="how"><code>P(A|B)=P(A∩B)/P(B)</code>, total probability, Bayes. The risk is the event setup, not the formula.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#probability">Cheat sheet</a><a href="../cs70-quiz8/">Quiz 8 guide</a></span></span>
+      </div>
+    </div>
+
+    <div class="tier tier-b">
+      <div class="tier-lab"><span class="badge">Tier B</span><span class="cap">Very passable after a focused review. A few more steps.</span></div>
+
+      <div class="row" data-id="continuous">
+        <span class="chk"><input type="checkbox"></span><span class="num">7</span>
+        <span class="body"><p class="name">Continuous Distributions</p>
+        <p class="how">Normalize with <code>∫f = 1</code>, integrate, or use the Uniform and Exponential box formulas. Careful with &lt; vs &gt; on the CDF.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#continuous">Cheat sheet</a><a href="../cs70-quiz11/">Quiz 11 guide</a></span></span>
+      </div>
+
+      <div class="row" data-id="gaussian">
+        <span class="chk"><input type="checkbox"></span><span class="num">8</span>
+        <span class="body"><p class="name">Gaussian &amp; CLT</p>
+        <p class="how"><code>Z = (X−μ)/σ</code>, CLT gives <code>N(nμ, nσ²)</code>. Compute σ² carefully, then read Φ.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#gaussian">Cheat sheet</a><a href="../cs70-quiz11/">Quiz 11 guide</a></span></span>
+      </div>
+
+      <div class="row" data-id="counting">
+        <span class="chk"><input type="checkbox"></span><span class="num">9</span>
+        <span class="body"><p class="name">Counting</p>
+        <p class="how">Product and sum rules, <code>C(n,k)</code>, stars and bars, inclusion-exclusion. Watch for overcounting.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#counting">Cheat sheet</a></span></span>
+      </div>
+
+      <div class="row" data-id="markov">
+        <span class="chk"><input type="checkbox"></span><span class="num">10</span>
+        <span class="body"><p class="name">Markov Chains</p>
+        <p class="how">New topic, so study it first this week. Mechanical on the exam: stationary <code>π = πP</code> with <code>Σπ = 1</code>, hitting time <code>E[Tᵢ] = 1 + ΣP(i,j)E[Tⱼ]</code>. You get two attempts.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#markov">Cheat sheet</a></span></span>
+      </div>
+    </div>
+
+    <div class="tier tier-c">
+      <div class="tier-lab"><span class="badge">Tier C</span><span class="cap">Do last. More proof and setup, so higher variance.</span></div>
+
+      <div class="row" data-id="joint">
+        <span class="chk"><input type="checkbox"></span><span class="num">11</span>
+        <span class="body"><p class="name">Joint Distributions &amp; Independence of RVs</p>
+        <p class="how">Joint PMF, marginals by summing, independence is factorization. Careful marginalizing.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#rvs">Cheat sheet</a><a href="../cs70-quiz9/">Quiz 9 guide</a></span></span>
+      </div>
+
+      <div class="row" data-id="matching">
+        <span class="chk"><input type="checkbox"></span><span class="num">12</span>
+        <span class="body"><p class="name">Stable Matching</p>
+        <p class="how">Running propose-and-reject is mechanical and lockable. The risk is a proof-style ask.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#matching">Cheat sheet</a></span></span>
+      </div>
+
+      <div class="row" data-id="countability">
+        <span class="chk"><input type="checkbox"></span><span class="num">13</span>
+        <span class="body"><p class="name">Countability</p>
+        <p class="how">Diagonalization and bijection arguments. Most proof-heavy, hardest to guarantee, so lowest priority.</p>
+        <span class="links"><a class="sheet" href="../cs70-cheatsheet/#countability">Cheat sheet</a></span></span>
+      </div>
+    </div>
+
+    <div class="note"><b>Already passed, do not re-attempt on the final:</b> Probability Spaces, Independence &amp; the Product Rule, Random Variables &amp; Discrete Distributions, and Computability. No benefit, they are already locked in.</div>
+  </section>
+
+  <section id="schedule">
+    <div class="sec-head"><h2>Exam-day schedule</h2><span class="sub">4:00 to 10:00pm</span></div>
+    <ul class="sched">
+      <li><span class="time">4:00–4:10</span><span class="what"><b>Set up</b><span>Front page, read the topic checklist, circle your 13 targets and the 4 synthesis.</span></span></li>
+      <li><span class="time">4:10–5:40</span><span class="what"><b>Tier A, all six</b><span>About 15 minutes each, while you are freshest. Bank the sure points.</span></span></li>
+      <li><span class="time">5:40–5:50</span><span class="what"><b>Break</b><span>Water, snack, eyes off the paper.</span></span></li>
+      <li><span class="time">5:50–6:55</span><span class="what"><b>Synthesis 1 and 2</b><span>About 30 minutes each, while still sharp.</span></span></li>
+      <li><span class="time">6:55–8:25</span><span class="what"><b>Tier B</b><span>Continuous, Gaussian &amp; CLT, Counting, Markov attempt 1, Joint Distributions.</span></span></li>
+      <li><span class="time">8:25–8:35</span><span class="what"><b>Break</b></span></li>
+      <li><span class="time">8:35–9:35</span><span class="what"><b>Synthesis 3 and 4</b></span></li>
+      <li><span class="time">9:35–10:00</span><span class="what"><b>Mop-up</b><span>Stable Matching, Markov attempt 2 if the first felt shaky, Countability if time, and recheck any shaky Tier A or B answer.</span></span></li>
+    </ul>
+    <ul class="rules">
+      <li><b>Completion beats reaching.</b> If you fall behind, drop from the bottom: Countability, then Stable Matching, then Joint Distributions. Never rush a Tier A topic to fit a Tier C one.</li>
+      <li><b>Rechecking a sure thing beats a rushed hard attempt.</b> A half-right answer scores the same zero as a blank.</li>
+      <li><b>Synthesis is weighted separately.</b> Protect its time. You can open on Synthesis 1 instead if you start strong cold.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Your plan for the CS 70 final, Friday Dec 18. Order is easiest to hardest to pass, so work top down. Defer to the staff's stated scope and the topic checklist on the exam.
+  </footer>
+</main>
+
+<script src="../../assets/js/theme.js?v=1"></script>
+<script>
+(function(){
+  var KEY="cs70_final_plan_v1";
+  var rows=[].slice.call(document.querySelectorAll(".row"));
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ state={}; }
+  function paint(){
+    var done=0;
+    rows.forEach(function(r){
+      var id=r.getAttribute("data-id"), on=!!state[id];
+      var box=r.querySelector("input"); box.checked=on;
+      r.classList.toggle("done",on);
+      if(on) done++;
+    });
+    var d=document.getElementById("pdone"); if(d) d.textContent=done;
+    var bar=document.getElementById("pbar"); if(bar) bar.style.width=(done/rows.length*100)+"%";
+  }
+  rows.forEach(function(r){
+    var id=r.getAttribute("data-id");
+    r.querySelector("input").addEventListener("change",function(e){
+      state[id]=e.target.checked;
+      try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(err){}
+      paint();
+    });
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
