@@ -76,7 +76,16 @@ h1{font:600 clamp(2rem,6vw,3rem)/1.03 var(--display); margin:0 0 12px; letter-sp
   background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:20px;
   transition:border-color .15s, transform .15s}
 .card:hover{border-color:var(--saffron); transform:translateY(-2px)}
-.card .ctop{display:flex; align-items:center; justify-content:flex-end; gap:10px}
+.cardwrap{position:relative; display:flex}
+.cardwrap > .card{flex:1; min-width:0}
+.cardwrap.starred > .card{border-color:var(--saffron)}
+.star{position:absolute; top:12px; left:12px; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center;
+  border:0; border-radius:99px; background:transparent; color:var(--muted); cursor:pointer}
+.star:hover{background:var(--saffron-soft, rgba(233,164,0,.14)); color:var(--ink)}
+.star[aria-pressed="true"]{color:var(--saffron, #E9A400)}
+.star:focus-visible{outline:3px solid var(--saffron); outline-offset:2px}
+.cardwrap > .card:hover{transform:none}
+.card .ctop{display:flex; min-height:22px; align-items:center; justify-content:flex-end; gap:10px}
 .card .kind{font:500 11px/1 var(--mono); color:var(--muted); border:1.5px solid var(--line);
   border-radius:999px; padding:4px 9px; white-space:nowrap}
 .card h3{font:600 20px/1.15 var(--display); margin:2px 0 0; text-wrap:balance}
@@ -405,6 +414,12 @@ var searchEl = document.getElementById("search");
 var filtersEl = document.getElementById("filters");
 var activeCourse = "all";
 
+// Starred guides: { url: time starred }. Saved in this browser, and synced with the rest
+// of the guide data when you are logged in.
+var STARKEY = "guideflags:stars", stars = {};
+try { stars = JSON.parse(localStorage.getItem(STARKEY) || "{}") || {}; } catch (e) { stars = {}; }
+function saveStars() { try { localStorage.setItem(STARKEY, JSON.stringify(stars)); } catch (e) {} }
+
 function esc(s) { return s.replace(/[<>&]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]; }); }
 
 // first-appearance order, used for both chips and within-semester course order
@@ -460,12 +475,18 @@ function render(filter) {
       var full = COURSE_NAMES[course] || "";
       html += '<div class="course-group"><div class="course-head"><span class="cc">' + esc(course) + '</span>' +
         (full ? '<span class="cn">' + esc(full) + '</span>' : "") + '</div><div class="cards">';
+      // starred guides first, most recently starred on top; the rest keep their order
+      ci = ci.filter(function (g) { return stars[g.url]; }).sort(function (a, b) { return stars[b.url] - stars[a.url]; })
+        .concat(ci.filter(function (g) { return !stars[g.url]; }));
       ci.forEach(function (g) {
-        html += '<a class="card" href="' + g.url + '">' +
+        var on = !!stars[g.url];
+        html += '<div class="cardwrap' + (on ? " starred" : "") + '"><a class="card" href="' + g.url + '">' +
           '<div class="ctop"><span class="kind">' + esc(g.kind) + '</span></div>' +
           '<h3>' + esc(g.title) + '</h3>' +
           '<p>' + esc(g.desc) + '</p>' +
-          '<span class="go">Open guide →</span></a>';
+          '<span class="go">Open guide →</span></a>' +
+          '<button type="button" class="star" data-star="' + esc(g.url) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Remove star from " : "Star ") + esc(g.title) + '" title="' + (on ? "Starred. Click to remove" : "Star to keep at the top of " + esc(g.course)) + '">' +
+          '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button></div>';
       });
       html += "</div></div>";
     });
@@ -473,6 +494,20 @@ function render(filter) {
   });
   resultsEl.innerHTML = html;
 }
+
+resultsEl.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".star"); if (!b) return;
+  e.preventDefault();
+  var url = b.getAttribute("data-star");
+  if (stars[url]) delete stars[url]; else stars[url] = Date.now();
+  saveStars(); render(searchEl.value);
+  var again = resultsEl.querySelector('.star[data-star="' + url + '"]'); if (again) again.focus({ preventScroll: true });
+});
+window.addEventListener("storage", function (e) {
+  if (e.key !== STARKEY) return;
+  try { stars = JSON.parse(e.newValue || "{}") || {}; } catch (x) { stars = {}; }
+  render(searchEl.value);
+});
 
 buildChips();
 searchEl.addEventListener("input", function () { render(searchEl.value); });
