@@ -124,6 +124,11 @@ table.match{width:100%; border-collapse:collapse; margin:10px 0; font-size:14.5p
 .rev-all{font:500 13px var(--mono); background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:8px 14px; cursor:pointer; margin:4px 0 2px}
 .rev-all:hover{border-color:var(--saffron)}
 
+.minlist{list-style:none; padding:0; margin:0}
+.minlist li{margin:0 0 10px}
+.minlist label{display:flex; gap:10px; align-items:flex-start; cursor:pointer}
+.minlist input{margin:4px 0 0; width:18px; height:18px; flex:none; accent-color:var(--saffron)}
+.minlist input:checked + span{color:var(--muted); text-decoration:line-through}
 .review-row{display:flex; align-items:center; gap:10px; margin:18px 0 2px; padding-top:14px; border-top:1px dashed var(--line)}
 .review-row label{font:500 14px var(--body); color:var(--muted); display:flex; align-items:center; gap:9px; cursor:pointer}
 .review-row input{appearance:none; -webkit-appearance:none; margin:0; width:21px; height:21px; border:2px solid var(--line); border-radius:999px; background:var(--surface); cursor:pointer; position:relative; transition:background .2s, border-color .2s}
@@ -225,6 +230,29 @@ body.tts-on #menuBtn{bottom:74px}
       <p class="muted" style="font-size:14.5px">Check off each section as you review it; the bar on the left remembers your progress in this browser.</p>
     </header>
 
+    <!-- ===================== MINIMUM PLAN ===================== -->
+    <section class="block" id="minimum">
+      <h2><span class="num">Shortest path</span>The 2.5 hour minimum</h2>
+      <p>If you only want what is on the exam and nothing else, do these steps and stop. The scope is the <strong>23 items in 6 areas</strong> from Abed's study-guide activity, which he says are "all the themes that you need to know for the final exam."</p>
+      <div class="grid2">
+        <div class="mini"><h4>First sitting, 1 hour</h4><ul class="minlist">
+          <li><label><input type="checkbox" data-min="a1"><span><strong>10 min.</strong> Read the <a href="#cheatsheet">cheat sheet</a> once, top to bottom.</span></label></li>
+          <li><label><input type="checkbox" data-min="a2"><span><strong>20 min.</strong> Take the <a href="#selfquiz">23-item self-quiz</a> cold. Say each answer out loud, then reveal. Write down the numbers you missed.</span></label></li>
+          <li><label><input type="checkbox" data-min="a3"><span><strong>30 min.</strong> Read only the parts for the items you missed. Items 1 to 9 are in <a href="#immig">area one</a>, 10 to 13 in <a href="#institutions">two</a>, 14 and 15 in <a href="#demographics">three</a>, 16 and 17 in <a href="#orientalism">four</a>, 18 to 20 in <a href="#bazian">five</a>, 21 to 23 in <a href="#cointelpro">six</a>.</span></label></li>
+        </ul></div>
+        <div class="mini"><h4>Second sitting, 1.5 hours</h4><ul class="minlist">
+          <li><label><input type="checkbox" data-min="b1"><span><strong>40 min.</strong> Read areas <a href="#orientalism">four</a>, <a href="#bazian">five</a> and <a href="#cointelpro">six</a> in full. They are the newest material and the ones that need an argument, not a date.</span></label></li>
+          <li><label><input type="checkbox" data-min="b2"><span><strong>15 min.</strong> Memorize the facts that are easy to test: the six waves and their years, 1924 Johnson-Reed, 1965 Hart-Celler, MSA 1963, Bay Area study 2013, <em>Mahmoud v. Taylor</em> 2025, the 2000, post-9/11 and 2024 votes.</span></label></li>
+          <li><label><input type="checkbox" data-min="b3"><span><strong>25 min.</strong> Take the <a href="#selfquiz">self-quiz</a> again. Reread only what you still miss.</span></label></li>
+          <li><label><input type="checkbox" data-min="b4"><span><strong>10 min.</strong> Cheat sheet one more time. Then stop.</span></label></li>
+        </ul></div>
+      </div>
+      <div class="card tint">
+        <strong>Skip:</strong> the <a href="#foundations">first-half recap</a> (it is not on the sheet), the long quotes, and the page numbers. <strong>Exam morning:</strong> ten minutes with the cheat sheet, nothing new.
+      </div>
+      <p class="muted" style="font-size:14px"><strong>Question format:</strong> not announced. The midterm was multiple choice, matching, true or false, and short answers of about 250 words at most, so expect the same kinds. For a short answer, give the definition and one concrete example or date.</p>
+    </section>
+
     <!-- ===================== START HERE ===================== -->
     <section class="block" id="format" data-rev>
       <h2><span class="num">00 &middot; Start here</span>What the final covers</h2>
@@ -234,11 +262,12 @@ body.tts-on #menuBtn{bottom:74px}
       </div>
       <h4>How to use this</h4>
       <ul>
+        <li>Short on time? Follow <a href="#minimum">the 2.5 hour minimum</a> above and ignore the rest of this list.</li>
         <li>Read the <a href="#cheatsheet">cheat sheet</a> first for the shape of everything, then work the six content sections.</li>
         <li>Finish with the <a href="#selfquiz">23-item self-quiz</a>, which mirrors the activity sheet one-to-one. If you can answer all 23 out loud, you are ready.</li>
         <li>The <a href="#foundations">first-half recap</a> is context from before the midterm (indigenous and enslaved Muslims, the Nation of Islam, colonization). The activity sheet does not list it, so treat it as background, not a priority.</li>
       </ul>
-      <p class="muted" style="font-size:14px"><strong>Don't forget the +2 extra credit:</strong> if more than 75% of the class completes the course evaluation at <span class="k">course-evaluations.berkeley.edu</span>, everyone gets +2 on the final. Do it, and nudge classmates.</p>
+      <p class="muted" style="font-size:14px"><strong>The +2 extra credit:</strong> everyone gets +2 on the final if more than 75% of the section completed the course evaluation. The evaluation closed on December 13, so there is nothing left to do for it.</p>
     </section>
 
     <!-- ===================== CHEAT SHEET ===================== -->
@@ -559,9 +588,8 @@ body.tts-on #menuBtn{bottom:74px}
           <li>For each theme: give the <strong>definition plus one concrete example or date</strong>. That is what the sheet is testing.</li>
         </ul></div>
         <div class="mini"><h4>Extra credit (free points)</h4><ul style="margin-bottom:0">
-          <li>Complete the course evaluation at <span class="k">course-evaluations.berkeley.edu</span>.</li>
-          <li>If <strong>more than 75%</strong> of the class does it, <strong>everyone gets +2</strong> on the final.</li>
-          <li>Do it early and remind a few classmates, it is the easiest two points available.</li>
+          <li>If <strong>more than 75%</strong> of the section completed the course evaluation, <strong>everyone gets +2</strong> on the final.</li>
+          <li>The evaluation closed on December 13, so this is settled either way. Nothing to do.</li>
         </ul></div>
       </div>
       <p class="muted" style="font-size:14px"><span class="flag">confirm against your notes and Hatem's slides</span> The page numbers for Bazian (UNRWA 25, definition 27, the knee 142) are from the chapters attached to the reflection announcements. The immigration-wave dates and the Bay Area Study figures follow the standard sources and should be checked against Hatem's "Muslim Immigrants waves" and "Bay Area Muslim Study" decks, which are the version the exam will grade. Mahmoud v. Taylor and the voting arc are from public records. The definitions and the logic hold regardless; exact dates and numbers are the one thing worth a last glance at your slides.</p>
@@ -601,7 +629,7 @@ body.tts-on #menuBtn{bottom:74px}
 
   var secs=[].slice.call(document.querySelectorAll("section.block"));
   var toc=document.getElementById("toc");
-  var labels={format:"What's covered",cheatsheet:"Cheat sheet",immig:"Immigrant Islam",institutions:"Muslim institutions",demographics:"Demographics & voting",orientalism:"Orientalism (Said)",bazian:"Erasing the Human",cointelpro:"COINTELPRO",foundations:"First-half recap",selfquiz:"Self-quiz (23)",plan:"Exam-day plan"};
+  var labels={minimum:"2.5 hour minimum",format:"What's covered",cheatsheet:"Cheat sheet",immig:"Immigrant Islam",institutions:"Muslim institutions",demographics:"Demographics & voting",orientalism:"Orientalism (Said)",bazian:"Erasing the Human",cointelpro:"COINTELPRO",foundations:"First-half recap",selfquiz:"Self-quiz (23)",plan:"Exam-day plan"};
   var tocById={};
   secs.forEach(function(s){
     var a=document.createElement("a"); a.href="#"+s.id; a.dataset.id=s.id;
@@ -643,6 +671,12 @@ body.tts-on #menuBtn{bottom:74px}
     });
   });
   paint();
+
+  var MK="sf_asamst_final_min", mst={}; try{mst=JSON.parse(localStorage.getItem(MK)||"{}");}catch(e){mst={};}
+  [].forEach.call(document.querySelectorAll("input[data-min]"),function(cb){
+    cb.checked=!!mst[cb.dataset.min];
+    cb.addEventListener("change",function(){ mst[cb.dataset.min]=cb.checked; try{localStorage.setItem(MK,JSON.stringify(mst));}catch(e){} });
+  });
 
   var byId={}; tocLinks.forEach(function(a){byId[a.dataset.id]=a;});
   if("IntersectionObserver" in window){
