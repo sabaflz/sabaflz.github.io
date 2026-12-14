@@ -35,7 +35,8 @@ window.COURSE = {
      keeps the order to attempt the questions in on exam day. Each item names the tracker topic
      and the guide topics that teach it. */
   plan: {
-    title: "Final study order", link: "../cs70-final-plan/",
+    title: "Final study order", intro: "Study top to bottom: each topic comes after what it depends on.",
+    link: "../cs70-final-plan/", linkLead: "For the order to attempt questions on exam day,", linkText: "open the exam-day plan",
     tiers: { A: "Probability basics", B: "Expectation through concentration", C: "Markov chains and continuous", D: "Last" },
     items: [
       { n: 1, tier: "A", name: "Conditional probability and Bayes", ids: ["conditional"] },

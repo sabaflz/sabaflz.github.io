@@ -23,6 +23,25 @@
 */
 window.COURSE = {
   title: "CS 61A",
+  /* The order to study for the final: topics that carry the most points on recent finals first.
+     Each item names the guide topics to do for it. */
+  plan: {
+    title: "Final study order", intro: "Study top to bottom: the topics worth the most points on recent finals come first.",
+    link: "../finals-sprint/", linkLead: "For the day-by-day schedule,", linkText: "open the sprint plan",
+    tiers: { A: "Biggest share of the points", B: "New for the final", C: "Smaller questions" },
+    items: [
+      { n: 1, tier: "A", name: "Tree recursion and trees", ids: ["tree-recursion", "trees"] },
+      { n: 2, tier: "A", name: "Linked lists", ids: ["linked-lists"] },
+      { n: 3, tier: "A", name: "Gleam: functional programming and algebraic data types", ids: ["functional-programming", "adts"] },
+      { n: 4, tier: "A", name: "Iterators and generators", ids: ["iterators", "generators"] },
+      { n: 5, tier: "A", name: "Classes, attributes and inheritance", ids: ["classes", "attributes", "inheritance"] },
+      { n: 6, tier: "B", name: "Interpreters", ids: ["interpreters"] },
+      { n: 7, tier: "B", name: "SQL, tables and aggregation", ids: ["sql", "tables", "aggregation"], note: "If time is short, do this before number 6." },
+      { n: 8, tier: "C", name: "Sequences, containers and mutation", ids: ["sequences", "containers", "mutation"] },
+      { n: 9, tier: "C", name: "Higher-order functions and environments", ids: ["hof", "environments"] },
+      { n: 10, tier: "C", name: "Efficiency", ids: ["efficiency"] }
+    ]
+  },
   levels: [
     { id: "new", label: "New to programming", desc: "Every idea from zero, with extra notes on the basics." },
     { id: "programmer", label: "I've programmed, but not in Python", desc: "Python syntax explained as it comes up. Nothing about this course assumed." },

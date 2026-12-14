@@ -666,9 +666,27 @@
     out.sort(function (a, b) { return b.weight - a.weight; });
     return out;
   }
+  /* ---------- the study order for the final: a numbered list on the map, and a number on each topic ---------- */
+  var PLAN = C.plan || null, PLANOF = {};
+  if (PLAN) PLAN.items.forEach(function (it) { it.ids.forEach(function (id) { (PLANOF[id] = PLANOF[id] || []).push(it.n); }); });
+  function planNums(id) { return PLANOF[id] ? PLANOF[id].join(", ") : ""; }
+  function planDone(it) { return it.ids.every(function (id) { var t = topicById(id); return !t || topicFinished(t); }); }
+  function planHTML() {
+    if (!PLAN) return "";
+    var done = PLAN.items.filter(planDone).length, next = PLAN.items.filter(function (it) { return !planDone(it); })[0], tier = "";
+    var h = '<details class="fold plan" data-fold="planOpen"' + (S.planOpen === false ? "" : " open") + '><summary><h2>' + esc(PLAN.title) + '</h2><span class="cnt">' + done + " of " + PLAN.items.length + '</span><span class="fold-sum">' + (next ? "next: " + next.n + ". " + esc(next.name) : "all done") + '</span></summary><div class="fold-body">' +
+      '<p class="muted small">' + esc(PLAN.intro || "Study top to bottom.") + " A row is ticked when its topics are finished or marked confident." + (PLAN.link ? ' ' + esc(PLAN.linkLead || "") + ' <a href="' + esc(PLAN.link) + '">' + esc(PLAN.linkText || "Open the full plan") + "</a>." : "") + '</p><ol class="planlist">';
+    PLAN.items.forEach(function (it) {
+      if (it.tier !== tier) { tier = it.tier; h += '<li class="plan-tier">' + esc(PLAN.tiers[tier] || "Tier " + tier) + "</li>"; }
+      var ok = planDone(it), isNext = it === next;
+      h += '<li class="plan-row' + (ok ? " ok" : "") + (isNext ? " next" : "") + '"><span class="plan-n" aria-hidden="true">' + (ok ? "\u2713" : it.n) + '</span><span class="lr-main"><span class="plan-name">' + (ok ? '<span class="sr">Done: </span>' : "") + esc(it.name) + (isNext ? ' <span class="chip go">Next</span>' : "") + "</span><small>" +
+        it.ids.map(function (id) { var t = topicById(id); return t ? '<a href="#/t/' + id + '">' + esc(t.title) + "</a> " + (topicFinished(t) ? "done" : topicPct(t) + "%, " + leftText(leftMine(t))) : ""; }).join(" \u00B7 ") + (it.note ? " " + esc(it.note) : "") + "</small></span></li>";
+    });
+    return h + "</ol></div></details>";
+  }
   function reviewHTML() {
     var list = reviewItems();
-    var h = '<div class="folds">' + labelsPanel() + '<details class="fold" data-fold="revOpen"' + (S.revOpen ? " open" : "") + '><summary><h2>Needs another look</h2><span class="cnt">' + list.length + '</span><span class="fold-sum">missed questions, hints, low ratings</span></summary><div class="fold-body">';
+    var h = '<div class="folds">' + planHTML() + labelsPanel() + '<details class="fold" data-fold="revOpen"' + (S.revOpen ? " open" : "") + '><summary><h2>Needs another look</h2><span class="cnt">' + list.length + '</span><span class="fold-sum">missed questions, hints, low ratings</span></summary><div class="fold-body">';
     if (!list.length) h += '<p class="muted small">Nothing yet. A topic shows up here when you miss check questions, need two or more hints on a problem, or rate yourself Lost or Shaky.</p>';
     else h += '<ul class="lrows">' + list.map(function (r) {
       return '<li class="lrow"><span class="lr-main"><a href="#/t/' + r.t.id + r.link + '">' + esc(r.t.title) + "</a><small>" + esc(cap(r.why.join(" \u00B7 "))) + '</small></span><span class="meta">' + ((S.topics[r.t.id] || {}).confident ? "marked confident" : leftText(leftMine(r.t))) + "</span></li>";
@@ -792,7 +810,7 @@
       h += '<details class="sd-unit" data-sui="' + ui + '"' + (open ? " open" : "") + '><summary><span class="sd-n">' + (ui + 1) + '</span><span class="sd-t">' + esc(u.title) + '<small class="sd-ut">' + (sumMine(u.topics) < 1 ? "all done" : shortMin(sumMine(u.topics)) + " left") + "</small></span><small title='Topics finished or marked confident'>" + u.topics.filter(topicFinished).length + "/" + u.topics.length + "</small></summary><ul>" +
         u.topics.map(function (t) {
           var cv = confOf(t.id), on = t.id === here, tp = topicPct(t), mark = cv ? icon(cv) : '<span class="sd-dot' + (started(t) ? " started" : "") + '" style="--p:' + tp + '%" aria-hidden="true"></span>';
-          var x = '<li><a href="#/t/' + t.id + '"' + (on && !stage ? ' aria-current="page"' : on ? ' aria-current="true"' : "") + ">" + mark + '<span class="sd-tt">' + esc(t.title) + "</span>" + (L[t.id] ? '<span class="sd-pct' + (tp ? "" : " zero") + '">' + tp + "%</span>" : "") + '<span class="sd-min">' + (leftMine(t) < 1 ? "\u2713" : shortMin(leftMine(t))) + "</span>" + (topicMarks(t).length ? '<span class="sd-lab" title="Labeled items">' + topicMarks(t).length + "</span>" : "") + "</a>";
+          var x = '<li><a href="#/t/' + t.id + '"' + (on && !stage ? ' aria-current="page"' : on ? ' aria-current="true"' : "") + ">" + mark + '<span class="sd-tt">' + esc(t.title) + "</span>" + (planNums(t.id) ? '<span class="sd-plan" title="Final study order">#' + planNums(t.id) + "</span>" : "") + (L[t.id] ? '<span class="sd-pct' + (tp ? "" : " zero") + '">' + tp + "%</span>" : "") + '<span class="sd-min">' + (leftMine(t) < 1 ? "\u2713" : shortMin(leftMine(t))) + "</span>" + (topicMarks(t).length ? '<span class="sd-lab" title="Labeled items">' + topicMarks(t).length + "</span>" : "") + "</a>";
           if (on) x += '<ul class="sd-stages">' + STAGES.filter(function (st) { return has(t, st); }).map(function (st) { return '<li><a href="#/t/' + t.id + "/" + st + '"' + (st === stage ? ' aria-current="page"' : "") + ">" + NAMES[st] + (stageDone(t, st) ? ' <span class="sd-ok" aria-label="done">\u2713</span>' : st === "practice" ? "" : '<span class="sd-min">' + (stagePct(t, st) ? stagePct(t, st) + "% \u00B7 " : "") + shortMin(Math.max(1, stageLeft(t, st))) + "</span>") + "</a></li>"; }).join("") + "</ul>";
           return x + "</li>";
         }).join("") + "</ul></details>";
@@ -851,6 +869,7 @@
         if (confOf(t.id)) chips += confChip(t.id);
         else if (started(t)) chips += '<span class="chip go">In progress</span>';
         if ((t.testOut || []).indexOf(lv) >= 0 && !s.confident) chips += '<span class="chip info">Optional at your level</span>';
+        if (planNums(t.id)) chips = '<span class="chip plan" title="Its place in the final study order">Final plan #' + planNums(t.id) + "</span>" + chips;
         chips += '<span class="chip">' + (has(t, "learn") ? (has(t, "practice") ? "Lesson and practice" : "Lesson ready") : has(t, "practice") ? "Practice only" : "Coming soon") + "</span>";
         return '<li><a class="topic" href="#/t/' + t.id + '"><span class="dot ' + dot + '" style="--p:' + topicPct(t) + '%" aria-hidden="true"></span><span class="txt"><h3>' + esc(t.title) + "</h3><p>" + esc(t.blurb) + '</p><p class="meta">' + (t.lecture ? "Lecture " + t.lecture + " · " : "") + dur(topicMin(t)) + (started(t) ? " · " + leftText(leftMine(t)) : "") + (allSpent(t) >= 1 ? " · " + Math.round(allSpent(t)) + " min spent" : "") + '</p></span><span class="chips">' + (L[t.id] ? pctChip(topicPct(t)) : "") + '<span class="tl" data-tid="' + t.id + '">' + topicDots(t) + "</span>" + chips + "</span></a></li>";
       }).join("") + "</ul></details>";

@@ -688,7 +688,7 @@
     if (!PLAN) return "";
     var done = PLAN.items.filter(planDone).length, next = PLAN.items.filter(function (it) { return !planDone(it); })[0], tier = "";
     var h = '<details class="fold plan" data-fold="planOpen"' + (S.planOpen === false ? "" : " open") + '><summary><h2>' + esc(PLAN.title) + '</h2><span class="cnt">' + done + " of " + PLAN.items.length + '</span><span class="fold-sum">' + (next ? "next: " + next.n + ". " + esc(next.name) : "all done") + '</span></summary><div class="fold-body">' +
-      '<p class="muted small">Study top to bottom: each topic comes after what it depends on. A row is ticked when its topics are finished or marked confident. For the order to attempt questions on exam day, <a href="' + esc(PLAN.link) + '">open the exam-day plan</a>.</p><ol class="planlist">';
+      '<p class="muted small">' + esc(PLAN.intro || "Study top to bottom.") + " A row is ticked when its topics are finished or marked confident." + (PLAN.link ? ' ' + esc(PLAN.linkLead || "") + ' <a href="' + esc(PLAN.link) + '">' + esc(PLAN.linkText || "Open the full plan") + "</a>." : "") + '</p><ol class="planlist">';
     PLAN.items.forEach(function (it) {
       if (it.tier !== tier) { tier = it.tier; h += '<li class="plan-tier">' + esc(PLAN.tiers[tier] || "Tier " + tier) + "</li>"; }
       var ok = planDone(it), isNext = it === next;

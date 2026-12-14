@@ -741,3 +741,20 @@ body.nb-open .nb{transform:none; visibility:visible}
 .pad-row{display:flex; align-items:center; gap:14px; font-size:12.5px}
 #padState{margin-left:auto; font:500 11.5px/1 var(--mono); color:var(--muted)}
 .nb-head .seg button{padding:6px 9px}
+
+/* ---- the final study order ---- */
+.planlist{list-style:none; margin:8px 0 0; padding:0}
+.plan-tier{font:600 11.5px/1 var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--muted); padding:14px 0 6px}
+.plan-tier:first-child{padding-top:4px}
+.plan-row{display:flex; align-items:flex-start; gap:12px; padding:8px 0; border-top:1px solid var(--line)}
+.plan-n{flex:none; width:26px; height:26px; border-radius:99px; display:inline-flex; align-items:center; justify-content:center; font:600 12.5px/1 var(--mono); border:1px solid var(--line); background:var(--surface-2); color:var(--ink)}
+.plan-row.next .plan-n{border-color:var(--saffron); background:var(--saffron-soft); color:var(--saffron-ink)}
+.plan-row.ok .plan-n{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.plan-row.ok .plan-name{color:var(--muted)}
+.plan-name{font-weight:600; font-size:14.5px}
+.plan-row small a{color:inherit; text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:2px}
+.plan-row small a:hover{text-decoration-color:var(--saffron)}
+.chip.plan{color:var(--saffron-ink); border-color:var(--saffron); background:transparent; font-weight:600}
+.sd-plan{flex:none; font:600 10.5px/1 var(--mono); padding:3px 5px; border-radius:99px; border:1px solid var(--saffron); color:var(--saffron-ink)}
+/* The sidebar is narrow: a topic with a plan number shows that and the time left, not the percent too. */
+.sd-plan + .sd-pct{display:none}
