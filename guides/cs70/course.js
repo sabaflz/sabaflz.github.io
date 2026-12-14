@@ -30,25 +30,27 @@ window.COURSE = {
     { name: "Midterm", date: "2026-10-15" },
     { name: "Final", date: "2026-12-18" }
   ],
-  /* The study order for the final, from the CS 70 Final Plan page (../cs70-final-plan/).
-     Each item names the tracker topic and the guide topics that teach it. */
+  /* The order to study for the final. The topics are the ones on the CS 70 Final Plan page
+     (../cs70-final-plan/), reordered so that each one comes after what it depends on. That page
+     keeps the order to attempt the questions in on exam day. Each item names the tracker topic
+     and the guide topics that teach it. */
   plan: {
     title: "Final study order", link: "../cs70-final-plan/",
-    tiers: { A: "Bank first", B: "After a focused review", C: "Do last" },
+    tiers: { A: "Probability basics", B: "Expectation through concentration", C: "Markov chains and continuous", D: "Last" },
     items: [
-      { n: 1, tier: "A", name: "Concentration and LLN", ids: ["concentration"] },
-      { n: 2, tier: "A", name: "Expectation and linearity", ids: ["linearity"] },
-      { n: 3, tier: "A", name: "Variance", ids: ["variance"] },
-      { n: 4, tier: "A", name: "Covariance and correlation", ids: ["covariance", "conditional-expectation"] },
-      { n: 5, tier: "A", name: "Inclusion-exclusion and the union bound", ids: ["events"] },
-      { n: 6, tier: "A", name: "Conditional probability and Bayes", ids: ["conditional"] },
-      { n: 7, tier: "B", name: "Continuous distributions", ids: ["continuous"] },
-      { n: 8, tier: "B", name: "Gaussian and the CLT", ids: ["gaussian"] },
-      { n: 9, tier: "B", name: "Counting", ids: ["counting"] },
-      { n: 10, tier: "B", name: "Markov chains", ids: ["markov-chains", "markov-chains-ii"] },
-      { n: 11, tier: "C", name: "Joint distributions and independence of random variables", ids: ["linearity"], note: "Taught in the Linearity of expectation lesson." },
-      { n: 12, tier: "C", name: "Stable matching", ids: ["stable-matching"] },
-      { n: 13, tier: "C", name: "Countability", ids: ["countability"] }
+      { n: 1, tier: "A", name: "Conditional probability and Bayes", ids: ["conditional"] },
+      { n: 2, tier: "A", name: "Inclusion-exclusion and the union bound", ids: ["events"] },
+      { n: 3, tier: "B", name: "Expectation and linearity", ids: ["linearity"] },
+      { n: 4, tier: "B", name: "Joint distributions and independence of random variables", ids: ["linearity"], note: "Taught in the same lesson as number 3." },
+      { n: 5, tier: "B", name: "Variance", ids: ["variance"] },
+      { n: 6, tier: "B", name: "Covariance and correlation", ids: ["covariance", "conditional-expectation"] },
+      { n: 7, tier: "B", name: "Concentration and LLN", ids: ["concentration"] },
+      { n: 8, tier: "C", name: "Markov chains", ids: ["markov-chains", "markov-chains-ii"] },
+      { n: 9, tier: "C", name: "Continuous distributions", ids: ["continuous"] },
+      { n: 10, tier: "C", name: "Gaussian and the CLT", ids: ["gaussian"] },
+      { n: 11, tier: "D", name: "Counting", ids: ["counting"] },
+      { n: 12, tier: "D", name: "Stable matching", ids: ["stable-matching"] },
+      { n: 13, tier: "D", name: "Countability", ids: ["countability"] }
     ]
   },
   levels: [
