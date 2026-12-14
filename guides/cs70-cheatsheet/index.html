@@ -371,6 +371,16 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <div class="fml">v − e + f = 2  (connected planar)<br>simple, v ≥ 3:  e ≤ 3v − 6<br>no triangles / bipartite:  e ≤ 2v − 4</div>
       <p class="use"><b>Use:</b> prove a graph is <b>not</b> planar by violating the edge bound. K₅ and K₃,₃ are the two forbidden cores. f counts faces including the outer one.</p>
     </div>
+    <div class="card">
+      <h3>Bipartite graphs and coloring</h3>
+      <div class="fml">bipartite ⟺ 2-colorable ⟺ no odd cycle<br>K(m,n): m·n edges<br>planar ⟹ some vertex has degree ≤ 5</div>
+      <p class="use"><b>Use:</b> split the vertices into two sides with every edge crossing. Every planar graph can be colored with 5 colors (the note proves 5, the true answer is 4); a tree is always 2-colorable.</p>
+    </div>
+    <div class="card">
+      <h3>Tree facts for induction</h3>
+      <div class="fml">every tree with ≥ 2 vertices has ≥ 2 leaves<br>remove a leaf ⟹ still a tree</div>
+      <p class="use"><b>Use:</b> the standard induction on trees. Remove a leaf, apply the hypothesis to the smaller tree, put the leaf back. Build smaller from bigger, never the other way round.</p>
+    </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
     <div class="q">"Prove this graph property for all graphs of a type."</div>
@@ -401,6 +411,20 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <div class="fml">proposer-optimal &amp; receiver-pessimal</div>
       <p class="use"><b>Use:</b> every proposer gets the best partner possible in <i>any</i> stable matching; every receiver gets their worst. The side that proposes wins.</p>
       <div class="ex"><span class="lbl">Key lemmas</span> Improvement lemma: a receiver's partner only gets better over time. A proposer is never rejected by a valid partner.</div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>Why it works (the four proofs)</h3>
+      <div class="fml">1. Halts: each non-final day crosses ≥ 1 name off a list, so ≤ n² days<br>2. Improvement lemma: after an offer from J, a candidate always holds J or better<br>3. Everyone matched: an unmatched job was rejected by all n candidates, who then all hold offers, but only n jobs exist<br>4. Stable: if J prefers C* to its partner, C* rejected J for someone she likes more, and by (2) still has someone better</div>
+      <p class="use"><b>Use:</b> quote these by name in proofs. (2) is proved by induction on the day, or by well-ordering (take the first day it fails).</p>
+    </div>
+    <div class="card">
+      <h3>Optimal and pessimal, precisely</h3>
+      <div class="fml">optimal partner of x = best partner x has in ANY stable matching<br>pessimal partner = worst partner in any stable matching<br>jobs propose ⟹ job-optimal AND candidate-pessimal</div>
+      <p class="use"><b>Use:</b> "optimal" is not "first choice". An instance can have several stable matchings; run the algorithm with each side proposing to find the two extremes. If both runs give the same matching, it is the only stable one.</p>
+    </div>
+    <div class="card">
+      <h3>Traps</h3>
+      <p class="use"><b>Rogue couple:</b> both must prefer each other, one-sided envy is not enough.<br><b>Holding an offer</b> is not accepting; she can still trade up.<br><b>Roommates</b> (anyone with anyone) may have no stable pairing at all.<br><b>Proposers</b> only move down their lists, <b>receivers</b> only move up.<br>To show a matching is unstable, name one rogue couple. To show it is stable, check every unmatched pair.</p>
     </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
@@ -435,6 +459,25 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
     <div class="card">
       <h3>Reductions</h3>
       <p class="use"><b>Use:</b> to show a new problem is undecidable, assume you could solve it, then use that to solve Halting. If solving the new one would solve Halting, it must be undecidable too.</p>
+    </div>
+    <div class="card">
+      <h3>Functions and Cantor–Bernstein</h3>
+      <div class="fml">one-to-one (injective): different inputs, different outputs<br>onto (surjective): every element of B is hit<br>bijection: both<br>injection A→B and injection B→A ⟹ bijection exists</div>
+      <p class="use"><b>Use:</b> you rarely need an exact bijection. An injection into ℕ (or into any countable set) proves countable. An injection from an uncountable set into S proves S uncountable.</p>
+    </div>
+    <div class="card">
+      <h3>Countable sets to quote</h3>
+      <div class="fml">ℕ, ℤ, evens, ℚ, ℕ×ℕ<br>all finite-length binary strings<br>polynomials with ℕ (or ℤ, ℚ) coefficients<br>all computer programs<br>any subset of a countable set<br>finite product, countable union of countable sets</div>
+      <p class="use"><b>Use:</b> the recipe is "list by size, then in order within each size" so every element shows up at a finite position. Programs are finite strings, so there are only countably many.</p>
+    </div>
+    <div class="card">
+      <h3>Uncountable sets to quote</h3>
+      <div class="fml">[0,1], ℝ, any interval<br>infinite binary strings<br>power set P(ℕ)<br>functions ℕ → {0,1}, functions ℕ → ℕ<br>the Cantor set (length 0 but uncountable)</div>
+      <p class="use"><b>Use:</b> diagonalize, or inject a known uncountable set. |P(S)| &gt; |S| always. Countably many programs but uncountably many functions means some function is not computable.</p>
+    </div>
+    <div class="card">
+      <h3>Diagonalization details</h3>
+      <p class="use">Write the assumed list as rows of infinite digit strings. Change digit n of row n (the note adds 2 mod 10, not 1, so 0.4999… = 0.5000… cannot sneak the new number back onto the list). The new string differs from every row, so the list was not complete.<br><b>Trap:</b> diagonalization needs infinite-length objects. It fails on finite strings because the diagonal object would be infinite and so not in the set.</p>
     </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
@@ -475,6 +518,37 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <h3>Inclusion-exclusion (counting)</h3>
       <div class="fml">|A∪B| = |A| + |B| − |A∩B|<br>|A∪B∪C| = Σ|singles| − Σ|pairs| + |A∩B∩C|</div>
       <p class="use"><b>Use:</b> count a union without double-counting overlaps. Add singles, subtract pairs, add triples, alternating.</p>
+    </div>
+    <div class="card">
+      <h3>The three rules</h3>
+      <div class="fml">First rule: a sequence of choices multiplies, n₁·n₂·…·nₖ<br>Second rule: order does not matter ⟹ divide ordered count by the number of orderings of each object<br>Zeroth rule: a bijection between two sets ⟹ same size</div>
+      <p class="use"><b>Use:</b> the second rule only works when every object has the same number of orderings. Stars and bars is the zeroth rule: objects ↔ strings of stars and bars.</p>
+    </div>
+    <div class="card">
+      <h3>Draw k from n: the four cases</h3>
+      <div class="fml">order, with replacement: nᵏ<br>order, no replacement: n!/(n−k)!<br>no order, no replacement: C(n,k)<br>no order, with replacement: C(n+k−1, k)</div>
+      <p class="use"><b>Use:</b> ask two questions before any formula. Does order matter? Can an item repeat? The last row is stars and bars with k stars and n−1 bars.</p>
+      <div class="ex"><span class="lbl">Examples</span> k coin flips: 2ᵏ. Deal 3 cards in order: 52·51·50. Poker hand: C(52,5). 5 fruits from 3 kinds: C(7,5) = 21.</div>
+    </div>
+    <div class="card">
+      <h3>Anagrams and repeated items</h3>
+      <div class="fml">n letters, groups of sizes a, b, c…: n! / (a!·b!·c!…)<br>BANANA: 6!/(3!·2!·1!) = 60</div>
+      <p class="use"><b>Use:</b> arrange as if all distinct, then divide by the orderings inside each group of identical items.</p>
+    </div>
+    <div class="card">
+      <h3>Stars and bars variants</h3>
+      <div class="fml">k identical items into n labeled bins: C(k+n−1, n−1)<br>every bin ≥ 1: C(k−1, n−1)<br>xᵢ ≥ cᵢ: give out the minimums first, then free count</div>
+      <p class="use"><b>Balls in bins:</b> labeled balls, labeled bins: nᵐ. Identical balls, labeled bins: stars and bars. Always ask what is labeled.</p>
+    </div>
+    <div class="card">
+      <h3>Identities worth knowing</h3>
+      <div class="fml">C(n,k) = C(n,n−k)<br>Σₖ C(n,k) = 2ⁿ<br>k·C(n,k) = n·C(n−1,k−1)<br>Σₖ C(n,k)² = C(2n,n)<br>C(n,k) = C(n−1,k−1) + C(n−1,k)<br>Σₖ k·C(n,k) = n·2ⁿ⁻¹</div>
+      <p class="use"><b>Combinatorial proof:</b> say what set both sides count. Typical stories: pick a committee, pick a committee with a chair, split on whether a fixed person is in.</p>
+    </div>
+    <div class="card">
+      <h3>The "at least one" trap</h3>
+      <p class="use">Do not "pick one required item, then fill the rest freely": objects with two required items get counted twice. Use the complement instead.</p>
+      <div class="ex"><span class="lbl">Example</span> 4-person committees from 6 seniors and 5 juniors with ≥ 1 senior: C(11,4) − C(5,4) = 330 − 5 = 325. The wrong way, 6·C(10,3) = 720, overcounts.</div>
     </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
@@ -522,6 +596,37 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <div class="fml">P(A∪B) = P(A)+P(B)−P(A∩B)<br>P(∪ Aᵢ) ≤ Σ P(Aᵢ)   (union bound)</div>
       <p class="use"><b>Use:</b> inclusion-exclusion is exact; the union bound is a quick upper bound when you only need "the chance something goes wrong is small".</p>
     </div>
+    <div class="card">
+      <h3>Probability space basics</h3>
+      <div class="fml">0 ≤ P(ω) ≤ 1, Σ P(ω) = 1<br>P(Aᶜ) = 1 − P(A)<br>biased coin: a fixed sequence with r heads in n flips has pʳ(1−p)ⁿ⁻ʳ<br>exactly r heads: C(n,r)·pʳ(1−p)ⁿ⁻ʳ</div>
+      <p class="use"><b>Four steps every time:</b> name Ω, give each outcome its probability (uniform or not?), list the outcomes in the event, add them up. For dice use ordered pairs (36 outcomes) so the space is uniform.</p>
+    </div>
+    <div class="card">
+      <h3>Classic models</h3>
+      <div class="fml">m balls, n bins: P(bin 1 empty) = (1 − 1/n)ᵐ<br>birthday, k people: P(all different) = 365·364·…·(365−k+1) / 365ᵏ<br>23 people ⟹ P(shared) just over 1/2<br>flush: 4·C(13,5) / C(52,5)<br>two dice, at least one 6: 1 − (5/6)² = 11/36</div>
+      <p class="use"><b>Use:</b> "at least one" is nearly always 1 − P(none). Sampling without replacement can be counted ordered or unordered, as long as top and bottom match.</p>
+    </div>
+    <div class="card">
+      <h3>Monty Hall and trees</h3>
+      <p class="use">Draw the tree: each branch is a conditional probability, multiply along a path (product rule), add the paths that land in the event.<br><b>Monty Hall:</b> your first pick is right with probability 1/3, so switching wins with probability 2/3.<br><b>Two bins:</b> pick a bin, then a ball. Outcomes are not equally likely; weight each ball by P(bin)·P(ball | bin).</p>
+    </div>
+    <div class="card">
+      <h3>Bayes over a partition</h3>
+      <div class="fml">P(B) = Σᵢ P(B | Aᵢ)·P(Aᵢ)<br>P(Aⱼ | B) = P(B | Aⱼ)·P(Aⱼ) / Σᵢ P(B | Aᵢ)·P(Aᵢ)</div>
+      <p class="use"><b>Use:</b> the Aᵢ must be disjoint and cover everything. P(A | B) and P(B | A) are different numbers; never drop the prior P(A).</p>
+      <div class="ex"><span class="lbl">Example</span> 5% affected, test positive for 90% of affected and 20% of healthy. P(+) = 0.9·0.05 + 0.2·0.95 = 0.235. P(affected | +) = 0.045/0.235 = 9/47 ≈ 0.19.</div>
+    </div>
+    <div class="card">
+      <h3>Independence, carefully</h3>
+      <div class="fml">mutual independence of n events: product rule for EVERY subset of size ≥ 2 (2ⁿ − n − 1 conditions)<br>pairwise independent does not imply mutually independent<br>disjoint events with positive probability are NOT independent<br>independent ⟹ complements independent too</div>
+      <p class="use"><b>Counterexample to remember:</b> two fair flips, A = first is heads, B = second is heads, C = the flips match. Every pair is independent, but P(A∩B∩C) = 1/4 ≠ 1/8.</p>
+    </div>
+    <div class="card">
+      <h3>Unions: which tool</h3>
+      <div class="fml">disjoint: add<br>independent: 1 − Π (1 − P(Aᵢ))<br>general: inclusion-exclusion, alternating signs over all k-way intersections<br>P(∪Aᵢ) = Σ P(Aᵢ) − Σ P(Aᵢ∩Aⱼ) + Σ P(Aᵢ∩Aⱼ∩Aₖ) − …<br>quick bound: P(∪Aᵢ) ≤ Σ P(Aᵢ)</div>
+      <p class="use"><b>Use:</b> stopping inclusion-exclusion after an odd number of groups gives an upper bound, after an even number a lower bound. The union bound is the one-group case and needs no independence.</p>
+      <div class="ex"><span class="lbl">Examples</span> Numbers 1 to 100 divisible by 2, 3 or 5: 50+33+20 − 16−10−6 + 3 = 74. Three dice, your number shows at least once: 1 − (5/6)³ = 91/216 ≈ 0.42, not 1/2.</div>
+    </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
     <div class="q">"Find the probability of ..."</div>
@@ -559,6 +664,42 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <h3>Independence of RVs</h3>
       <div class="fml">X,Y independent ⟺ P(X=a,Y=b)=P(X=a)P(Y=b)<br>then E[XY] = E[X]·E[Y]</div>
       <p class="use"><b>Use:</b> needed for variances of sums and for products of expectations. Linearity never needs it; products do.</p>
+    </div>
+    <div class="card">
+      <h3>Random variables and distributions</h3>
+      <div class="fml">X : Ω → ℝ (a function, nothing random about it)<br>distribution: every value a with P(X = a); they sum to 1<br>the events {X = a} partition Ω</div>
+      <p class="use"><b>Use:</b> write P(X = a), never "P(X)". E[X] need not be a value X can take (a die has mean 3.5). Expectations can be negative.</p>
+    </div>
+    <div class="card">
+      <h3>Geometric facts</h3>
+      <div class="fml">P(X = i) = (1−p)ⁱ⁻¹·p, i = 1, 2, …<br>P(X &gt; n) = (1−p)ⁿ<br>memoryless: P(X &gt; m+n | X &gt; m) = P(X &gt; n)<br>tail sum: E[X] = Σ_{i≥1} P(X ≥ i) = 1/p</div>
+      <p class="use"><b>Use:</b> counts trials up to and including the first success. Past failures tell you nothing about the future wait.</p>
+    </div>
+    <div class="card">
+      <h3>Poisson facts</h3>
+      <div class="fml">P(X = i) = e^(−λ)·λⁱ / i!, i = 0, 1, 2, …<br>E = Var = λ<br>limit of Bin(n, λ/n) as n → ∞<br>X ~ Poi(λ), Y ~ Poi(μ) independent ⟹ X+Y ~ Poi(λ+μ)</div>
+      <p class="use"><b>Use:</b> counts of events at a constant average rate (typos per page, calls per minute). If the window doubles, λ doubles.</p>
+    </div>
+    <div class="card">
+      <h3>Joint distributions</h3>
+      <div class="fml">joint: P(X = a, Y = b) for every pair, sums to 1<br>marginal: P(X = a) = Σ_b P(X = a, Y = b)<br>conditional: P(X = a | Y = b) = P(X = a, Y = b) / P(Y = b)<br>independent ⟺ every joint entry = product of its marginals</div>
+      <p class="use"><b>Use:</b> draw the table, add rows and columns for the marginals. To show dependence, one entry that is not the product is enough (a zero entry with nonzero marginals does it). Functions of independent variables are independent.</p>
+    </div>
+    <div class="card">
+      <h3>What linearity does not give</h3>
+      <div class="fml">E[XY] ≠ E[X]·E[Y] in general (true if independent)<br>E[1/X] ≠ 1/E[X], E[X²] ≠ (E[X])²<br>E[g(X)] ≠ g(E[X]) unless g is linear</div>
+      <p class="use"><b>Use:</b> linearity is only about sums and constant multiples, and it never needs independence.</p>
+    </div>
+    <div class="card">
+      <h3>Standard expectation results</h3>
+      <div class="fml">empty bins, m balls into n bins: n·(1 − 1/n)ᵐ<br>fixed points of a random permutation: 1 (and Var = 1)<br>sum of two dice: 7<br>coupon collector, n cards: n·(1 + 1/2 + … + 1/n) ≈ n·(ln n + 0.58)<br>Bin(n,p) = n indicators ⟹ np</div>
+      <p class="use"><b>Coupon collector:</b> split the wait into stages; stage i is Geometric with p = (n−i+1)/n, so its mean is n/(n−i+1). Add by linearity.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>Conditional expectation</h3>
+      <div class="fml">E[X | Y = y] = Σₓ x·P(X = x | Y = y) (a number)<br>E[X | Y] is a random variable, a function of Y<br>total expectation: E[X] = Σ_y E[X | Y = y]·P(Y = y) = E[E[X | Y]]<br>random sum, N independent of the terms: E[X₁+…+X_N] = E[N]·μ<br>X = f(Y) ⟹ E[X | Y] = X</div>
+      <p class="use"><b>Use:</b> split into cases, average each case, weight by how likely the case is. First-step equations for Markov chains are exactly this.</p>
+      <div class="ex"><span class="lbl">Example</span> Rainy with probability 1/3 and then the commute averages 40 min, otherwise 25 min. E = (1/3)·40 + (2/3)·25 = 30.</div>
     </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
@@ -601,6 +742,33 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <div class="fml">ρ(X,Y) = <span class="frac"><span>Cov(X,Y)</span><span>SD(X)·SD(Y)</span></span> ∈ [−1, 1]</div>
       <p class="use"><b>Use:</b> covariance rescaled to a unit-free number. ±1 means a perfect linear relationship, 0 means uncorrelated.</p>
     </div>
+    <div class="card">
+      <h3>Variance by indicators</h3>
+      <div class="fml">X = Σ Iᵢ ⟹ E[X²] = Σᵢ E[Iᵢ] + Σ_{i≠j} E[IᵢIⱼ]<br>E[IᵢIⱼ] = P(both happen)<br>the second sum has n(n−1) ordered pairs</div>
+      <p class="use"><b>Use:</b> when the indicators are dependent. Iᵢ² = Iᵢ. Then Var = E[X²] − (E[X])².</p>
+      <div class="ex"><span class="lbl">Example · fixed points</span> E[Iᵢ] = 1/n, E[IᵢIⱼ] = 1/(n(n−1)). E[X²] = 1 + 1 = 2, so Var = 2 − 1 = 1.</div>
+    </div>
+    <div class="card">
+      <h3>Variances to quote</h3>
+      <div class="fml">fair die: 35/12<br>Uniform{1,…,n}: (n² − 1)/12<br>Bernoulli p(1−p) ≤ 1/4<br>Geometric (1−p)/p², Poisson λ<br>random walk, n steps of ±1: E = 0, Var = n, SD = √n</div>
+      <p class="use"><b>Use:</b> standard deviation is in the units of X, variance is in units squared. Var is never negative; Var = 0 means X is constant.</p>
+    </div>
+    <div class="card">
+      <h3>Covariance rules</h3>
+      <div class="fml">Cov(X,Y) = E[(X−μ_X)(Y−μ_Y)] = E[XY] − E[X]E[Y]<br>Cov(X,X) = Var(X), Cov(X,Y) = Cov(Y,X)<br>Cov(aX + b, cY + d) = a·c·Cov(X,Y)<br>bilinear: Cov(X+Y, Z) = Cov(X,Z) + Cov(Y,Z)<br>indicators: Cov(I_A, I_B) = P(A∩B) − P(A)P(B)</div>
+      <p class="use"><b>Use:</b> expand like brackets. Cov(X+2Y, 3X−Y) = 3Var(X) + 5Cov(X,Y) − 2Var(Y).</p>
+    </div>
+    <div class="card">
+      <h3>General variance of a sum</h3>
+      <div class="fml">Var(ΣXᵢ) = Σ Var(Xᵢ) + 2·Σ_{i&lt;j} Cov(Xᵢ,Xⱼ)<br>Var(X − Y) = Var(X) + Var(Y) − 2Cov(X,Y)<br>Var(aX + bY) = a²Var(X) + b²Var(Y) + 2ab·Cov(X,Y)<br>independent: Var(X − Y) = Var(X) + Var(Y) (still a plus)</div>
+      <p class="use"><b>Traps:</b> the 2 in front of the covariance; the sign for a difference; adding variances of dependent variables; standard deviations never add.</p>
+    </div>
+    <div class="card">
+      <h3>Uncorrelated vs independent, and correlation</h3>
+      <div class="fml">independent ⟹ Cov = 0 (uncorrelated)<br>Cov = 0 does NOT imply independent<br>standardized X̃ = (X − μ)/σ has mean 0, variance 1<br>ρ(X,Y) = E[X̃·Ỹ] ∈ [−1, 1]<br>ρ = ±1 ⟺ Y = aX + b exactly (a &gt; 0 for +1, a &lt; 0 for −1)</div>
+      <p class="use"><b>Use:</b> correlation has no units and does not change when you rescale. A large covariance means nothing by itself; divide by both SDs.</p>
+      <div class="ex"><span class="lbl">Counterexample</span> (X,Y) uniform on (1,0), (−1,0), (0,1), (0,−1): XY is always 0 and both means are 0, so Cov = 0, yet X = ±1 forces Y = 0.</div>
+    </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
     <div class="q">"Find Var(X)."</div>
@@ -635,6 +803,22 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <h3>Sample size / confidence</h3>
       <div class="fml">to get |Aₙ − μ| &lt; ε with prob ≥ 1 − δ:<br>n ≥ <span class="frac"><span>σ²</span><span>ε²·δ</span></span>   (proportions: n ≥ <span class="frac"><span>1</span><span>4ε²δ</span></span>)</div>
       <p class="use"><b>Use:</b> "how many samples for this accuracy and confidence?" From Chebyshev on Aₙ. For a proportion, σ² ≤ 1/4.</p>
+    </div>
+    <div class="card">
+      <h3>Proof ideas (asked on exams)</h3>
+      <div class="fml">Markov: X ≥ c·I{X ≥ c}, take expectations<br>Chebyshev: apply Markov to Y = (X − μ)² with threshold c²<br>LLN: Chebyshev on the average, Var(Aₙ) = σ²/n → 0</div>
+      <p class="use"><b>Use:</b> the same trick proves new bounds: apply Markov to any nonnegative increasing function of X.</p>
+    </div>
+    <div class="card">
+      <h3>Using the bounds correctly</h3>
+      <div class="fml">Markov needs X ≥ 0; for X ≥ −b shift first: X + b<br>Chebyshev is two-sided: P(X ≥ μ + c) ≤ P(|X − μ| ≥ c) ≤ Var/c²<br>within k SDs: at least 1 − 1/k²<br>a bound above 1 tells you nothing</div>
+      <p class="use"><b>Traps:</b> Chebyshev uses the variance and c², not the SD and c. A one-sided question still goes through the two-sided bound. To bound P(X ≤ a) with Markov, switch to a nonnegative variable that is large when X is small.</p>
+      <div class="ex"><span class="lbl">Example</span> n fair tosses, at least 3n/4 heads. Markov: ≤ (n/2)/(3n/4) = 2/3. Chebyshev: ≤ (n/4)/(n/4)² = 4/n.</div>
+    </div>
+    <div class="card">
+      <h3>Estimating p by polling</h3>
+      <div class="fml">p̂ = (X₁+…+Xₙ)/n, E[p̂] = p, Var(p̂) = p(1−p)/n ≤ 1/(4n)<br>P(|p̂ − p| ≥ ε) ≤ 1/(4nε²)<br>so n ≥ 1/(4ε²δ) samples<br>ε = 0.1, δ = 0.05 ⟹ n = 500<br>general mean: n ≥ σ²/(ε²δ)</div>
+      <p class="use"><b>Confidence interval:</b> [p̂ − ε, p̂ + ε] contains p with probability ≥ 1 − δ. ε is the error you allow, δ the chance of failing, 1 − δ the confidence. Halving ε costs 4 times the samples; halving δ costs 2 times.</p>
     </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
@@ -671,6 +855,27 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <div class="fml">f = λe^(−λx),  x ≥ 0<br>F = 1 − e^(−λx),  E = <span class="frac"><span>1</span><span>λ</span></span>,  Var = <span class="frac"><span>1</span><span>λ²</span></span></div>
       <p class="use"><b>Use:</b> waiting time for a continuous random event (the continuous cousin of geometric). Memoryless: P(X &gt; s+t | X &gt; s) = P(X &gt; t).</p>
     </div>
+    <div class="card">
+      <h3>Continuous basics</h3>
+      <div class="fml">P(X = a) = 0 for every single point<br>P(a &lt; X &lt; b) = P(a ≤ X ≤ b) = F(b) − F(a)<br>f(x) can exceed 1; it is probability per unit length<br>P(x ≤ X ≤ x + dx) ≈ f(x)·dx<br>F goes from 0 to 1 and never decreases</div>
+      <p class="use"><b>Use:</b> always check ∫f = 1 first. For a density given by a picture (triangle, trapezoid), areas are faster than integrals.</p>
+    </div>
+    <div class="card">
+      <h3>Exponential in practice</h3>
+      <div class="fml">P(X &gt; a) = e^(−λa)<br>rate λ per unit time ⟹ mean wait 1/λ<br>limit of Geometric with tiny time slices<br>E[X²] = 2/λ²</div>
+      <p class="use"><b>Use:</b> use the tail directly; no integral is needed.</p>
+      <div class="ex"><span class="lbl">Example</span> Rate 0.02 per minute. P(detect within 100 min) = 1 − e^(−2) ≈ 0.865.</div>
+    </div>
+    <div class="card">
+      <h3>Joint densities</h3>
+      <div class="fml">f(x,y) ≥ 0, ∬ f = 1<br>P((X,Y) ∈ region) = ∬ over the region<br>marginal: f_X(x) = ∫ f(x,y) dy<br>independent ⟺ f(x,y) = f_X(x)·f_Y(y) everywhere<br>uniform on a region: f = 1/area, P = area ratio</div>
+      <p class="use"><b>Use:</b> for a uniform point in a shape, probability is just area over area. If the region is not a rectangle, the coordinates are not independent (a dart in a disk: knowing x limits y).</p>
+    </div>
+    <div class="card">
+      <h3>Functions of a continuous variable</h3>
+      <div class="fml">go through the CDF: F_Y(y) = P(g(X) ≤ y), then differentiate<br>Y = aX + b, a &gt; 0: f_Y(y) = (1/a)·f_X((y − b)/a)<br>E[g(X)] = ∫ g(x) f(x) dx needs no new density</div>
+      <p class="use"><b>Use:</b> never plug into the density directly; densities pick up the 1/a factor, CDFs do not.</p>
+    </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
     <div class="q">"Given a density, find a probability / E / Var / a constant."</div>
@@ -701,6 +906,23 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <div class="fml">Sₙ = ΣXᵢ (i.i.d., mean μ, var σ²)<br><span class="frac"><span>Sₙ − nμ</span><span>σ√n</span></span> ⟶ N(0,1)<br>sample mean Aₙ ≈ N(μ, σ²/n)</div>
       <p class="use"><b>Use:</b> approximate probabilities for a sum or average of many i.i.d. variables, whatever their original distribution. The approximation gets better as n grows.</p>
       <div class="ex"><span class="lbl">Example</span> n coin flips: #heads ≈ N(n/2, n/4). P(heads ≥ k) ≈ P(Z ≥ (k − n/2)/(√n/2)).</div>
+    </div>
+    <div class="card">
+      <h3>Φ values and symmetry</h3>
+      <div class="fml">Φ(0) = 0.5, Φ(1) ≈ 0.84, Φ(1.96) ≈ 0.975, Φ(2) ≈ 0.977, Φ(3) ≈ 0.9987<br>Φ(−z) = 1 − Φ(z)<br>P(|Z| ≤ z) = 2Φ(z) − 1<br>P(X ≤ x) = Φ((x − μ)/σ)<br>P(a ≤ X ≤ b) = Φ(z_b) − Φ(z_a)</div>
+      <p class="use"><b>Use:</b> N(μ, σ²) lists the variance; divide by σ, not σ². There is no closed form for Φ, so answers are left as Φ(…) or read from a table.</p>
+      <div class="ex"><span class="lbl">Example</span> Heights N(69, 3²). P(X ≤ 64) = Φ(−5/3) = 1 − Φ(1.67) ≈ 0.048.</div>
+    </div>
+    <div class="card">
+      <h3>Building Gaussians</h3>
+      <div class="fml">X ~ N(μ, σ²) ⟹ aX + b ~ N(aμ + b, a²σ²)<br>X = σZ + μ, Z = (X − μ)/σ<br>independent X ~ N(μ₁, σ₁²), Y ~ N(μ₂, σ₂²) ⟹ X + Y ~ N(μ₁+μ₂, σ₁²+σ₂²)<br>X − Y ~ N(μ₁−μ₂, σ₁²+σ₂²)</div>
+      <p class="use"><b>Use:</b> means add, variances add, standard deviations do not. The difference still adds variances.</p>
+    </div>
+    <div class="card">
+      <h3>CLT in practice</h3>
+      <div class="fml">sum: Sₙ ≈ N(nμ, nσ²)<br>average: Aₙ ≈ N(μ, σ²/n)<br>P(Sₙ ≤ s) ≈ Φ((s − nμ)/(σ√n))<br>polling: p̂ ≈ N(p, p(1−p)/n)<br>95% within ε: 1.96·√(p(1−p)/n) ≤ ε ⟹ n ≥ (1.96)²/(4ε²)</div>
+      <p class="use"><b>LLN vs CLT:</b> LLN says the average gets close to μ; CLT says the error looks Gaussian with SD σ/√n. CLT sample sizes are much smaller than Chebyshev ones (ε = 0.01 at 95%: about 9,604 vs 50,000), but CLT is an approximation, not a guarantee.</p>
+      <div class="ex"><span class="lbl">Example</span> 1000 classes, fixed points each with mean 1, variance 1. Total ≈ N(1000, 1000), SD ≈ 31.6. A reported total of 1231 is about 7.3 SDs out, so the data is suspicious.</div>
     </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
@@ -738,6 +960,37 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <div class="fml">E[Tᵢ] = 1 + Σ<sub>j</sub> P<sub>ij</sub>·E[Tⱼ]<br>(target state has E[T] = 0)</div>
       <p class="use"><b>Use:</b> expected steps to reach a target. Condition on the first move: one step plus the expected time from wherever you land.</p>
     </div>
+    <div class="card">
+      <h3>Definitions</h3>
+      <div class="fml">Markov property: P(Xₙ₊₁ = j | Xₙ = i, past) = P(i,j)<br>every row of P is ≥ 0 and sums to 1<br>distributions are ROW vectors and multiply on the left: πₙ₊₁ = πₙP<br>P(Xₙ = j | X₀ = i) = Pⁿ(i,j)<br>path probability: π₀(i₀)·P(i₀,i₁)·P(i₁,i₂)…</div>
+      <p class="use"><b>Use:</b> draw the state diagram first. If a question needs memory (like "two heads in a row"), add states that remember what you need.</p>
+    </div>
+    <div class="card">
+      <h3>Probability of A before B</h3>
+      <div class="fml">α(A) = 1, α(B) = 0<br>α(i) = Σⱼ P(i,j)·α(j) (no "1 +")<br>fair gambler, start i, goal M, ruin at 0: α(i) = i/M</div>
+      <p class="use"><b>Use:</b> same first-step idea as hitting times, but you average probabilities and add nothing. Write the boundary values first.</p>
+    </div>
+    <div class="card">
+      <h3>Hitting-time results</h3>
+      <div class="fml">first heads, P(heads) = p: 1/p<br>two heads in a row: (1 + p)/p² (fair coin: 6)<br>β(target) = 0, β(i) = 1 + Σⱼ P(i,j)·β(j)</div>
+      <p class="use"><b>Traps:</b> hitting-time equations need the "1 +", A-before-B equations must not have it. Hitting times depend on the target; set up fresh equations for each target.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>When does it converge?</h3>
+      <div class="fml">irreducible: every state can reach every other<br>period of i = gcd of all possible return times; aperiodic = period 1<br>a self-loop in an irreducible chain ⟹ aperiodic<br>irreducible ⟹ exactly one invariant π, and π(i) = long-run fraction of time in i<br>irreducible AND aperiodic ⟹ πₙ → π from any start</div>
+      <p class="use"><b>Use:</b> two states that always swap are irreducible with period 2: (1/2, 1/2) is invariant but πₙ never converges to it. In an irreducible chain all states share one period.</p>
+    </div>
+    <div class="card">
+      <h3>Shortcuts for the invariant distribution</h3>
+      <div class="fml">two states, switch probabilities a and b: π = (b/(a+b), a/(a+b))<br>columns of P also sum to 1 (doubly stochastic) ⟹ π is uniform<br>random walk on a connected undirected graph: π(v) = deg(v) / (2|E|)<br>expected return time to i = 1/π(i)</div>
+      <p class="use"><b>Use:</b> the graph walk converges only if the graph is also not bipartite. To check a guess, verify πP = π. The card-shuffle chain is doubly stochastic, so it converges to a uniformly random ordering.</p>
+      <div class="ex"><span class="lbl">Example</span> Degrees 3, 3, 2, 2, 5, 1 (sum 16 = 2·8 edges): the walker spends 5/16 of the time at the degree-5 vertex.</div>
+    </div>
+    <div class="card">
+      <h3>Text generation (bigram model)</h3>
+      <p class="use">States are characters (or words). P(a → b) = (times b follows a) / (times a appears with a successor). Add an end-of-text token EOT so the last character has a successor; EOT is absorbing. Expected length of generated text is a hitting time to EOT.</p>
+      <div class="ex"><span class="lbl">Example · "banana" + EOT</span> From a: n with 2/3, EOT with 1/3. β(a) = 1 + (2/3)β(n), β(n) = 1 + β(a) ⟹ β(a) = 5, β(n) = 6, β(b) = 6.</div>
+    </div>
   </div>
   <div class="exam"><span class="lbl">On the exam</span>
     <div class="q">"Find the stationary distribution."</div>
@@ -763,6 +1016,7 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
         <tr><td>Binomial(n,p)</td><td>C(n,k) pᵏ(1−p)^(n−k)</td><td>np</td><td>np(1−p)</td><td># successes in n trials</td></tr>
         <tr><td>Geometric(p)</td><td>(1−p)^(k−1) p</td><td>1/p</td><td>(1−p)/p²</td><td>trials until first success</td></tr>
         <tr><td>Poisson(λ)</td><td>e^(−λ) λᵏ / k!</td><td>λ</td><td>λ</td><td>rare events in a window</td></tr>
+        <tr><td>Uniform{1,…,n}</td><td>1/n each</td><td>(n+1)/2</td><td>(n²−1)/12</td><td>one fair die roll (n = 6)</td></tr>
         <tr><td>Uniform(a,b)</td><td>1/(b−a)</td><td>(a+b)/2</td><td>(b−a)²/12</td><td>equally likely over [a,b]</td></tr>
         <tr><td>Exponential(λ)</td><td>λe^(−λx)</td><td>1/λ</td><td>1/λ²</td><td>continuous waiting time</td></tr>
         <tr><td>Normal(μ,σ²)</td><td>bell curve</td><td>μ</td><td>σ²</td><td>sums/averages (CLT)</td></tr>
@@ -782,12 +1036,20 @@ footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px 
       <h3>General exam strategy</h3>
       <p class="use"><b>Read for the trigger word:</b> "expected" → linearity/indicators, "at least" → complement/union bound, "given" → Bayes, "far from mean" → Chebyshev, "for large n" → CLT.<br><b>Define objects first</b> (Ω, the RV, the events) before computing.<br><b>Show the setup</b>, partial credit lives there.<br><b>Sanity-check</b> with a tiny case and check probabilities stay in [0,1].</p>
     </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>Synthesis questions</h3>
+      <p class="use">They chain several topics in one story. Name the random variable and its distribution first, then go part by part; later parts usually use earlier answers, so carry them forward even if unsure. Typical chains: counting → probability → Bayes; indicators → expectation → variance → Chebyshev; exponential or geometric waits → memoryless → CLT; Markov chain → hitting time → invariant distribution.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>Mistakes that cost a whole topic</h3>
+      <p class="use">Writing P(X) for P(X = a). Adding variances of dependent variables. E[X²] vs (E[X])². Forgetting c² in Var(cX). Zero covariance read as independence. Disjoint read as independent. P(A|B) swapped with P(B|A). Markov on a variable that can be negative. Dividing by σ² when standardizing. Column vectors in πP. "1 +" in an A-before-B equation. Probabilities above 1 or not summing to 1.</p>
+    </div>
   </div>
  </div>
 </section>
 
   <footer>
-    CS 70, Discrete Mathematics and Probability Theory. Cumulative final reference, built from the course notes. Always defer to your professor's stated scope and any provided formula sheet. Print from the button up top for a dense 9-page copy.
+    CS 70, Discrete Mathematics and Probability Theory. Cumulative final reference, built from the course notes. Always defer to your professor's stated scope and any provided formula sheet. Print from the button up top for a dense copy.
   </footer>
 </main>
 

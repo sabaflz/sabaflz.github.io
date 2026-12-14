@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASAMST 128AC Cheat Sheet</title>
+<meta name="description" content="A full cheat sheet for the ASAMST 128AC final: all 23 study-guide items in six areas, with dates, people, definitions, quotes and how to answer. Print-ready.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='18' fill='%23E9A400'/><text x='50' y='66' font-size='44' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2316193A'>SF</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --surface2:#F5F6F9;
+  --ink:#16193A; --muted:#555A73; --faint:#7E8298; --line:#D3D6DF;
+  --saffron:#E9A400; --saffron-ink:#7E5600; --saffron-soft:#FBF0D6;
+  --indigo:#2E4C9E; --indigo-soft:#E8ECF8; --good:#1F7A4D; --good-soft:#E4F2EA;
+  --display:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --head:"Schibsted Grotesk","Avenir Next",system-ui,sans-serif;
+  --body:"Instrument Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#11132A; --surface:#1A1D39; --surface2:#161931;
+  --ink:#E9EBF3; --muted:#A0A5BE; --faint:#7E819B; --line:#2C3052;
+  --saffron:#F4B71C; --saffron-ink:#F4B71C; --saffron-soft:#2A2718;
+  --indigo:#9DB2FF; --indigo-soft:#1A2142; --good:#5BC58C; --good-soft:#122A20;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+/* topbar */
+#topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1.5px solid var(--line)}
+#topbar .nav{display:flex;align-items:center;gap:14px;padding:13px 0}
+#topbar .mark{font:800 20px/1 var(--display);text-decoration:none;letter-spacing:-.02em}
+#topbar .crumbs{font:500 14px var(--body);color:var(--muted);display:flex;gap:8px;align-items:center;min-width:0}
+#topbar .crumbs a{text-decoration:none}
+#topbar .crumbs a:hover{color:var(--saffron-ink)}
+#topbar .crumbs b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .spacer{margin-left:auto}
+.t-btn{font:500 12.5px/1 var(--mono);background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.t-btn:hover{border-color:var(--saffron)}
+
+/* intro */
+.intro{padding:26px 0 2px}
+.intro h1{font:600 clamp(1.7rem,5vw,2.4rem)/1.05 var(--display);margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.intro .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--saffron-ink);margin:0 0 10px}
+.intro p.lede{color:var(--muted);max-width:68ch;margin:.3rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:.82rem}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.unitnav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 2px}
+.unitnav a{font:600 12px var(--head);text-decoration:none;color:var(--muted);background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:5px 11px}
+.unitnav a:hover{color:var(--saffron-ink);border-color:var(--saffron)}
+
+/* sections */
+section{padding:16px 0;scroll-margin-top:70px}
+.unit-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--saffron);padding-bottom:6px;margin-bottom:16px}
+.unit-head .num{font-family:var(--mono);font-weight:600;color:var(--saffron-ink);font-size:.95rem}
+.unit-head h2{font-family:var(--head);font-weight:700;font-size:1.4rem;margin:0;letter-spacing:-.01em}
+.unit-head .notes{margin-left:auto;font-size:.74rem;color:var(--faint);font-family:var(--mono)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.card h3{font-family:var(--head);font-size:.98rem;font-weight:600;margin:0 0 6px}
+.card p{margin:.3rem 0;font-size:.9rem}
+.use{color:var(--muted);font-size:.86rem;margin:.35rem 0 0}
+.use b{color:var(--ink);font-weight:600}
+
+.fml{font-family:var(--mono);font-size:.92rem;background:var(--surface2);border-left:3px solid var(--saffron);border-radius:0 7px 7px 0;padding:8px 11px;margin:.45rem 0;overflow-x:auto;line-height:1.7}
+.fml.alt{border-left-color:var(--indigo)}
+.lbl{display:inline-block;font-family:var(--head);font-size:.64rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--saffron-ink);margin-bottom:2px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .35em}
+.frac>span:last-child{padding:0 .35em}
+
+.ex{background:var(--indigo-soft);border:1.5px solid var(--line);border-left:3px solid var(--indigo);border-radius:0 7px 7px 0;padding:9px 12px;margin:.5rem 0;font-size:.88rem}
+.ex .lbl{color:var(--indigo)}
+.ex .fml{background:transparent;border-left:none;padding:4px 0;margin:.25rem 0}
+.exam{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin-top:14px}
+.exam>.lbl{color:var(--good);font-size:.68rem;margin-bottom:8px}
+.exam .q{font-family:var(--head);font-weight:600;font-size:.92rem;margin:.6rem 0 .2rem}
+.exam ol{margin:.15rem 0 .2rem 1.1rem;padding:0;font-size:.87rem;color:var(--muted)}
+.exam ol li{margin:.15rem 0}
+.exam ol li b{color:var(--ink);font-weight:600}
+
+table.dist{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:4px}
+table.dist th,table.dist td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.dist th{background:var(--surface2);font-family:var(--head);font-weight:600}
+table.dist td:first-child{font-weight:600}
+.scrollx{overflow-x:auto}
+.mono{font-family:var(--mono)}
+footer{padding:28px 0 56px;color:var(--faint);font-size:.82rem;border-top:1.5px solid var(--line);margin-top:24px}
+@media (max-width:460px){.unit-head h2{font-size:1.2rem}}
+
+/* print: dense, ~9 pages, light, nothing split awkwardly */
+@media print{
+  @page{size:Letter;margin:0.32in;}
+  html,body{font-size:12.8px;line-height:1.42;background:#fff;color:#000}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  #topbar,.unitnav,.sf-theme-float,.print-btn{display:none !important}
+  .wrap{max-width:none;padding:0}
+  .intro{padding:4px 0 0}
+  .intro .eyebrow{display:none}
+  .intro h1{font-size:1.2rem;margin:0 0 4px}
+  .intro p.lede{font-size:.86rem;margin:.2rem 0;max-width:none}
+  .legend{margin-top:4px;font-size:.74rem;gap:8px}
+  section{padding:4px 0}
+  .unit-head{margin-bottom:6px;padding-bottom:3px;break-after:avoid;page-break-after:avoid}
+  .unit-head h2{font-size:1.05rem}
+  .grid{display:block;column-count:2;column-gap:10px}
+  .card{break-inside:avoid;page-break-inside:avoid;width:100%;margin:0 0 7px;padding:8px 10px;border-radius:9px}
+  .card h3{font-size:.87rem;margin-bottom:3px}
+  .card p,.use{font-size:.82rem;line-height:1.38;margin:.22rem 0 0}
+  .fml{font-size:.8rem;line-height:1.45;padding:5px 8px;margin:.3rem 0}
+  .ex{break-inside:avoid;page-break-inside:avoid;font-size:.8rem;padding:6px 9px;margin:.3rem 0;border-radius:7px}
+  .exam{break-inside:auto;page-break-inside:auto;padding:8px 11px;margin-top:8px;border-radius:9px}
+  .exam .q{font-size:.83rem;margin:.35rem 0 .1rem;break-after:avoid;page-break-after:avoid}
+  .exam ol{font-size:.8rem;line-height:1.4}
+  .exam ol li{break-inside:avoid}
+  #tables .grid{column-count:3;column-gap:9px}
+  #tables .grid>.card:first-child{column-span:all}
+  table.dist{font-size:.76rem}
+  table.dist th,table.dist td{padding:3px 6px}
+  footer{display:none}
+}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="../../" aria-label="Back to site">SF</a>
+    <div class="crumbs"><a href="../">Study Guides</a> <span>/</span> <b>ASAMST 128AC Cheat Sheet</b></div>
+    <span class="spacer"></span>
+    <button type="button" class="t-btn print-btn" onclick="window.print()" aria-label="Print this cheat sheet">print</button>
+    <button type="button" id="themeBtn" class="t-btn" aria-label="Toggle theme">theme</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="intro" id="top">
+    <p class="eyebrow">Reference · final exam</p>
+    <h1>ASAMST 128AC Final Cheat Sheet</h1>
+    <p class="lede">All 23 items from the final study-guide activity, in its six areas, on one page: every date, name, definition and quote, with the shape of a good answer for each. The longer explanations are in the <a href="../asamst128ac-final/">full final guide</a>.</p>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--saffron)"></span>facts to know</span>
+      <span><span class="dot" style="background:var(--good)"></span>on the exam</span>
+    </div>
+    <nav class="unitnav" aria-label="Jump to area">
+      <a href="#spine">Dates & people</a>
+      <a href="#immig">1 Immigrant Islam</a>
+      <a href="#inst">2 Institutions</a>
+      <a href="#demo">3 Demographics & voting</a>
+      <a href="#said">4 Orientalism</a>
+      <a href="#bazian">5 Erasing the Human</a>
+      <a href="#cointelpro">6 COINTELPRO</a>
+      <a href="#how">How to answer</a>
+    </nav>
+  </section>
+
+<section id="spine">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">00</span><h2>The spine and the dates</h2><span class="notes">All six areas</span></div>
+  <div class="grid">
+    <div class="card" style="grid-column:1/-1">
+      <h3>The argument of the whole course</h3>
+      <p class="use">Muslims have been part of America from the start, yet the country keeps recognizing them on its own terms: as labor, as a security threat, as a category to manage. Immigration law, institutions, surveillance and representation are all ways that recognition is granted and withdrawn. Tie any short answer back to this.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>Timeline: every date on the sheet</h3>
+      <div class="scrollx"><table class="dist">
+        <tr><th>Year</th><th>What</th><th>Item</th></tr>
+        <tr><td>1798</td><td>Napoleon invades Egypt; <i>Description de l'Égypte</i> (scholarship serving conquest)</td><td>17</td></tr>
+        <tr><td>c. 1875–1912</td><td>First wave</td><td>2</td></tr>
+        <tr><td>1914</td><td>Henry Ford's $5 day</td><td>7</td></tr>
+        <tr><td>c. 1918–1922</td><td>Second wave (after WWI)</td><td>3</td></tr>
+        <tr><td>1924</td><td>Johnson-Reed Act: national-origins quotas</td><td>8</td></tr>
+        <tr><td>c. 1930–1938</td><td>Third wave</td><td>4</td></tr>
+        <tr><td>June 1946 – May 1948</td><td>Residence window in the UNRWA refugee definition</td><td>20</td></tr>
+        <tr><td>c. 1947–1960</td><td>Fourth wave (after WWII; Palestinians after 1948)</td><td>5</td></tr>
+        <tr><td>1956–1971</td><td>COINTELPRO runs (CPUSA program from 1956)</td><td>21–23</td></tr>
+        <tr><td>1961 / 1964 / 1967 / 1968</td><td>COINTELPRO adds: Socialist Workers Party / White Hate Groups / Black Nationalist-Hate Groups / New Left</td><td>22</td></tr>
+        <tr><td>1963</td><td>MSA founded, University of Illinois Urbana-Champaign</td><td>10</td></tr>
+        <tr><td>1965</td><td>Hart-Celler Act ends the quotas</td><td>9</td></tr>
+        <tr><td>c. 1965–1990</td><td>Fifth wave</td><td>6</td></tr>
+        <tr><td>1967</td><td>Muhammad Ali refuses the Vietnam draft; 1967 Arab-Israeli war</td><td>18, 6</td></tr>
+        <tr><td>1971</td><td>Break-in at the FBI office in Media, Pennsylvania exposes COINTELPRO</td><td>23</td></tr>
+        <tr><td>1975–76</td><td>Church Committee investigates</td><td>23</td></tr>
+        <tr><td>1979</td><td>Iranian Revolution</td><td>1, 6</td></tr>
+        <tr><td>1982</td><td>ISNA grows out of the MSA</td><td>10</td></tr>
+        <tr><td>c. 1990–present</td><td>Sixth wave</td><td>6</td></tr>
+        <tr><td>2000</td><td>Muslim organizations endorse George W. Bush as a bloc</td><td>15</td></tr>
+        <tr><td>2001</td><td>9/11, PATRIOT Act: swing to the Democrats</td><td>15</td></tr>
+        <tr><td>2013</td><td>Bay Area Muslim Study</td><td>14</td></tr>
+        <tr><td>2020</td><td>About 65–70% for Biden</td><td>15</td></tr>
+        <tr><td>2024</td><td>Break from the Democrats over Gaza (Stein, Trump, Uncommitted)</td><td>15</td></tr>
+        <tr><td>June 27, 2025</td><td><i>Mahmoud v. Taylor</i>, 6–3</td><td>13</td></tr>
+      </table></div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>People to know</h3>
+      <div class="scrollx"><table class="dist">
+        <tr><th>Name</th><th>Why they matter</th><th>Item</th></tr>
+        <tr><td>Henry Ford</td><td>$5 day drew Yemeni and Arab Muslim workers to Detroit and Dearborn</td><td>7</td></tr>
+        <tr><td>Tamer Mahmoud</td><td>Lead plaintiff, Muslim parent, <i>Mahmoud v. Taylor</i></td><td>13</td></tr>
+        <tr><td>Justice Alito</td><td>Wrote the 6–3 majority in <i>Mahmoud v. Taylor</i></td><td>13</td></tr>
+        <tr><td>Edward Said</td><td><i>Orientalism</i>: knowledge of the East as a form of power over it</td><td>16–17</td></tr>
+        <tr><td>Jack Shaheen</td><td><i>Reel Bad Arabs</i>: Hollywood stereotypes</td><td>17</td></tr>
+        <tr><td>Hatem Bazian</td><td><i>Erasing the Human</i>; "virtual internment"; your lecturer</td><td>18–20</td></tr>
+        <tr><td>Muhammad Ali</td><td>Made racial justice global; refused the Vietnam draft (1967)</td><td>18</td></tr>
+        <tr><td>Eric Garner, George Floyd</td><td>"I Can't Breathe"</td><td>19</td></tr>
+        <tr><td>J. Edgar Hoover</td><td>FBI director; his directives set COINTELPRO's goals</td><td>21</td></tr>
+        <tr><td>Elijah Muhammad, Malcolm X, Martin Luther King Jr., Stokely Carmichael</td><td>Named as possible "messiah" figures in the FBI memo</td><td>21</td></tr>
+        <tr><td>George W. Bush / Biden / Harris, Jill Stein, Trump</td><td>2000 bloc vote / 2020 / the 2024 split</td><td>15</td></tr>
+      </table></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<section id="immig">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">01</span><h2>Immigrant Islam</h2><span class="notes">Items 1–9</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>1 · Push and pull factors</h3>
+      <div class="fml">PUSH: Ottoman collapse and conscription<br>economic hardship (Mount Lebanon, Greater Syria)<br>religious and political persecution<br>later: wars and displacement (1948 Nakba, 1967, Gulf War, Bosnia, Somalia, Syria, Afghanistan), 1979 Iranian Revolution<br>PULL: jobs (auto industry above all)<br>university education<br>family reunification<br>religious freedom, political stability</div>
+      <p class="use"><b>Answer shape:</b> two push, two pull, one example each.</p>
+    </div>
+    <div class="card">
+      <h3>7 · Henry Ford and Yemeni workers</h3>
+      <div class="fml">$5 day, introduced 1914<br>Detroit-area auto plants<br>Yemeni and other Arab Muslim workers<br>Dearborn, Michigan: one of the oldest, largest Muslim communities</div>
+      <p class="use"><b>Point:</b> early Muslim settlement was driven by industrial labor demand. Yemenis entered at the bottom of the wage ladder in auto, later steel.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>2–6 · The six waves</h3>
+      <div class="scrollx"><table class="dist">
+        <tr><th>Wave</th><th>Years</th><th>Who and why</th></tr>
+        <tr><td>First</td><td>c. 1875–1912</td><td>Young, rural, mostly uneducated men from Greater Syria and Mount Lebanon under the declining Ottoman Empire. Peddlers, factory and mine labor. Meant to go home. Many Christian, some Muslim.</td></tr>
+        <tr><td>Second</td><td>c. 1918–1922</td><td>After WWI. Mostly relatives of the first wave, plus some urban migrants.</td></tr>
+        <tr><td>Third</td><td>c. 1930–1938</td><td>Mostly relatives again. Cut down by the 1924 quotas and the Depression.</td></tr>
+        <tr><td>Fourth</td><td>c. 1947–1960</td><td>After WWII. Educated urban elites, students, refugees from Arab countries, South Asia, Eastern Europe and the USSR. Palestinians after 1948. These students found the MSA in 1963.</td></tr>
+        <tr><td>Fifth</td><td>c. 1965–1990</td><td>After Hart-Celler. Highly educated professionals ("brain drain") and students; South Asians prominent. Spurred by the 1967 war, the oil crisis, the 1979 Iranian Revolution.</td></tr>
+        <tr><td>Sixth</td><td>c. 1990–present</td><td>The most diverse. Refugees and family reunification from Bosnia, Somalia, Iraq (after 1991), Afghanistan, Syria; continued professional migration; the diversity visa.</td></tr>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3>8 · Johnson-Reed Act, 1924</h3>
+      <div class="fml">national-origins quota system<br>favored Northern and Western Europeans (quotas pegged to an older census)<br>barred "aliens ineligible for citizenship" (Asians)</div>
+      <p class="use"><b>Effect:</b> cut off Arab, Asian and Muslim immigration for about forty years. It is why waves two and three were mostly relatives. <b>It closes the door.</b></p>
+    </div>
+    <div class="card">
+      <h3>9 · Hart-Celler Act, 1965</h3>
+      <div class="fml">Immigration and Nationality Act<br>abolished the national-origins quotas<br>prioritized skilled professionals and family reunification</div>
+      <p class="use"><b>Effect:</b> reopened immigration from Asia, Africa and the Middle East, producing the modern waves of Muslim professionals and students. <b>It opens the door.</b></p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"Describe the Nth wave." / matching waves to descriptions</div>
+    <ol><li><b>Pattern:</b> each wave = a world event + a US law.</li><li>Waves 2 and 3 are the "relatives" waves (1924 law).</li><li>Wave 4 = post-WWII students and refugees; wave 5 = post-1965 professionals; wave 6 = refugees, most diverse.</li><li>Exact years vary by source; the version in Hatem's "Muslim Immigrants waves" slides is the one graded.</li></ol>
+    <div class="q">"Compare the 1924 and 1965 acts."</div>
+    <ol><li>1924: quotas, shuts out non-Europeans, 40-year pause.</li><li>1965: ends quotas, skills and family, opens the modern waves.</li><li>Link to who came: laborers before, professionals after.</li></ol>
+  </div>
+ </div>
+</section>
+
+<section id="inst">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">02</span><h2>Muslim American Institutions</h2><span class="notes">Items 10–13</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>10 · Muslim Students Association (MSA)</h3>
+      <div class="fml">founded 1963, University of Illinois Urbana-Champaign<br>by international Muslim students (fourth wave)<br>first national Muslim infrastructure in America<br>parent of ISNA (Islamic Society of North America, 1982); influenced ICNA and Muslim professional associations</div>
+      <p class="use"><b>Significance:</b> organized Muslim student life, kept Islamic identity on campus, and supplied the leaders and the model for later institution-building.</p>
+    </div>
+    <div class="card">
+      <h3>11 · Institutionalization</h3>
+      <div class="fml">building permanent, formal institutions<br>mosques, Islamic schools, national organizations, advocacy groups, professional associations</div>
+      <p class="use"><b>Key contrast:</b> institutionalization is a strategy of permanence, not assimilation. Assimilation means blending in and disappearing; institutions claim a lasting American future on the community's own terms.</p>
+    </div>
+    <div class="card">
+      <h3>12 · Religious education and public schooling</h3>
+      <div class="fml">spectrum: full-time Islamic schools → weekend / Sunday schools → home instruction → Muslim children in public schools<br>friction points: holidays, daily prayer and Ramadan, hijab and dress, halal food, curriculum (sex education, LGBTQ content)</div>
+      <p class="use"><b>Point:</b> a relationship of accommodation and tension. Islamic schools preserve identity and build institutions; public schools raise the question of how far a secular system will accommodate religious families. Item 13 is that question in court.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>13 · <i>Mahmoud v. Taylor</i></h3>
+      <div class="fml">US Supreme Court, June 27, 2025, 6–3, Justice Alito<br>Montgomery County, Maryland public schools<br>LGBTQ-inclusive storybooks (<i>Pride Puppy</i>, <i>Born Ready</i>) added to elementary English, then the opt-out was removed<br>parents: Muslim (lead plaintiff Tamer Mahmoud), Roman Catholic, Ukrainian Orthodox<br>they asked to opt out, not to ban the books</div>
+      <p class="use"><b>Holding:</b> the no-opt-out policy unconstitutionally burdened the parents' free exercise of religion; they get a preliminary injunction, and the district must give notice and allow opt-outs while the case goes on.<br><b>Why it matters:</b> Muslim parents as civic actors, in an interfaith coalition, taking the schooling tension to the highest court.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">"What is the significance of X?"</div>
+    <ol><li>Give the fact (who, when, where).</li><li>Then the "so what": what it built or changed.</li><li>Then tie to permanence vs assimilation, or to civic engagement.</li></ol>
+  </div>
+ </div>
+</section>
+
+<section id="demo">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">03</span><h2>Demographics and Civic Engagement</h2><span class="notes">Items 14–15</span></div>
+  <div class="grid">
+    <div class="card" style="grid-column:1/-1">
+      <h3>14 · Bay Area Muslim Study, 2013</h3>
+      <div class="fml">"The Bay Area Muslim Study: Establishing Identity and Community" (ISPU and partners)<br>about a quarter-million Muslims<br>among the most ethnically and racially diverse Muslim communities in the US; no majority group (South Asian, Arab, Afghan, African American and more)<br>highly educated, relatively affluent (post-1965 professionals, tech economy)<br>civically engaged but politically underrepresented<br>discrimination and Islamophobia common: bullying of youth, workplace and airport profiling<br>concerns: youth identity and belonging, mental health, women's participation and space in mosques, stronger institutions and social services</div>
+      <p class="use"><b>Answer shape:</b> size and diversity, education and income, engagement, discrimination, concerns. For an exact figure, Hatem's "Bay Area Muslim Study" slides are the source.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>15 · Muslim American voting, 1990s to 2026</h3>
+      <div class="scrollx"><table class="dist">
+        <tr><th>Period</th><th>Lean</th><th>Why</th></tr>
+        <tr><td>1990s – 2000</td><td>Republican</td><td>Socially conservative, small-business oriented. In 2000 major Muslim organizations endorsed George W. Bush as a bloc.</td></tr>
+        <tr><td>After 9/11</td><td>Democratic, about 2 to 1 for roughly twenty years</td><td>PATRIOT Act, surveillance, the wars, a wave of Islamophobia.</td></tr>
+        <tr><td>2008 – 2020</td><td>Heavily Democratic</td><td>About 65–70% for Biden in 2020.</td></tr>
+        <tr><td>2024</td><td>Break from the Democrats</td><td>Gaza. CAIR exit poll: well under half for Harris; the rest to Jill Stein (Green) and Trump. "Uncommitted" protest votes in the primaries. Dearborn and Hamtramck, Michigan swung hard.</td></tr>
+        <tr><td>Into 2026</td><td>Up for grabs</td><td>Seen as a swing community, not a reliable bloc for either party.</td></tr>
+      </table></div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>The analytic point</h3>
+      <p class="use">Muslim voting is not fixed by ideology. It moves with how administrations treat Muslims at home and abroad: 9/11 moved them toward the Democrats, Gaza moved them away. Recognition, again, on the state's terms.</p>
+    </div>
+  </div>
+ </div>
+</section>
+
+<section id="said">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">04</span><h2><i>Orientalism</i>, Edward Said</h2><span class="notes">Items 16–17</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>16 · Definition</h3>
+      <div class="fml">a Western system of representing and studying "the Orient" that is also a system of power<br>the West claims the authority to describe the East<br>the East is constructed as irrational, exotic, backward, inferior: the Other<br>the West defines itself against it as rational and superior, in order to dominate</div>
+      <p class="use"><b>One line:</b> knowledge and power are inseparable; to describe is to control. The core question is who has the authority to represent another people, and whose knowledge counts as truth.</p>
+    </div>
+    <div class="card">
+      <h3>Said's own words</h3>
+      <div class="fml">"a Western style for dominating, restructuring, and having authority over the Orient"<br>"an accepted grid for filtering through the Orient into Western consciousness" (14)<br>"a relationship of power, of domination, of varying degrees of a complex hegemony" (13)</div>
+      <p class="use"><b>Use:</b> one short quote plus your own explanation is enough. The "grid" is what does the distorting.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>17 · Examples</h3>
+      <div class="fml">colonial scholarship and art: 19th-century Oriental studies, paintings, travel writing (the East as timeless and exotic)<br>Napoleon's invasion of Egypt, 1798, and the <i>Description de l'Égypte</i><br>Hollywood and modern media: Arabs and Muslims as terrorists, oil sheikhs, veiled oppressed women (Shaheen, <i>Reel Bad Arabs</i>)<br>news framing and the "clash of civilizations"; a billion diverse Muslims collapsed into one threatening image</div>
+      <p class="use"><b>Answer shape:</b> one historical example and one modern one, each with a line on how it gives the West authority over the East.</p>
+    </div>
+  </div>
+ </div>
+</section>
+
+<section id="bazian">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">05</span><h2><i>Erasing the Human</i>, Hatem Bazian</h2><span class="notes">Items 18–20</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>18 · Muhammad Ali's global approach to racial justice</h3>
+      <div class="fml">racial justice as a global, anti-colonial project, not only domestic civil rights<br>tied the Black American freedom struggle to the colonized Third World<br>refused the Vietnam draft, 1967: the powerful sending the oppressed to kill other oppressed people<br>conversion through the Nation of Islam to Sunni Islam; worldwide fame</div>
+      <p class="use"><b>Takeaway:</b> Ali internationalized racism and resistance, linking Black liberation, anti-imperialism and Muslim solidarity.</p>
+    </div>
+    <div class="card">
+      <h3>19 · Black American and Palestinian parallels</h3>
+      <div class="fml">both face settler-colonial, racialized domination: dispossession, surveillance, policing, dehumanization<br>"I Can't Breathe" (Eric Garner, then George Floyd) as a shared symbol<br>the knee marks "the difference between the human … and the subhuman within the colonially crafted time, space, and body" (142)<br>structural racism "baked into policing, governing, education, the economy" (142)</div>
+      <p class="use"><b>Takeaway:</b> the knee and the checkpoint are two faces of one logic of denied recognition. That grounds Black-Palestinian solidarity.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>20 · Palestinian refugeehood under international law</h3>
+      <div class="fml">recognized through UNRWA, not UNHCR<br>UNRWA is temporary and voluntarily funded: refugees "exist at the mercy of donor states" (25)<br>narrow definition: normal residence in Palestine between June 1946 and May 1948 (27)<br>the UN "allowed Israel and its allies to define who is and who is not a Palestinian refugee, thus aiding and abetting the dispossession" (27)<br>"Palestinians are included through structural omission" (26)<br>international law as "the codification of the … privileges attained by the colonial powers" (26)</div>
+      <p class="use"><b>Takeaway:</b> recognition here manages and contains Palestinians; it does not restore their rights.</p>
+    </div>
+  </div>
+  <div class="exam"><span class="lbl">On the exam</span>
+    <div class="q">Short answer on Bazian</div>
+    <ol><li>He is the lecturer, so use his framing and one of his phrases.</li><li>State the claim, give the example (Ali and the draft; the knee; UNRWA), then say what it shows about who counts as human.</li></ol>
+  </div>
+ </div>
+</section>
+
+<section id="cointelpro">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">06</span><h2>COINTELPRO</h2><span class="notes">Items 21–23</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>What it was</h3>
+      <div class="fml">FBI Counter Intelligence Program, 1956–1971<br>director J. Edgar Hoover<br>exposed by the 1971 break-in at the FBI office in Media, Pennsylvania<br>investigated by the Church Committee, 1975–76</div>
+      <p class="use"><b>Frame:</b> Black freedom movements and other dissent were treated as subversive threats to national security.</p>
+    </div>
+    <div class="card">
+      <h3>21 · Why it targeted Black "nationalist-hate groups"</h3>
+      <div class="fml">1. prevent a coalition of militant Black nationalist groups<br>2. prevent the rise of a "messiah" who could unify the movement (Elijah Muhammad, Malcolm X, Martin Luther King Jr., Stokely Carmichael named)<br>3. prevent violence by these groups<br>4. discredit groups and leaders with the Black community, the white community and "responsible" moderates<br>5. prevent long-term growth, especially recruitment of youth</div>
+      <p class="use"><b>Targets:</b> the Nation of Islam, the Black Panther Party, SNCC, SCLC and King, and others. Memory hook: Coalition, Messiah, Violence, Discredit, Growth.</p>
+    </div>
+    <div class="card">
+      <h3>22 · Other groups targeted</h3>
+      <div class="fml">Communist Party USA (from 1956)<br>Socialist Workers Party (from 1961)<br>"White Hate Groups" such as the Ku Klux Klan (from 1964)<br>"Black Nationalist-Hate Groups" (from 1967)<br>the New Left: anti-Vietnam War and student movements (from 1968)<br>Puerto Rican independence groups, the American Indian Movement (AIM)</div>
+      <p class="use"><b>Point:</b> a wide net over nearly all organized dissent, not only Black nationalism.</p>
+    </div>
+    <div class="card">
+      <h3>23 · Tools</h3>
+      <div class="fml">surveillance: wiretaps, bugs, mail opening, break-ins ("black bag jobs")<br>infiltration: undercover agents, paid informants, agents provocateurs<br>disinformation: forged documents, anonymous "poison-pen" letters (the letter to King), stories planted in friendly media<br>snitch-jacketing (bad-jacketing): falsely labeling real activists as informants<br>provoking rivalries and violence (Black Panthers vs US Organization)<br>legal harassment: repeated arrests, IRS audits, prosecutions</div>
+      <p class="use"><b>Answer shape:</b> name three tools with one example.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>The through-line to Muslims after 9/11</h3>
+      <p class="use">COINTELPRO is the direct ancestor of the post-9/11 surveillance of Muslims. Bazian's "virtual internment" and the CVE (Countering Violent Extremism) programs are the same apparatus pointed at a new community. Use this sentence to connect area six to the rest of the course.</p>
+    </div>
+  </div>
+ </div>
+</section>
+
+<section id="how">
+ <div class="wrap">
+  <div class="unit-head"><span class="num">07</span><h2>How to answer</h2><span class="notes">Any format</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Short answer in four sentences</h3>
+      <div class="fml">1. Define the term in one sentence<br>2. Give one concrete example with a date or a name<br>3. Say why it matters (the "so what")<br>4. Tie it to recognition on the state's terms</div>
+      <p class="use"><b>Use:</b> the midterm had multiple choice, matching, true or false, and short answers of about 250 words at most. The final's format was not announced; expect the same kinds.</p>
+    </div>
+    <div class="card">
+      <h3>Pairs that get mixed up</h3>
+      <div class="fml">1924 Johnson-Reed (closes) vs 1965 Hart-Celler (opens)<br>MSA 1963 vs ISNA 1982<br>UNRWA (Palestinians) vs UNHCR (everyone else)<br>institutionalization vs assimilation<br>wave 4 (students, refugees, post-WWII) vs wave 5 (professionals, post-1965)<br>COINTELPRO 1956–1971 vs CVE after 9/11<br>2000 Republican bloc vs 2024 break from the Democrats</div>
+      <p class="use"><b>Use:</b> true or false and matching questions are built from exactly these swaps.</p>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>Connections worth one sentence</h3>
+      <p class="use"><b>Law → who comes:</b> 1924 gives the "relatives" waves, 1965 gives professionals and students, who found the MSA, which starts institutionalization.<br><b>Orientalism → policy:</b> the image of Muslims as a threat is what makes surveillance and CVE look reasonable.<br><b>State treatment → votes:</b> 9/11 and Gaza each moved the Muslim vote.<br><b>Ali, the knee, UNRWA:</b> three cases of one idea in Bazian, who is counted as fully human.</p>
+    </div>
+  </div>
+ </div>
+</section>
+
+  <footer>
+    ASAMST 128AC, Muslims in America. Built from the final study-guide activity and the course readings. Wave years and study figures vary by source; the lecture slides are the version the exam grades. Print from the button up top.
+  </footer>
+</main>
+
+<script src="../../assets/js/theme.js?v=1"></script>
+</body>
+</html>
