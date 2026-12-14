@@ -12,7 +12,7 @@ window.CS70 = {
     course: "CS 70",
     term: "Fall 2026",
     staff: "Hug, Sabin",
-    examDate: "2026-12-18T19:00:00-08:00",
+    examDate: "2026-12-18T16:00:00-08:00",
     examLabel: "Final, Dec 18",
     notesUrl: "https://www.eecs70.org/",
     policiesUrl: "https://www.eecs70.org/policies/"
