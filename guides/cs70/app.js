@@ -1246,7 +1246,7 @@
     if (t) { S.last = "#/" + r.join("/"); save(); }
     progress(); renderSide(); nbRefresh();
     document.title = (t ? t.title + " · " : r[0] === "progress" ? "Progress · " : "") + "CS 70 · Saba Feilizadeh";
-    if (!keepScroll) { window.scrollTo(0, 0); try { view.focus({ preventScroll: true }); } catch (e) {} }
+    if (!keepScroll) { view.style.minHeight = ""; window.scrollTo(0, 0); try { view.focus({ preventScroll: true }); } catch (e) {} }
     var qa = t && stage === "check" && /^\d+$/.test(r[3] || "") && document.getElementById("q" + r[3]); if (qa) qa.scrollIntoView({ block: "start" });
   }
   function progress() {
@@ -1302,13 +1302,13 @@
     else if (act === "resetq" && t) {
       var rs = T(t.id), rn = +el.getAttribute("data-n");
       if (el.getAttribute("data-ctx") === "ask") { delete rs.asks[rn]; save(); hush(); renderLearn(t, true); }
-      else { delete rs.check[rn]; save(); var ry = window.scrollY; renderCheck(t); window.scrollTo(0, ry); progress(); }
+      else { delete rs.check[rn]; save(); var ry = window.scrollY, rh = view.offsetHeight; renderCheck(t); view.style.minHeight = rh + "px"; window.scrollTo({ top: ry, behavior: "instant" }); progress(); }
       var inp = view.querySelector('form.typed[data-n="' + rn + '"][data-ctx="' + el.getAttribute("data-ctx") + '"] input'); if (inp) inp.focus();
     }
     else if (act === "resetp" && cur) {
       var ps = T(cur.t.id), pid = cur.p.id;
       if (S.code[pid] && !confirm("Reset this problem? Your work in the box will be cleared too.")) return;
-      delete ps.solved[pid]; delete ps.hints[pid]; if (ps.finals) delete ps.finals[pid]; delete S.code[pid]; save(); progress(); render(true);
+      delete ps.solved[pid]; delete ps.hints[pid]; if (ps.finals) delete ps.finals[pid]; delete S.code[pid]; save(); progress(); var keepH = view.offsetHeight, keepY = window.scrollY; render(true); view.style.minHeight = keepH + "px"; window.scrollTo({ top: keepY, behavior: "instant" });
     }
     else if (act === "recheck" && t) { T(t.id).check = {}; save(); render(false); }
     else if (act === "reveal" && cur) {
