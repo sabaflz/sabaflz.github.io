@@ -1260,11 +1260,18 @@
   window.addEventListener("hashchange", function () { render(false); });
 
   /* ---------- actions ---------- */
+  function holdAsk(fn) {
+    var a0 = view.querySelector(".ask"), t0 = a0 ? a0.getBoundingClientRect().top : null, y0 = window.scrollY, h0 = view.offsetHeight;
+    fn();
+    if (view.offsetHeight < h0) view.style.minHeight = h0 + "px";
+    var a1 = view.querySelector(".ask");
+    window.scrollTo({ top: a1 && t0 != null ? window.scrollY + a1.getBoundingClientRect().top - t0 : y0, behavior: "instant" });
+  }
   function answer(ctx, n, picked, gave) {
     var r = route(), t = topicById(r[1]); if (!t) return;
     var s = T(t.id), q = ctx === "ask" ? L[t.id].steps[n].ask : items(t, "check")[n];
     var rec = { picked: picked, ok: !gave && grade(q, picked), gave: !!gave };
-    if (ctx === "ask") { s.asks[n] = rec; save(); renderLearn(t, true); }
+    if (ctx === "ask") { s.asks[n] = rec; save(); holdAsk(function () { renderLearn(t, true); }); }
     else {
       /* Redraw only the question that was answered and the tally, so the page stays where it is. */
       s.check[n] = rec; save();
@@ -1301,7 +1308,7 @@
     else if (act === "hideexample") { S.noReviewExample = true; save(); render(true); }
     else if (act === "resetq" && t) {
       var rs = T(t.id), rn = +el.getAttribute("data-n");
-      if (el.getAttribute("data-ctx") === "ask") { delete rs.asks[rn]; save(); hush(); renderLearn(t, true); }
+      if (el.getAttribute("data-ctx") === "ask") { delete rs.asks[rn]; save(); hush(); holdAsk(function () { renderLearn(t, true); }); }
       else { delete rs.check[rn]; save(); var ry = window.scrollY, rh = view.offsetHeight, rq = el.closest('[id^="q"]'), rid = rq && rq.id, rt = rq ? rq.getBoundingClientRect().top : 0; renderCheck(t); view.style.minHeight = rh + "px"; window.scrollTo({ top: ry, behavior: "instant" }); progress(); var rq2 = rid && document.getElementById(rid); if (rq2) window.scrollTo({ top: window.scrollY + rq2.getBoundingClientRect().top - rt, behavior: "instant" }); }
       var inp = view.querySelector('form.typed[data-n="' + rn + '"][data-ctx="' + el.getAttribute("data-ctx") + '"] input'); if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
     }
