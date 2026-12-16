@@ -1302,8 +1302,8 @@
     else if (act === "resetq" && t) {
       var rs = T(t.id), rn = +el.getAttribute("data-n");
       if (el.getAttribute("data-ctx") === "ask") { delete rs.asks[rn]; save(); hush(); renderLearn(t, true); }
-      else { delete rs.check[rn]; save(); var ry = window.scrollY, rh = view.offsetHeight; renderCheck(t); view.style.minHeight = rh + "px"; window.scrollTo({ top: ry, behavior: "instant" }); progress(); }
-      var inp = view.querySelector('form.typed[data-n="' + rn + '"][data-ctx="' + el.getAttribute("data-ctx") + '"] input'); if (inp) inp.focus();
+      else { delete rs.check[rn]; save(); var ry = window.scrollY, rh = view.offsetHeight, rq = el.closest('[id^="q"]'), rid = rq && rq.id, rt = rq ? rq.getBoundingClientRect().top : 0; renderCheck(t); view.style.minHeight = rh + "px"; window.scrollTo({ top: ry, behavior: "instant" }); progress(); var rq2 = rid && document.getElementById(rid); if (rq2) window.scrollTo({ top: window.scrollY + rq2.getBoundingClientRect().top - rt, behavior: "instant" }); }
+      var inp = view.querySelector('form.typed[data-n="' + rn + '"][data-ctx="' + el.getAttribute("data-ctx") + '"] input'); if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
     }
     else if (act === "resetp" && cur) {
       var ps = T(cur.t.id), pid = cur.p.id;
