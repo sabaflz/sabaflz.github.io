@@ -56,7 +56,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Dwinelle 155",
     "instructor": "Manuel A Sabin",
-    "seats": "1100 seats, 972 enrolled, 225 waitlisted. Reserved: 33",
+    "seats": "1100 seats, 973 enrolled, 224 waitlisted. Reserved: 33",
     "link": "https://classes.berkeley.edu/content/2027-spring-compsci-61b-001-lec-001"
    },
    "CS 61C": {
@@ -82,7 +82,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Wheeler 150",
     "instructor": "Jonathan Shewchuk",
-    "seats": "684 seats, 615 enrolled, 227 waitlisted. Reserved: 69",
+    "seats": "684 seats, 615 enrolled, 228 waitlisted. Reserved: 69",
     "link": "https://classes.berkeley.edu/content/2027-spring-compsci-189-001-lec-001"
    },
    "CS 188": {
@@ -95,7 +95,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Lewis 100",
     "instructor": "Peyrin Kao, Pieter Abbeel",
-    "seats": "400 seats, 213 enrolled, 200 waitlisted. Reserved: 79",
+    "seats": "400 seats, 215 enrolled, 200 waitlisted. Reserved: 79",
     "link": "https://classes.berkeley.edu/content/2027-spring-compsci-188-001-lec-001"
    },
    "CS 170": {
@@ -121,7 +121,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Jacobs Hall 310",
     "instructor": "Amy Pavel, Bjoern Hartmann",
-    "seats": "90 seats, 90 enrolled, 9 waitlisted",
+    "seats": "90 seats, 90 enrolled, 8 waitlisted",
     "link": "https://classes.berkeley.edu/content/2027-spring-compsci-160-001-lec-001"
    },
    "CS 184": {
@@ -147,7 +147,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "The Gateway Building 1210",
     "instructor": "Alvin Cheung",
-    "seats": "300 seats, 237 enrolled, 140 waitlisted. Reserved: 17",
+    "seats": "300 seats, 237 enrolled, 139 waitlisted. Reserved: 17",
     "link": "https://classes.berkeley.edu/content/2027-spring-compsci-186-001-lec-001"
    },
    "CS 161": {
@@ -160,7 +160,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Undergrad Academic Bldg 100",
     "instructor": "Raluca Ada Popa, Peyrin Kao",
-    "seats": "370 seats, 298 enrolled. Reserved: 18",
+    "seats": "370 seats, 296 enrolled. Reserved: 20",
     "link": "https://classes.berkeley.edu/content/2027-spring-compsci-161-001-lec-001"
    },
    "CS 162": {
@@ -212,7 +212,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "The Gateway Building B1023",
     "instructor": "Allon Wagner",
-    "seats": "18 seats, 14 enrolled, 2 waitlisted. Reserved: 2",
+    "seats": "18 seats, 15 enrolled, 2 waitlisted. Reserved: 2",
     "link": "https://classes.berkeley.edu/content/2027-spring-compsci-c176-001-lec-001"
    },
    "CS 172": {
@@ -264,7 +264,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Wheeler 150",
     "instructor": "John DeNero, Ramesh Sridharan",
-    "seats": "600 seats, 372 enrolled, 58 waitlisted",
+    "seats": "600 seats, 428 enrolled, 3 waitlisted",
     "link": "https://classes.berkeley.edu/content/2027-spring-data-c8-001-lec-001"
    },
    "DATA C100": {
@@ -277,7 +277,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Wheeler 150",
     "instructor": "Josh Grossman",
-    "seats": "900 seats, 730 enrolled",
+    "seats": "900 seats, 733 enrolled",
     "link": "https://classes.berkeley.edu/content/2027-spring-data-c100-001-lec-001"
    },
    "DATA C104": {
@@ -303,7 +303,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Lewis 100",
     "instructor": "Lisa Fischer Barcellos, Mahasin S Mujahid",
-    "seats": "240 seats, 194 enrolled, 3 waitlisted",
+    "seats": "240 seats, 193 enrolled, 3 waitlisted",
     "link": "https://classes.berkeley.edu/content/2027-spring-pbhlth-150a-001-lec-001"
    },
    "POLSCI 1": {
@@ -316,7 +316,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Undergrad Academic Bldg 100",
     "instructor": "Hunter Rendleman",
-    "seats": "324 seats, 218 enrolled, 1 waitlisted",
+    "seats": "324 seats, 219 enrolled, 1 waitlisted",
     "link": "https://classes.berkeley.edu/content/2027-spring-polsci-1-001-lec-001"
    },
    "HISTORY 7B": {
@@ -329,7 +329,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Dwinelle 155",
     "instructor": "Ronit Stahl",
-    "seats": "440 seats, 393 enrolled, 14 waitlisted",
+    "seats": "440 seats, 396 enrolled, 12 waitlisted",
     "link": "https://classes.berkeley.edu/content/2027-spring-history-7b-001-lec-001"
    },
    "CS 195": {
@@ -342,7 +342,7 @@ window.PLANNER_LIVE = {
     ],
     "location": "Physics Building 4",
     "instructor": "Joshua A Hug",
-    "seats": "120 seats, 118 enrolled, 4 waitlisted. Reserved: 2",
+    "seats": "120 seats, 118 enrolled, 5 waitlisted. Reserved: 2",
     "link": "https://classes.berkeley.edu/content/2027-spring-compsci-195-001-lec-001"
    }
   },
