@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASAMST 128AC Practice Final</title>
-<meta name="claude:search" content="An interactive practice final exam for ASAMST 128AC Muslims in America, in the real midterm format: two matching sections with word-bank dropdowns and multiple choice that self-grade with a running score, plus short-answer prompts that reveal what to know and a model answer, and a Togas-section extra-credit prompt. Like a self-grading mock exam or quiz.">
+<meta name="claude:search" content="An interactive practice final for ASAMST 128AC Muslims in America in the real midterm format: three matching sections with word-bank dropdowns and multiple choice that self-grade with a running score, plus short-answer prompts that reveal what to know and a model answer, and a Togas-section extra credit. Rows and answer choices are shuffled on every load. Read-aloud included. Like a self-grading mock exam or quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -37,6 +37,19 @@
   .eyebrow{font:500 12px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--sfink); margin:0 0 9px}
   h1{font:600 clamp(1.7rem,5vw,2.3rem)/1.06 var(--disp); margin:0 0 10px; letter-spacing:-.01em}
   .lede{color:var(--muted); font-size:15.5px; margin:0}
+  .t-btn2{font:600 13px var(--body); background:var(--surface); color:var(--ink); border:1.5px solid var(--line); border-radius:999px; padding:8px 14px; cursor:pointer}
+  .t-btn2:hover{border-color:var(--sf)}
+  .listenbtn{font:600 13px var(--body); background:var(--sf); color:var(--onsf); border:none; border-radius:999px; padding:8px 14px; cursor:pointer}
+  .listenbtn:hover{filter:brightness(1.05)}
+  .spk{display:inline-flex; align-items:center; justify-content:center; flex:none; width:22px; height:22px; margin-right:7px; vertical-align:middle; border:1.5px solid var(--line); background:var(--surface2); color:var(--sfink); border-radius:999px; font-size:9px; line-height:1; padding:0; cursor:pointer}
+  .spk:hover{border-color:var(--sf)}
+  .tts-on{background:var(--sfsoft); border-radius:6px; box-shadow:0 0 0 5px var(--sfsoft)}
+  #pbar{position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:50; display:none; gap:7px; align-items:center; background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:7px 10px; box-shadow:0 14px 40px rgba(0,0,0,.26)}
+  #pbar.on{display:flex}
+  #pbar button{border:none; background:var(--surface2); color:var(--ink); min-width:38px; height:38px; border-radius:999px; cursor:pointer; font-size:14px; display:grid; place-items:center; padding:0}
+  #pbar button:hover{background:var(--sfsoft)}
+  #pbar .rate{font:600 12px var(--mono); min-width:44px}
+  #pbar .stop{background:var(--ink); color:var(--surface)} #pbar .stop:hover{background:var(--sf); color:var(--onsf)}
 </style>
 <header id="topbar">
   <nav class="nav" aria-label="Main">
@@ -51,8 +64,12 @@
 <div class="wrap hero">
   <p class="eyebrow">ASAMST 128AC &middot; Muslims in America &middot; mock exam</p>
   <h1>Practice Final, in the real format</h1>
-  <p class="lede">Same style as your midterm: two matching sections and multiple choice that grade themselves (36 points), then short answers where I show you what to know and what to write, and a Togas-section extra credit. Pick your answers, then hit Check. Nothing is sent anywhere.</p>
-  <div style="margin-top:14px"><span class="scorebox" id="score">Score: 0 / 36</span></div>
+  <p class="lede">Midterm style: three matching sections and multiple choice that grade themselves, then short answers where I show you what to know and what to write, and a Togas-section extra credit. Every row and every answer choice is shuffled each time you open or refresh, so you cannot memorize positions, you have to actually know it.</p>
+  <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+    <span class="scorebox" id="score">Score: 0 / 0</span>
+    <button id="shuffleBtn" class="t-btn2" type="button">&#8635; New order</button>
+    <span style="font-size:13.5px; color:var(--muted)">reshuffles everything and resets</span>
+  </div>
 </div>
 
 <style>
@@ -94,223 +111,192 @@
   .guide .model{background:var(--sfsoft); border-radius:10px; padding:10px 14px; font-size:15px; line-height:1.55; margin-top:4px}
   .ec{border:1.5px solid var(--sf); border-left-width:5px}
   footer{max-width:780px; margin:28px auto 0; padding:16px 18px 0; border-top:1.5px solid var(--line); color:var(--muted); font-size:13.5px}
-  .listenbtn{font:600 13px var(--body); background:var(--sf); color:var(--onsf); border:none; border-radius:999px; padding:8px 14px; cursor:pointer}
-  .listenbtn:hover{filter:brightness(1.05)}
-  .spk{display:inline-flex; align-items:center; justify-content:center; flex:none; width:22px; height:22px; margin-right:7px; vertical-align:middle; border:1.5px solid var(--line); background:var(--surface2); color:var(--sfink); border-radius:999px; font-size:9px; line-height:1; padding:0; cursor:pointer}
-  .spk:hover{border-color:var(--sf)}
-  .tts-on{background:var(--sfsoft); border-radius:6px; box-shadow:0 0 0 5px var(--sfsoft)}
-  #pbar{position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:50; display:none; gap:7px; align-items:center; background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:7px 10px; box-shadow:0 14px 40px rgba(0,0,0,.26)}
-  #pbar.on{display:flex}
-  #pbar button{border:none; background:var(--surface2); color:var(--ink); min-width:38px; height:38px; border-radius:999px; cursor:pointer; font-size:14px; display:grid; place-items:center; padding:0}
-  #pbar button:hover{background:var(--sfsoft)}
-  #pbar .rate{font:600 12px var(--mono); min-width:44px}
-  #pbar .stop{background:var(--ink); color:var(--surface)} #pbar .stop:hover{background:var(--sf); color:var(--onsf)}
 </style>
 <main id="main"></main>
 
-<footer>Practice set for Saba's ASAMST 128AC final. Self-graded sections are the matching and multiple choice; short answers are for you to attempt, then compare with the model. Content is built from the course's six exam areas.</footer>
-
-<script>
-document.addEventListener("DOMContentLoaded",function(){
-  "use strict";
-  var synth=window.speechSynthesis;
-  var listenAll=document.getElementById("listenAll");
-  if(!synth || typeof window.SpeechSynthesisUtterance==="undefined"){ if(listenAll) listenAll.style.display="none"; return; }
-
-  var els=[].slice.call(document.querySelectorAll(".bank, .qtext, .mcq > .q, .mcq .opt, .sa > .q"));
-  function textOf(el){ return (el.textContent||"").replace(/\s+/g," ").trim(); }
-  function splitLong(t){ if(t.length<=230) return [t];
-    var ps=t.split(/(?<=[.!?;:])\s+/), out=[], buf="";
-    ps.forEach(function(p){p=p.trim(); if(!p)return; if(buf&&(buf+" "+p).length>230){out.push(buf);buf=p;} else buf=buf?buf+" "+p:p;});
-    if(buf)out.push(buf); return out; }
-
-  var queue=[], firstIdx=new Map();
-  els.forEach(function(el){ var t=textOf(el); if(!t) return; if(!firstIdx.has(el)) firstIdx.set(el, queue.length);
-    splitLong(t).forEach(function(part){ queue.push({el:el, text:part}); }); });
-
-  var anchors=[];
-  queue.forEach(function(q,i){ if(!q.el.classList.contains("opt")){ if(anchors.length===0 || queue[anchors[anchors.length-1]].el!==q.el) anchors.push(i); } });
-
-  [].slice.call(document.querySelectorAll(".qtext, .mcq > .q, .sa > .q")).forEach(function(el){
-    var b=document.createElement("button"); b.type="button"; b.className="spk"; b.innerHTML="&#9654;"; b.title="Listen from here";
-    b.addEventListener("click",function(ev){ ev.stopPropagation(); start(firstIdx.get(el)); });
-    el.insertBefore(b, el.firstChild);
-  });
-
-  var bar=document.createElement("div"); bar.id="pbar";
-  bar.innerHTML='<button id="pPrev" title="Previous">&#9198;</button><button id="pPause" title="Pause">&#9208;</button><button id="pNext" title="Next">&#9197;</button><button id="pRate" class="rate">1&times;</button><button id="pStop" class="stop" title="Stop">&times;</button>';
-  document.body.appendChild(bar);
-  var pPrev=bar.querySelector("#pPrev"),pPause=bar.querySelector("#pPause"),pNext=bar.querySelector("#pNext"),pRate=bar.querySelector("#pRate"),pStop=bar.querySelector("#pStop");
-
-  var rates=[0.9,1,1.15,1.35], rate=1, RK="sf_pf_rate";
-  try{var sr=parseFloat(localStorage.getItem(RK)); if(sr&&rates.indexOf(sr)!==-1) rate=sr;}catch(e){}
-  pRate.textContent=rate+"\u00d7";
-  var voice=null; function pv(){var vs=synth.getVoices()||[];if(!vs.length)return;voice=vs.filter(function(v){return v.lang==="en-US";})[0]||vs.filter(function(v){return /^en/i.test(v.lang);})[0]||vs[0];}
-  pv(); if(typeof synth.onvoiceschanged!=="undefined") synth.onvoiceschanged=pv;
-
-  var idx=-1, playing=false, paused=false, gen=0;
-  function clearHi(){var p=document.querySelector(".tts-on"); if(p)p.classList.remove("tts-on");}
-  function setPause(){pPause.innerHTML=paused?"&#9654;":"&#9208;";}
-  function setTop(a){listenAll.innerHTML=a?"&#9632; Stop":"&#9654; Listen";}
-  function speak(my){ if(my!==gen||!playing) return; if(idx>=queue.length){stopAll();return;}
-    var it=queue[idx]; clearHi(); it.el.classList.add("tts-on");
-    var r=it.el.getBoundingClientRect(); if(r.top<70||r.bottom>window.innerHeight-90) it.el.scrollIntoView({block:"center",behavior:"smooth"});
-    var u=new SpeechSynthesisUtterance(it.text); if(voice)u.voice=voice; u.rate=rate;
-    u.onend=function(){ if(my!==gen||!playing||paused)return; idx++; speak(my); };
-    u.onerror=function(){ if(my!==gen||!playing)return; idx++; speak(my); };
-    synth.speak(u);
-  }
-  function start(from){ gen++; var my=gen; try{synth.cancel();}catch(e){} idx=(from|0); playing=true; paused=false;
-    bar.classList.add("on"); setPause(); setTop(true); setTimeout(function(){speak(my);},60); }
-  function stopAll(){ gen++; playing=false; paused=false; try{synth.cancel();}catch(e){} clearHi(); bar.classList.remove("on"); setTop(false); }
-  function togglePause(){ if(!playing)return; if(paused){synth.resume();paused=false;}else{synth.pause();paused=true;} setPause(); }
-  function jump(d){ var target=null;
-    if(d>0){ for(var i=0;i<anchors.length;i++){ if(anchors[i]>idx){target=anchors[i];break;} } if(target===null) target=anchors[anchors.length-1]; }
-    else { for(var j=anchors.length-1;j>=0;j--){ if(anchors[j]<idx){target=anchors[j];break;} } if(target===null) target=anchors[0]; }
-    start(target);
-  }
-  listenAll.addEventListener("click",function(){ if(playing) stopAll(); else start(0); });
-  pStop.addEventListener("click",stopAll); pPause.addEventListener("click",togglePause);
-  pPrev.addEventListener("click",function(){jump(-1);}); pNext.addEventListener("click",function(){jump(1);});
-  pRate.addEventListener("click",function(){ rate=rates[(rates.indexOf(rate)+1)%rates.length]; pRate.textContent=rate+"\u00d7"; try{localStorage.setItem(RK,rate);}catch(e){} if(playing) start(idx); });
-  window.addEventListener("beforeunload",function(){try{synth.cancel();}catch(e){}});
-});
-</script>
+<footer>Practice set for Saba's ASAMST 128AC final. Self-graded sections are the three matching sections and multiple choice; short answers are for you to attempt, then compare with the model. Content is built from the course's six exam areas. Order is randomized on every load.</footer>
 
 <script>
 (function(){
   "use strict";
-  var AUTO_MAX=36;
-  var score=0, scored={};
-  var scoreEl=document.getElementById("score");
-  function addScore(key,pts){ if(scored[key]) return; scored[key]=true; score+=pts; scoreEl.textContent="Score: "+score+" / "+AUTO_MAX; }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
 
-  // ---------- data ----------
-  var bankA=["Orientalism","Edward Said","UNRWA","Hatem Bazian","\u201cI Can\u2019t Breathe\u201d","Jack Shaheen","Structural omission","Muhammad Ali","Settler colonialism","GhaneaBassiri","Virtual internment","Reel Bad Arabs"];
+  // ===== DATA =====
+  var bankA=["Orientalism","Edward Said","UNRWA","UNHCR","Hatem Bazian","\u201cI Can\u2019t Breathe\u201d","Settler colonialism","Muhammad Ali","Jack Shaheen","GhaneaBassiri","Structural omission","Virtual internment","the Other"];
   var matchA=[
     ["The Western system of knowledge and power that casts the East as an inferior Other in order to dominate it.",1],
     ["The author of Orientalism.",2],
-    ["The UN agency for Palestinian refugees, funded by voluntary donor states.",3],
-    ["Author of Erasing the Human, and your course instructor.",4],
-    ["The phrase (Eric Garner, then George Floyd) Bazian uses to link Black and Palestinian dehumanization.",5],
-    ["Scholar who documented Hollywood's anti-Arab stereotypes.",6],
-    ["His book cataloguing those film stereotypes.",12],
-    ["Bazian's phrase for Palestinians being 'included' in law only by being left out.",7],
+    ["The UN agency for Palestinian refugees, run on voluntary donations.",3],
+    ["The regular UN refugee agency that does NOT cover Palestinians.",4],
+    ["Author of Erasing the Human, and your course instructor.",5],
+    ["The shared phrase (Eric Garner, then George Floyd) linking Black and Palestinian dehumanization.",6],
+    ["A system built to replace and dispossess a native population, as in the US or Israel.",7],
     ["Boxer who globalized racial justice and refused the Vietnam draft.",8],
-    ["A system built to replace and dispossess a native population, as in the US or Israel.",9],
+    ["Scholar behind Reel Bad Arabs, on Hollywood's anti-Arab stereotypes.",9],
     ["Author of the textbook A History of Islam in America.",10],
-    ["Bazian's term for post-9/11 Muslim surveillance.",11]
+    ["Bazian's phrase for Palestinians being 'included' in law only by being left out.",11],
+    ["Bazian's term for post-9/11 Muslim surveillance.",12],
+    ["What the West defines itself against in Orientalism: the inferior ___.",13]
   ];
-  var bankB=["MSA","ISNA","Johnson-Reed Act","Hart-Celler Act","Sojourners","Brain drain","Dearborn","COINTELPRO","Snitch-jacketing","J. Edgar Hoover","Church Committee","\u201cUncommitted\u201d"];
+  var bankB=["Johnson-Reed Act","Hart-Celler Act","Henry Ford","Dearborn","Sojourners","Brain drain","Mount Lebanon","MSA","ISNA","Mahmoud v. Taylor","Bay Area Muslim Study","\u201cUncommitted\u201d","National-origins quota"];
   var matchB=[
-    ["1963 student organization, the first national Muslim infrastructure in the US.",1],
-    ["National body the MSA became the parent of in 1982.",2],
-    ["1924 law whose national-origins quotas shut the immigration door.",3],
-    ["1965 law that abolished the quotas and reopened immigration.",4],
+    ["The 1924 law whose quotas shut the immigration door for ~40 years.",1],
+    ["The 1965 law that reopened immigration, favoring skills and family.",2],
+    ["Industrialist whose $5-a-day wage drew Muslim workers to Michigan.",3],
+    ["The Michigan city built up by Muslim auto workers.",4],
     ["First-wave immigrants who came to earn money and meant to return home.",5],
-    ["The post-1965 influx of educated Muslim professionals.",6],
-    ["Michigan city built up by Muslim auto workers after Ford's $5 day.",7],
-    ["Secret FBI program (1956-71) against Black and dissident movements.",8],
-    ["Falsely labeling a real activist as an informant to destroy trust.",9],
-    ["FBI director who set the goals for targeting Black 'nationalist-hate groups.'",10],
-    ["1975-76 congressional investigation that exposed the FBI's abuses.",11],
-    ["The 2024 protest-vote movement against the Democrats over Gaza.",12]
+    ["The post-1965 inflow of highly educated Muslim professionals.",6],
+    ["The Ottoman region most first-wave immigrants came from.",7],
+    ["1963 student group, the first national Muslim infrastructure in the US.",8],
+    ["National body the MSA became the parent of in 1982.",9],
+    ["2025 Supreme Court case on opting out of LGBTQ storybooks.",10],
+    ["2013 study that found the most ethnically diverse US Muslim community.",11],
+    ["The 2024 protest-vote movement against the Democrats over Gaza.",12],
+    ["The system the 1924 law used to favor Northern and Western Europeans.",13]
+  ];
+  var bankC=["COINTELPRO","J. Edgar Hoover","Black Panther Party","Nation of Islam","Snitch-jacketing","Agents provocateurs","Church Committee","Media, Pennsylvania","CVE","New Left","Ku Klux Klan"];
+  var matchC=[
+    ["Secret FBI program (1956-71) against Black and dissident movements.",1],
+    ["FBI director who set its goals and feared a unifying Black 'messiah.'",2],
+    ["Black radical group heavily surveilled, infiltrated, and set against rivals.",3],
+    ["Religious movement of Malcolm X and Elijah Muhammad that the FBI surveilled.",4],
+    ["Falsely branding a real activist as an informant to destroy trust.",5],
+    ["Undercover agents who push a group toward committing crimes.",6],
+    ["The 1975-76 congressional investigation that exposed the FBI's abuses.",7],
+    ["City where a 1971 break-in at an FBI office leaked the program.",8],
+    ["Post-9/11 programs surveilling Muslims ('Countering Violent Extremism').",9],
+    ["The anti-Vietnam and student movements the FBI also targeted.",10],
+    ["A 'White Hate' group COINTELPRO also ran operations against.",11]
   ];
   var mc=[
-    {q:"The 1924 Johnson-Reed Act primarily:",
-     o:["Abolished national-origins quotas","Set up national-origins quotas that cut off Asian and Arab immigration","Founded the Muslim Students Association","Opened immigration to skilled professionals"],a:1},
-    {q:"The 1965 Hart-Celler Act did all of the following EXCEPT:",
-     o:["Abolish the national-origins quota system","Prioritize skilled workers and family reunification","Trigger a wave of educated Muslim professionals","Bar immigrants 'ineligible for citizenship'"],a:3},
-    {q:"Henry Ford's five-dollar day matters for Muslim America because it:",
-     o:["Funded the first American mosque","Drew Yemeni and Arab Muslim workers to Dearborn, Michigan","Was a COINTELPRO front operation","Ended the national-origins quotas"],a:1},
-    {q:"In Mahmoud v. Taylor (2025), the Supreme Court held that:",
-     o:["Public schools may ban LGBTQ books","Parents have no right to opt their children out","Forcing the curriculum with no opt-out burdened parents' free exercise of religion","The storybooks themselves were unconstitutional"],a:2},
-    {q:"Muslim American voting swung sharply toward the Democrats after 2000 mainly because of:",
-     o:["The 1965 immigration act","9/11, the Patriot Act, surveillance, and Islamophobia","The Bay Area Muslim Study","Mahmoud v. Taylor"],a:1},
-    {q:"Which of the following is NOT true about COINTELPRO?",
-     o:["It targeted only Black nationalist groups","It used informants, wiretaps, and forged letters","It aimed to prevent the rise of a unifying 'messiah'","It was exposed after a 1971 break-in at an FBI office"],a:0}
+    {q:"The 1924 Johnson-Reed Act primarily:",o:["Abolished national-origins quotas","Set up national-origins quotas that cut off Asian and Arab immigration","Founded the Muslim Students Association","Opened immigration to skilled professionals"],a:1},
+    {q:"The 1965 Hart-Celler Act did all of the following EXCEPT:",o:["Abolish the national-origins quota system","Prioritize skilled workers and family reunification","Trigger a wave of educated Muslim professionals","Bar immigrants 'ineligible for citizenship'"],a:3},
+    {q:"Henry Ford's five-dollar day matters for Muslim America because it:",o:["Funded the first American mosque","Drew Yemeni and Arab Muslim workers to Dearborn, Michigan","Was a COINTELPRO front operation","Ended the national-origins quotas"],a:1},
+    {q:"In Mahmoud v. Taylor (2025), the Supreme Court held that:",o:["Public schools may ban LGBTQ books","Parents have no right to opt their children out","Forcing the curriculum with no opt-out burdened parents' free exercise of religion","The storybooks themselves were unconstitutional"],a:2},
+    {q:"Muslim American voting swung sharply toward the Democrats after 2000 mainly because of:",o:["The 1965 immigration act","9/11, the Patriot Act, surveillance, and Islamophobia","The Bay Area Muslim Study","Mahmoud v. Taylor"],a:1},
+    {q:"Which of the following is NOT true about COINTELPRO?",o:["It targeted only Black nationalist groups","It used informants, wiretaps, and forged letters","It aimed to prevent the rise of a unifying 'messiah'","It was exposed after a 1971 break-in at an FBI office"],a:0},
+    {q:"The headline finding of the Bay Area Muslim Study (2013) was that the community is:",o:["Mostly Arab and recently arrived","Among the most ethnically diverse, with no majority group","Politically unified behind one party","Small and in decline"],a:1},
+    {q:"Said's Orientalism is best defined as:",o:["A neutral academic field studying Eastern languages","A Western system of knowledge and power that constructs the East as an inferior Other to dominate it","A Muslim movement for self-representation","A UN refugee program"],a:1},
+    {q:"According to Bazian, Palestinian refugees are recognized through:",o:["The UNHCR, like all other refugees","UNRWA, a voluntarily funded agency, 'at the mercy of donor states'","The International Criminal Court","No international body at all"],a:1},
+    {q:"In Erasing the Human, Muhammad Ali is an example of:",o:["Assimilation into mainstream America","Making racial justice global and anti-colonial, including refusing the Vietnam draft","A founder of the Nation of Islam","A COINTELPRO informant"],a:1},
+    {q:"The Muslim Students Association (MSA) was founded:",o:["In 1924 in New York","In 1963 at the University of Illinois","In 1982 as ISNA's successor","After 9/11 in the Bay Area"],a:1},
+    {q:"In 2024, many Muslim voters broke from the Democrats mainly over:",o:["The 1965 immigration act","Gaza and the handling of the war","Mahmoud v. Taylor","Tax policy"],a:1},
+    {q:"Which of the following was NOT a COINTELPRO tactic?",o:["Snitch-jacketing activists as fake informants","Forged anonymous letters, like the one sent to MLK","Holding public hearings to promote the groups","Provoking deadly rivalries between groups"],a:2}
   ];
   var sa=[
     {q:"1. Define Orientalism and give one example (Said).",
-     know:"Said's Orientalism is the Western system of representing 'the East' that is really about power: the West claims the authority to describe the Orient as irrational, exotic, and inferior, the Other, in order to justify dominating it. Knowledge and power are linked, to describe is to control. Examples: 19th-c. colonial scholarship and art, Napoleon's Egypt, Hollywood and news stereotypes, the 'clash of civilizations.'",
+     know:"Said's Orientalism is the Western system of representing 'the East' that is really about power: the West claims the authority to describe the Orient as irrational, exotic, and inferior, the Other, in order to justify dominating it. Knowledge and power are linked. Examples: colonial scholarship and art, Napoleon's Egypt, Hollywood and news stereotypes, the 'clash of civilizations.'",
      write:"Orientalism, from Edward Said, is the Western system of representing the East that doubles as a system of power: it paints the Orient as irrational, exotic, and inferior in order to justify dominating it, so knowledge itself becomes a form of control. One example is Hollywood and the news casting Arabs and Muslims as terrorists or veiled victims (Jack Shaheen's Reel Bad Arabs), filtering a billion diverse people through one threatening image."},
     {q:"2. According to Bazian, how is Palestinian refugeehood recognized under international law, and what is one limitation?",
-     know:"Palestinians fall under UNRWA, not the normal UN refugee agency (UNHCR), and UNRWA runs on voluntary donations, so refugees 'exist at the mercy of donor states' (25). The definition is deliberately narrow, only residence in Palestine from June 1946 to May 1948 counts (27), writing many of the displaced out. The UN 'allowed Israel to define who is a Palestinian refugee, thus aiding and abetting the dispossession' (27); they are 'included through structural omission' (26). Recognition contains rather than restores.",
+     know:"Palestinians fall under UNRWA, not the normal UN refugee agency (UNHCR), and UNRWA runs on voluntary donations, so refugees 'exist at the mercy of donor states' (25). The definition is narrow, only residence in Palestine from June 1946 to May 1948 counts (27). The UN 'allowed Israel to define who is a Palestinian refugee, thus aiding and abetting the dispossession' (27); 'included through structural omission' (26). Recognition contains rather than restores.",
      write:"Bazian argues Palestinians are recognized not through the normal UN refugee agency but through UNRWA, which runs on voluntary donations, so refugees 'exist at the mercy of donor states' (25). One key limitation is the deliberately narrow definition, which counts only those who lived in Palestine between June 1946 and May 1948 (27) and writes many of the displaced out. For Bazian, this kind of recognition contains and manages Palestinians rather than restoring their rights."},
     {q:"3. What is institutionalization, and how does it differ from assimilation?",
-     know:"Institutionalization is building permanent, formal Muslim institutions, mosques, Islamic schools, and national organizations like the MSA (1963) and ISNA (1982), that give the community a lasting, recognized presence on its own terms. Assimilation is blending into the dominant culture until a group's distinct identity disappears. The contrast is the key point: institutionalization asserts permanence; assimilation dissolves difference.",
-     write:"Institutionalization is the building of permanent, formal Muslim institutions, mosques, Islamic schools, and national organizations like the MSA and ISNA, that give the community a lasting and recognized presence in America. It is the opposite of assimilation, which means blending into the dominant culture until a group's distinct identity disappears. Institutionalization is a strategy of permanence on the community's own terms rather than dissolving in."}
+     know:"Institutionalization is building permanent, formal Muslim institutions, mosques, Islamic schools, and national organizations like the MSA (1963) and ISNA (1982), that give the community a lasting, recognized presence on its own terms. Assimilation is blending into the dominant culture until a group's distinct identity disappears. The contrast is the key point.",
+     write:"Institutionalization is the building of permanent, formal Muslim institutions, mosques, Islamic schools, and national organizations like the MSA and ISNA, that give the community a lasting and recognized presence in America. It is the opposite of assimilation, which means blending into the dominant culture until a group's distinct identity disappears. Institutionalization is a strategy of permanence on the community's own terms rather than dissolving in."},
+    {q:"4. Compare the 1924 Johnson-Reed Act and the 1965 Hart-Celler Act.",
+     know:"1924 set national-origins quotas favoring Northern/Western Europeans and barring 'aliens ineligible for citizenship' (Asians), cutting off Arab/Asian/Muslim immigration for ~40 years. 1965 abolished those quotas and prioritized skills and family reunification, reopening immigration from Asia, Africa, the Middle East and triggering the modern professional waves. 1924 shut the door; 1965 opened it.",
+     write:"The 1924 Johnson-Reed Act set up national-origins quotas designed to favor Northern and Western Europeans and to bar Asians, which effectively cut off Arab, Asian, and Muslim immigration for about forty years. The 1965 Hart-Celler Act reversed this: it abolished the national-origins system and prioritized skilled workers and family reunification, reopening immigration from Asia, Africa, and the Middle East and triggering the large modern wave of educated Muslim professionals. In short, 1924 shut the door and 1965 opened it."},
+    {q:"5. Why did the FBI target Black 'nationalist-hate groups' under COINTELPRO? Give two reasons.",
+     know:"Hoover's goals: prevent a coalition of militant Black groups; prevent the rise of a unifying 'messiah' (Elijah Muhammad, Malcolm X, MLK, Carmichael named); prevent violence; discredit leaders to the Black public, white public, and moderates; stop long-term growth, especially among youth. The movement was treated as a national-security threat.",
+     write:"The FBI, under J. Edgar Hoover, targeted Black nationalist groups to keep them from uniting into a coalition and to prevent the rise of a charismatic 'messiah' who could electrify the movement, a role its own memo assigned to figures like Elijah Muhammad, Malcolm X, and Martin Luther King Jr. More broadly it aimed to discredit these leaders and block their long-term growth, especially among young people, by treating the Black freedom struggle as a national-security threat."}
   ];
   var ec={q:"Extra credit (Togas section): What does it mean to seek recognition as both Muslim and American, and what are the uses and limits of recognition by the state? Draw on Said, Bazian, or GhaneaBassiri.",
-    know:"This is the reflection-3 keyword, state recognition. Argue recognition is a double-edged bargain. Uses: legal rights, protection, legitimacy, a claim to belonging. Limits: the state recognizes only the useful or legible part of you and on its own terms, so you are counted without being seen. The sharp case is Palestinian refugeehood (Bazian: UNRWA 'at the mercy of donor states,' the narrow 1946-48 definition), where recognition contains rather than restores. Tie to GhaneaBassiri's point that after 9/11 Muslims entered America's conscience 'as a security threat, a potential enemy within' (327). If he instead asks a reflection-2 style prompt, pivot to institutionalization as a strategy distinct from assimilation.",
+    know:"This is the reflection-3 keyword, state recognition. Argue recognition is a double-edged bargain. Uses: legal rights, protection, legitimacy, a claim to belonging. Limits: the state recognizes only the useful or legible part of you and on its own terms, so you are counted without being seen. The sharp case is Palestinian refugeehood (Bazian: UNRWA 'at the mercy of donor states,' the narrow 1946-48 definition), where recognition contains rather than restores. Tie to GhaneaBassiri that after 9/11 Muslims entered America's conscience 'as a security threat, a potential enemy within' (327). If he asks a reflection-2 style prompt instead, pivot to institutionalization as a strategy distinct from assimilation.",
     write:"To seek recognition as both Muslim and American is to ask the state and the public to accept a full identity that mainstream America keeps treating as a contradiction. Recognition has real uses, it brings rights, protection, and a claim to belonging, but it is a bargain on the state's terms, so it often counts Muslims without actually seeing them. Bazian's account of Palestinian refugeehood shows the limit sharply: recognition through UNRWA, bounded by a narrow 1946 to 1948 definition, manages and contains Palestinians rather than restoring their rights, and GhaneaBassiri shows the flip side at home, where after 9/11 Muslims were recognized mainly 'as a security threat, a potential enemy within' (327). So recognition is double-edged: necessary to claim, but never the whole of belonging."};
 
-  // ---------- render ----------
+  var AUTO_MAX = matchA.length + matchB.length + matchC.length + mc.length*2;
+  var score=0, scored={};
+  var scoreEl=document.getElementById("score");
+  function paintScore(){ scoreEl.textContent="Score: "+score+" / "+AUTO_MAX; }
+  paintScore();
+  function addScore(key,pts){ if(scored[key]) return; scored[key]=true; score+=pts; paintScore(); }
+
   var main=document.getElementById("main");
   function el(tag,cls,html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
   function bankHtml(bank){ return bank.map(function(t,i){return '<span><b>'+(i+1)+'.</b> '+t+'</span>';}).join(""); }
 
   function renderMatching(id,title,pts,bank,items){
+    var order=shuffle(items);
     var s=el("section","sec"); s.id=id;
     s.appendChild(el("h2",null,'<span class="pts">'+pts+'</span>'+title));
-    s.appendChild(el("p","",'<span class="lede" style="font-size:14.5px">Pick the word-bank term that best matches each description.</span>'));
+    s.appendChild(el("p","",'<span style="color:var(--muted);font-size:14.5px">Pick the word-bank term that best matches each description.</span>'));
     s.appendChild(el("div","bank",'<b>Word bank &middot;</b> '+bankHtml(bank)));
-    items.forEach(function(it,k){
+    order.forEach(function(it,k){
       var row=el("div","row"); row.dataset.ans=it[1];
       var d=el("div","desc");
       var qt=el("span","qtext",it[0]); d.appendChild(qt);
       var sel=document.createElement("select"); sel.id=id+"_"+k;
       sel.appendChild(new Option("Choose...",""));
       bank.forEach(function(t,i){ sel.appendChild(new Option((i+1)+". "+t, String(i+1))); });
-      var fb=el("div","fb");
-      d.appendChild(sel); d.appendChild(fb);
+      var fb=el("div","fb"); d.appendChild(sel); d.appendChild(fb);
       row.appendChild(d); s.appendChild(row);
     });
     var btn=el("button","check",null); btn.type="button"; btn.textContent="Check matches";
     var res=el("span","result");
     btn.addEventListener("click",function(){
       var rows=s.querySelectorAll(".row"), got=0;
-      rows.forEach(function(r){
-        var sel=r.querySelector("select"), ans=r.dataset.ans, fb=r.querySelector(".fb");
+      rows.forEach(function(r,ri){
+        var se=r.querySelector("select"), ans=r.dataset.ans, fb=r.querySelector(".fb");
         r.classList.remove("right","wrong");
-        if(sel.value===ans){ r.classList.add("right"); fb.textContent="Correct"; got++; }
-        else{ r.classList.add("wrong"); fb.textContent = sel.value? ("Answer: "+ans+". "+bank[ans-1]) : ("Answer: "+ans+". "+bank[ans-1]); }
+        if(se.value===ans){ r.classList.add("right"); fb.textContent="Correct"; got++; addScore(id+"_"+ri,1); }
+        else{ r.classList.add("wrong"); fb.textContent="Answer: "+ans+". "+bank[ans-1]; }
       });
       res.textContent=got+" / "+rows.length;
-      // award points per correct row (idempotent per row)
-      rows.forEach(function(r,ri){ if(r.classList.contains("right")) addScore(id+"_"+ri,1); });
     });
-    var bar=el("div"); bar.appendChild(btn); bar.appendChild(res); s.appendChild(bar);
+    var la=el("button","reveal ans-listen",null); la.type="button"; la.style.marginLeft="10px"; la.textContent="\uD83D\uDD0A Listen to answers";
+    la.addEventListener("click",function(){
+      if(!window.SF_TTS) return;
+      var items=[].slice.call(s.querySelectorAll(".row")).map(function(r){
+        var ans=r.dataset.ans, term=bank[ans-1];
+        var q=r.querySelector(".qtext").textContent.replace(/^\s*\u25B6?\s*/,"").trim();
+        return {el:r.querySelector(".qtext"), text:q+" Answer: "+term+"."};
+      });
+      window.SF_TTS.playItems(items);
+    });
+    var bar=el("div"); bar.appendChild(btn); bar.appendChild(res); bar.appendChild(la); s.appendChild(bar);
     main.appendChild(s);
   }
 
   function renderMC(){
+    var qs=shuffle(mc);
     var s=el("section","sec"); s.id="mc";
-    s.appendChild(el("h2",null,'<span class="pts">Section II &middot; Multiple choice &middot; 2 pts each</span>Choose the best answer'));
-    mc.forEach(function(m,qi){
+    s.appendChild(el("h2",null,'<span class="pts">Multiple choice &middot; 2 pts each</span>Choose the best answer'));
+    qs.forEach(function(m,qi){
+      var opts=shuffle(m.o.map(function(t,i){return {t:t, correct:(i===m.a)};}));
+      var cIdx=0; opts.forEach(function(o,i){ if(o.correct) cIdx=i; });
       var q=el("div","mcq");
       q.appendChild(el("div","q",(qi+1)+". "+m.q));
-      m.o.forEach(function(opt,oi){
+      opts.forEach(function(opt,oi){
         var lab=el("label","opt");
-        lab.innerHTML='<input type="radio" name="mc'+qi+'" value="'+oi+'"><span>'+String.fromCharCode(97+oi)+". "+opt+'</span>';
+        lab.innerHTML='<input type="radio" name="mc'+qi+'" value="'+oi+'"><span>'+String.fromCharCode(97+oi)+". "+opt.t+'</span>';
         q.appendChild(lab);
       });
-      q.dataset.ans=m.a; s.appendChild(q);
+      q.dataset.ans=cIdx; s.appendChild(q);
     });
     var btn=el("button","check",null); btn.type="button"; btn.textContent="Check multiple choice";
     var res=el("span","result");
     btn.addEventListener("click",function(){
-      var qs=s.querySelectorAll(".mcq"), got=0;
-      qs.forEach(function(q,qi){
-        var ans=+q.dataset.ans, chosen=q.querySelector("input:checked");
-        q.querySelectorAll(".opt").forEach(function(o){o.classList.remove("correct","chosenwrong");});
-        var opts=q.querySelectorAll(".opt");
+      var qq=s.querySelectorAll(".mcq"), got=0;
+      qq.forEach(function(q,qi){
+        var ans=+q.dataset.ans, chosen=q.querySelector("input:checked"), opts=q.querySelectorAll(".opt");
+        opts.forEach(function(o){o.classList.remove("correct","chosenwrong");});
         opts[ans].classList.add("correct");
         if(chosen){ var ci=+chosen.value; if(ci===ans){ got++; addScore("mc"+qi,2);} else opts[ci].classList.add("chosenwrong"); }
       });
-      res.textContent=got+" / "+qs.length+" correct";
+      res.textContent=got+" / "+qq.length+" correct";
     });
-    var bar=el("div"); bar.appendChild(btn); bar.appendChild(res); s.appendChild(bar);
+    var la=el("button","reveal ans-listen",null); la.type="button"; la.style.marginLeft="10px"; la.textContent="\uD83D\uDD0A Listen to answers";
+    la.addEventListener("click",function(){
+      if(!window.SF_TTS) return;
+      var items=[].slice.call(s.querySelectorAll(".mcq")).map(function(q){
+        var ans=+q.dataset.ans, opts=q.querySelectorAll(".opt span");
+        var qt=q.querySelector(".q").textContent.replace(/^\s*\u25B6?\s*/,"").trim();
+        var at=opts[ans]?opts[ans].textContent.replace(/^[a-z]\.\s*/,"").trim():"";
+        return {el:q.querySelector(".q"), text:qt+" The answer is: "+at+"."};
+      });
+      window.SF_TTS.playItems(items);
+    });
+    var bar=el("div"); bar.appendChild(btn); bar.appendChild(res); bar.appendChild(la); s.appendChild(bar);
     main.appendChild(s);
   }
 
@@ -326,8 +312,9 @@ document.addEventListener("DOMContentLoaded",function(){
       var btn=el("button","reveal",null); btn.type="button"; btn.textContent="Show what to write";
       var g=el("div","guide",'<h4>What you need to know</h4><div>'+x.know+'</div><h4>What to write (model)</h4><div class="model">'+x.write+'</div>');
       btn.addEventListener("click",function(){ g.classList.toggle("show"); btn.textContent=g.classList.contains("show")?"Hide":"Show what to write"; });
-      card.appendChild(btn); card.appendChild(g);
-      s.appendChild(card);
+      var la=el("button","reveal ans-listen",null); la.type="button"; la.style.marginLeft="8px"; la.textContent="\uD83D\uDD0A Listen";
+      la.addEventListener("click",function(){ if(window.SF_TTS) window.SF_TTS.playItems([{el:card.querySelector(".q"), text:"What you need to know. "+x.know+" What to write. "+x.write}]); });
+      card.appendChild(btn); card.appendChild(la); card.appendChild(g); s.appendChild(card);
     });
     main.appendChild(s);
   }
@@ -342,16 +329,100 @@ document.addEventListener("DOMContentLoaded",function(){
     var btn=el("button","reveal",null); btn.type="button"; btn.textContent="Show what to write";
     var g=el("div","guide",'<h4>What you need to know</h4><div>'+ec.know+'</div><h4>What to write (model)</h4><div class="model">'+ec.write+'</div>');
     btn.addEventListener("click",function(){ g.classList.toggle("show"); btn.textContent=g.classList.contains("show")?"Hide":"Show what to write"; });
-    card.appendChild(btn); card.appendChild(g);
-    s.appendChild(card); main.appendChild(s);
+    var la=el("button","reveal ans-listen",null); la.type="button"; la.style.marginLeft="8px"; la.textContent="\uD83D\uDD0A Listen";
+    la.addEventListener("click",function(){ if(window.SF_TTS) window.SF_TTS.playItems([{el:card.querySelector(".q"), text:"What you need to know. "+ec.know+" What to write. "+ec.write}]); });
+    card.appendChild(btn); card.appendChild(la); card.appendChild(g); s.appendChild(card);
+    main.appendChild(s);
   }
 
-  renderMatching("secA","Readings &amp; concepts","Section I &middot; Matching &middot; 1 pt each",bankA,matchA);
+  renderMatching("secA","Readings &amp; theory","Section I &middot; Matching &middot; 1 pt each",bankA,matchA);
   renderMC();
-  renderMatching("secB","History &amp; lecture","Section III &middot; Matching &middot; 1 pt each",bankB,matchB);
+  renderMatching("secB","Immigration &amp; institutions","Section III &middot; Matching &middot; 1 pt each",bankB,matchB);
+  renderMatching("secC","Surveillance &amp; COINTELPRO","Section IV &middot; Matching &middot; 1 pt each",bankC,matchC);
   renderSA();
   renderEC();
+
+  var sh=document.getElementById("shuffleBtn");
+  if(sh) sh.addEventListener("click",function(){ try{window.speechSynthesis.cancel();}catch(e){} location.reload(); });
 })();
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  "use strict";
+  var synth=window.speechSynthesis;
+  var listenAll=document.getElementById("listenAll");
+  if(!synth || typeof window.SpeechSynthesisUtterance==="undefined"){
+    if(listenAll) listenAll.style.display="none";
+    [].slice.call(document.querySelectorAll(".ans-listen")).forEach(function(b){b.style.display="none";});
+    return;
+  }
+
+  function textOf(el){ return (el.textContent||"").replace(/\s+/g," ").trim(); }
+  function splitLong(t){ if(t.length<=230) return [t];
+    var ps=t.split(/(?<=[.!?;:])\s+/), out=[], buf="";
+    ps.forEach(function(p){p=p.trim(); if(!p)return; if(buf&&(buf+" "+p).length>230){out.push(buf);buf=p;} else buf=buf?buf+" "+p:p;});
+    if(buf)out.push(buf); return out; }
+
+  var els=[].slice.call(document.querySelectorAll(".bank, .qtext, .mcq > .q, .mcq .opt, .sa > .q"));
+  var contentItems=[], firstIdx=new Map();
+  els.forEach(function(el){ var t=textOf(el); if(!t) return; if(!firstIdx.has(el)) firstIdx.set(el, contentItems.length);
+    splitLong(t).forEach(function(part){ contentItems.push({el:el, text:part}); }); });
+
+  [].slice.call(document.querySelectorAll(".qtext, .mcq > .q, .sa > .q")).forEach(function(el){
+    var b=document.createElement("button"); b.type="button"; b.className="spk"; b.innerHTML="&#9654;"; b.title="Listen from here";
+    b.addEventListener("click",function(ev){ ev.stopPropagation(); playContent(firstIdx.get(el)); });
+    el.insertBefore(b, el.firstChild);
+  });
+
+  var bar=document.createElement("div"); bar.id="pbar";
+  bar.innerHTML='<button id="pPrev" title="Previous">&#9198;</button><button id="pPause" title="Pause">&#9208;</button><button id="pNext" title="Next">&#9197;</button><button id="pRate" class="rate">1&times;</button><button id="pStop" class="stop" title="Stop">&times;</button>';
+  document.body.appendChild(bar);
+  var pPrev=bar.querySelector("#pPrev"),pPause=bar.querySelector("#pPause"),pNext=bar.querySelector("#pNext"),pRate=bar.querySelector("#pRate"),pStop=bar.querySelector("#pStop");
+
+  var rates=[0.9,1,1.15,1.35], rate=1, RK="sf_pf_rate";
+  try{var sr=parseFloat(localStorage.getItem(RK)); if(sr&&rates.indexOf(sr)!==-1) rate=sr;}catch(e){}
+  pRate.textContent=rate+"\u00d7";
+  var voice=null; function pv(){var vs=synth.getVoices()||[];if(!vs.length)return;voice=vs.filter(function(v){return v.lang==="en-US";})[0]||vs.filter(function(v){return /^en/i.test(v.lang);})[0]||vs[0];}
+  pv(); if(typeof synth.onvoiceschanged!=="undefined") synth.onvoiceschanged=pv;
+
+  var queue=contentItems, anchors=[], idx=-1, playing=false, paused=false, gen=0;
+  function setQueue(q){ queue=q; anchors=[];
+    queue.forEach(function(it,i){ var isOpt=it.el&&it.el.classList&&it.el.classList.contains("opt");
+      if(!isOpt){ if(anchors.length===0||queue[anchors[anchors.length-1]].el!==it.el) anchors.push(i); } }); }
+  setQueue(contentItems);
+  function clearHi(){var p=document.querySelector(".tts-on"); if(p)p.classList.remove("tts-on");}
+  function setPause(){pPause.innerHTML=paused?"&#9654;":"&#9208;";}
+  function setTop(a){listenAll.innerHTML=a?"&#9632; Stop":"&#9654; Listen";}
+  function speak(my){ if(my!==gen||!playing) return; if(idx>=queue.length){stopAll();return;}
+    var it=queue[idx]; clearHi();
+    if(it.el){ it.el.classList.add("tts-on");
+      var r=it.el.getBoundingClientRect(); if(r.top<70||r.bottom>window.innerHeight-90) it.el.scrollIntoView({block:"center",behavior:"smooth"}); }
+    var u=new SpeechSynthesisUtterance(it.text); if(voice)u.voice=voice; u.rate=rate;
+    u.onend=function(){ if(my!==gen||!playing||paused)return; idx++; speak(my); };
+    u.onerror=function(){ if(my!==gen||!playing)return; idx++; speak(my); };
+    synth.speak(u);
+  }
+  function start(from){ gen++; var my=gen; try{synth.cancel();}catch(e){} idx=(from|0); playing=true; paused=false;
+    bar.classList.add("on"); setPause(); setTop(true); setTimeout(function(){speak(my);},60); }
+  function stopAll(){ gen++; playing=false; paused=false; try{synth.cancel();}catch(e){} clearHi(); bar.classList.remove("on"); setTop(false); }
+  function togglePause(){ if(!playing)return; if(paused){synth.resume();paused=false;}else{synth.pause();paused=true;} setPause(); }
+  function jump(d){ var target=null;
+    if(d>0){ for(var i=0;i<anchors.length;i++){ if(anchors[i]>idx){target=anchors[i];break;} } if(target===null) target=anchors.length?anchors[anchors.length-1]:0; }
+    else { for(var j=anchors.length-1;j>=0;j--){ if(anchors[j]<idx){target=anchors[j];break;} } if(target===null) target=anchors.length?anchors[0]:0; }
+    start(target);
+  }
+  function playContent(from){ setQueue(contentItems); start(from); }
+  function playItems(list){ var q=[]; list.forEach(function(it){ splitLong(it.text).forEach(function(p){ q.push({el:it.el,text:p}); }); }); setQueue(q); start(0); }
+
+  listenAll.addEventListener("click",function(){ if(playing) stopAll(); else playContent(0); });
+  pStop.addEventListener("click",stopAll); pPause.addEventListener("click",togglePause);
+  pPrev.addEventListener("click",function(){jump(-1);}); pNext.addEventListener("click",function(){jump(1);});
+  pRate.addEventListener("click",function(){ rate=rates[(rates.indexOf(rate)+1)%rates.length]; pRate.textContent=rate+"\u00d7"; try{localStorage.setItem(RK,rate);}catch(e){} if(playing) start(idx); });
+  window.addEventListener("beforeunload",function(){try{synth.cancel();}catch(e){}});
+
+  window.SF_TTS={ playItems:playItems, playContent:playContent, stop:stopAll };
+});
 </script>
 <script>
 (function(){var root=document.documentElement,TK="sf_theme";var tb=document.getElementById("themeBtn");
