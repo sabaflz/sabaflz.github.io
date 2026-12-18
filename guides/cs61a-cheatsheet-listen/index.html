@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS 61A Cheat Sheet, read aloud</title>
+<meta name="description" content="The CS 61A Final Cheat Sheet in order, all 15 units, box by box. For each box: the rule, then which kind of exam question you need it for.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='18' fill='%23E9A400'/><text x='50' y='66' font-size='44' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2316193A'>SF</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../listen/listen.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">Study Guides</a><a href="../cs61a-cheatsheet/">Open the cheat sheet</a></div>
+  <p class="eyebrow">Listen · Fri Dec 18 · CS 61A final</p>
+  <h1>CS 61A Cheat Sheet, read aloud</h1>
+  <p class="lede">The CS 61A Final Cheat Sheet in order, all 15 units, box by box. For each box: the rule, then which kind of exam question you need it for.</p>
+  <ul class="facts"><li>15 units</li><li>9:10am to 3:00pm</li><li>Cory 299, Level 2</li><li>Open the cheat sheet beside it to follow along</li></ul>
+  <p class="note warn">Press Play, then use Back and Skip to move a sentence at a time, or tap any sentence to hear it from there. Your place is saved. The voice is your device's own, so keep this page open and the screen on while you listen.</p>
+  <p class="note" id="nospeech" hidden>This browser cannot read text aloud. You can still read the script below.</p>
+  <details class="toc" id="toc" open></details>
+  <div id="script"></div>
+</div>
+<div class="player" id="player"><div class="in">
+  <div class="now-line"><b id="nowt"></b><span id="time"></span></div>
+  <input class="seek" id="seek" type="range" min="0" max="1" value="0" step="1" aria-label="Position in the recap">
+  <div class="btns">
+    <button class="pb" id="prevc" type="button" title="Previous chapter ( [ )"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-9 7 9 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Chapter</button>
+    <button class="pb" id="back" type="button" title="Back one sentence (left arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-8 7 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Back</button>
+    <button class="pb play" id="play" type="button" aria-pressed="false" title="Play or pause (space)">Play</button>
+    <button class="pb" id="fwd" type="button" title="Forward one sentence (right arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Skip</button>
+    <button class="pb" id="nextc" type="button" title="Next chapter ( ] )"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l9 7-9 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Chapter</button>
+    <button class="pb rate" id="rate" type="button" title="Change speed"><b id="ratev">1x</b>Speed</button>
+  </div>
+  <div class="opts"><label>Voice <select id="voice"></select></label><label><input type="checkbox" id="follow"> Follow along</label></div>
+</div></div>
+<script src="script.js?v=1"></script>
+<script src="../listen/listen.js?v=1"></script>
+</body>
+</html>
