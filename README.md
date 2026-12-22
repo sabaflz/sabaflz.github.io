@@ -44,6 +44,8 @@ access → sabaflz.github.io and sabaflz/site-private; Contents: Read and write)
 
 ## Common edits
 
+**Study Guides hub (`guides/index.html`):** add a guide by adding one object to the `GUIDES` list. Give it its `semester` and `semOrder` (year then term: `20271` Spring 2027, `20272` Fall 2027) and its `course`. The page builds the semester tabs, the folding courses and the groups inside each course (Full course, Final, Midterms, Quizzes, Assignments) from the title and kind; add `group: "…"` to a guide to pick its group yourself. Add a course's full name to `COURSE_NAMES` in the same file.
+
 **Add a project:** open `content.js`, copy one project object, paste it in the list, edit. Save and commit.
 
 **Update the resume:** in Overleaf, Download PDF. Rename it `Saba_Feilizadeh_Resume.pdf`. In this repo, open `assets/resume/`, choose Add file, Upload files, drop it in, commit. It replaces the old one.

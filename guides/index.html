@@ -66,10 +66,6 @@ h1{font:600 clamp(2rem,6vw,3rem)/1.03 var(--display); margin:0 0 12px; letter-sp
 .sem-head .count{font:500 13px var(--mono); color:var(--muted)}
 .sem-head::after{content:""; flex:1; height:1.5px; background:var(--line)}
 
-.course-group{margin:20px 0 0}
-.course-head{display:flex; align-items:baseline; gap:10px; margin:0 0 12px}
-.course-head .cc{font:700 14px/1 var(--mono); color:var(--saffron-ink); letter-spacing:.02em}
-.course-head .cn{font:500 13px var(--body); color:var(--muted)}
 
 .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px}
 .card{display:flex; flex-direction:column; gap:8px; text-decoration:none; color:inherit;
@@ -93,6 +89,46 @@ h1{font:600 clamp(2rem,6vw,3rem)/1.03 var(--display); margin:0 0 12px; letter-sp
 .card .go{margin-top:auto; padding-top:6px; font:600 14px var(--body); color:var(--saffron-ink)}
 .empty{color:var(--muted); font-size:15px; padding:20px 0}
 
+/* semester tabs */
+.semtabs{display:flex; gap:4px; margin:0 0 14px; border-bottom:1.5px solid var(--line); overflow-x:auto; scrollbar-width:none}
+.semtabs::-webkit-scrollbar{display:none}
+.semtab{font:600 15px/1 var(--display); padding:12px 14px; border:0; border-bottom:3px solid transparent; margin-bottom:-1.5px; background:none; color:var(--muted); cursor:pointer; white-space:nowrap}
+.semtab:hover{color:var(--ink)}
+.semtab[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--saffron)}
+.semtab .n{font:500 12px var(--mono); opacity:.7; margin-left:6px}
+
+/* quick access: starred and recently opened */
+#quick{margin:26px 0 0; padding:16px 18px; background:var(--surface); border:1.5px solid var(--line); border-radius:16px}
+#quick h2{font:600 12px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
+#quick h2 + .qrow + h2{margin-top:16px}
+.qrow{display:flex; flex-wrap:wrap; gap:8px}
+.qlink{display:inline-flex; align-items:baseline; gap:8px; text-decoration:none; padding:8px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface-2); font:600 14.5px/1.2 var(--body)}
+.qlink:hover{border-color:var(--saffron)}
+.qlink small{font:500 11.5px var(--mono); color:var(--saffron-ink)}
+
+/* a course folds open and closed; inside, guides are grouped by what they are for */
+details.course-group{margin:14px 0 0; border:1.5px solid var(--line); border-radius:16px; background:var(--surface-2)}
+details.course-group > summary{list-style:none; cursor:pointer; display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 10px; padding:16px 18px}
+details.course-group > summary::-webkit-details-marker{display:none}
+details.course-group > summary::before{content:""; flex:none; width:8px; height:8px; margin-right:4px; border-right:2.5px solid var(--muted); border-bottom:2.5px solid var(--muted); transform:rotate(-45deg) translateY(-1px); transition:transform .15s}
+details.course-group[open] > summary::before{transform:rotate(45deg) translateY(-3px)}
+details.course-group > summary:focus-visible{outline:3px solid var(--saffron); outline-offset:2px; border-radius:14px}
+details.course-group .cc{font:700 16px/1 var(--mono); color:var(--saffron-ink); letter-spacing:.02em}
+details.course-group .cn{font:500 14px var(--body); color:var(--muted)}
+details.course-group .cnt{margin-left:auto; font:500 12.5px var(--mono); color:var(--muted)}
+details.course-group .inside{flex-basis:100%; padding-left:22px; font:500 12.5px var(--mono); color:var(--muted)}
+details.course-group[open] .inside{display:none}
+details.course-group:not([open]) > summary:hover{background:var(--surface); border-radius:14px}
+.course-body{padding:0 18px 18px}
+.grp{margin:14px 0 0}
+.grp:first-child{margin-top:2px}
+.grp h3.gh{font:600 12px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; display:flex; align-items:center; gap:10px}
+.grp h3.gh::after{content:""; flex:1; height:1.5px; background:var(--line)}
+.card p{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+.card:hover p,.card:focus-visible p{-webkit-line-clamp:unset}
+@media (max-width:560px){ details.course-group > summary{padding:14px} .course-body{padding:0 12px 14px} .cards{grid-template-columns:1fr} details.course-group .cn{flex-basis:100%; order:3} }
+@media (prefers-reduced-motion:reduce){ details.course-group > summary::before{transition:none} }
+
 footer{padding:40px 0 56px; color:var(--muted); font-size:14px; border-top:1.5px solid var(--line); margin-top:30px}
 .t-btn{font:500 13px/1 var(--mono); background:var(--surface); color:var(--ink);
   border:1.5px solid var(--line); border-radius:999px; padding:8px 13px; cursor:pointer}
@@ -108,13 +144,16 @@ footer{padding:40px 0 56px; color:var(--muted); font-size:14px; border-top:1.5px
   <header class="page">
     <p class="eyebrow">Reference &amp; practice</p>
     <h1>Study Guides</h1>
-    <p class="lede">The guides and practice environments I build for my own courses. Each one is the thing I wished existed while studying, so I made it. Sorted by semester, newest first.</p>
+    <p class="lede">The guides and practice environments I build for my own courses. Each one is the thing I wished existed while studying, so I made it. Pick a semester, then a course.</p>
   </header>
+
+  <div id="quick" hidden></div>
 
   <div class="search-row">
     <input id="search" type="search" placeholder="Search guides by course, topic, or keyword" aria-label="Search study guides">
   </div>
 
+  <div class="semtabs" id="semtabs" role="tablist" aria-label="Semester"></div>
   <div class="filters" id="filters" role="group" aria-label="Filter by course"></div>
 
   <div id="results"></div>
@@ -126,7 +165,10 @@ footer{padding:40px 0 56px; color:var(--muted); font-size:14px; border-top:1.5px
 
 <script src="/assets/js/guidesync.js?v=1"></script>
 <script>
-// Guide registry. Add a new guide by appending an object here.
+// Guide registry. Add a new guide by appending an object here. A new semester or course
+// needs nothing else: give the guide its  semester  (and a bigger  semOrder  for a newer
+// one: year, then 1 spring, 2 summer... e.g. 20271 for Spring 2027) and its  course .
+// The page builds the semester tabs, the folding courses and the groups by itself.
 var GUIDES = [
   {
     course: "CS 61A",
@@ -472,89 +514,158 @@ var COURSE_NAMES = {
 var resultsEl = document.getElementById("results");
 var searchEl = document.getElementById("search");
 var filtersEl = document.getElementById("filters");
+var semtabsEl = document.getElementById("semtabs");
+var quickEl = document.getElementById("quick");
 var activeCourse = "all";
 
+/* How the page is organized (all of it is built from GUIDES above, nothing else to edit):
+   - A tab per semester, newest first. A new semester appears as soon as a guide has it.
+   - Inside a semester, one folding section per course.
+   - Inside a course, guides are grouped by what they are for. The group comes from the
+     title and kind (see groupOf); set  group: "…"  on a guide to choose one yourself. */
+var GROUPS = ["Full course", "Final", "Midterms", "Quizzes", "Assignments and projects"];
+function groupOf(g) {
+  if (g.group) return g.group;
+  var title = g.title.toLowerCase(), all = title + " " + g.kind.toLowerCase();
+  if (/full course/.test(all)) return "Full course";
+  if (/final/.test(all)) return "Final";
+  if (/midterm|\bmt ?\d/.test(all)) return "Midterms";
+  if (/quiz/.test(title)) return "Quizzes";
+  return "Assignments and projects";
+}
+
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 // Starred guides: { url: time starred }. Saved in this browser, and synced with the rest
 // of the guide data when you are logged in.
-var STARKEY = "guideflags:stars", stars = {};
-try { stars = JSON.parse(localStorage.getItem(STARKEY) || "{}") || {}; } catch (e) { stars = {}; }
-function saveStars() { try { localStorage.setItem(STARKEY, JSON.stringify(stars)); } catch (e) {} }
+var STARKEY = "guideflags:stars", RECENTKEY = "guideflags:recent";
+var stars = store(STARKEY) || {}, recent = store(RECENTKEY) || {};
+function saveStars() { store(STARKEY, stars); }
 
-function esc(s) { return s.replace(/[<>&]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]; }); }
+function esc(s) { return String(s).replace(/[<>&"]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]; }); }
+
+// semesters, newest first
+var SEMS = [];
+GUIDES.forEach(function (g) { if (!SEMS.some(function (x) { return x.name === g.semester; })) SEMS.push({ name: g.semester, order: g.semOrder }); });
+SEMS.sort(function (a, b) { return b.order - a.order; });
+var activeSem = store("guides:sem"); if (!SEMS.some(function (x) { return x.name === activeSem; })) activeSem = SEMS[0].name;
+var opened = store("guides:opened") || {};            // courses you opened: { "Fall 2026|CS 70": true }
 
 // first-appearance order, used for both chips and within-semester course order
 var courseOrder = [];
 GUIDES.forEach(function (g) { if (courseOrder.indexOf(g.course) === -1) courseOrder.push(g.course); });
+function inSem(sem) { return GUIDES.filter(function (g) { return g.semester === sem; }); }
+
+function buildTabs() {
+  semtabsEl.innerHTML = SEMS.map(function (x) {
+    return '<button type="button" role="tab" class="semtab" aria-selected="' + (x.name === activeSem) + '" data-sem="' + esc(x.name) + '">' + esc(x.name) + '<span class="n">' + inSem(x.name).length + "</span></button>";
+  }).join("");
+}
+semtabsEl.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".semtab"); if (!b) return;
+  activeSem = b.getAttribute("data-sem"); store("guides:sem", activeSem); activeCourse = "all";
+  buildTabs(); buildChips(); render(searchEl.value);
+});
 
 function buildChips() {
-  var chips = '<button type="button" class="chip active" data-course="all">All' +
-    '<span class="n">' + GUIDES.length + '</span></button>';
-  courseOrder.forEach(function (c) {
-    var n = GUIDES.filter(function (g) { return g.course === c; }).length;
-    chips += '<button type="button" class="chip" data-course="' + esc(c) + '">' + esc(c) +
+  var here = inSem(activeSem), courses = courseOrder.filter(function (c) { return here.some(function (g) { return g.course === c; }); });
+  if (courses.indexOf(activeCourse) === -1) activeCourse = "all";
+  var chips = '<button type="button" class="chip' + (activeCourse === "all" ? " active" : "") + '" data-course="all">All courses' +
+    '<span class="n">' + here.length + '</span></button>';
+  courses.forEach(function (c) {
+    var n = here.filter(function (g) { return g.course === c; }).length;
+    chips += '<button type="button" class="chip' + (activeCourse === c ? " active" : "") + '" data-course="' + esc(c) + '">' + esc(c) +
       '<span class="n">' + n + '</span></button>';
   });
-  filtersEl.innerHTML = chips;
-  filtersEl.querySelectorAll(".chip").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      activeCourse = btn.getAttribute("data-course");
-      filtersEl.querySelectorAll(".chip").forEach(function (b) { b.classList.toggle("active", b === btn); });
-      render(searchEl.value);
-    });
-  });
+  filtersEl.innerHTML = courses.length > 1 ? chips : "";
+}
+filtersEl.addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest(".chip"); if (!btn) return;
+  activeCourse = btn.getAttribute("data-course");
+  buildChips(); render(searchEl.value);
+});
+
+/* Starred guides, and the ones opened most recently, one tap away at the top. */
+function renderQuick() {
+  var byUrl = {}; GUIDES.forEach(function (g) { byUrl[g.url] = g; });
+  var link = function (g) { return '<a class="qlink" href="' + esc(g.url) + '" data-open="' + esc(g.url) + '"><small>' + esc(g.course) + "</small>" + esc(g.title) + "</a>"; };
+  var st = Object.keys(stars).filter(function (u) { return byUrl[u]; }).sort(function (a, b) { return stars[b] - stars[a]; }).slice(0, 8);
+  var rc = Object.keys(recent).filter(function (u) { return byUrl[u] && st.indexOf(u) === -1; }).sort(function (a, b) { return recent[b] - recent[a]; }).slice(0, 4);
+  quickEl.hidden = !st.length && !rc.length;
+  quickEl.innerHTML = (st.length ? '<h2>Starred</h2><div class="qrow">' + st.map(function (u) { return link(byUrl[u]); }).join("") + "</div>" : "") +
+    (rc.length ? '<h2>Recently opened</h2><div class="qrow">' + rc.map(function (u) { return link(byUrl[u]); }).join("") + "</div>" : "");
+}
+
+function cardHTML(g) {
+  var on = !!stars[g.url];
+  return '<div class="cardwrap' + (on ? " starred" : "") + '"><a class="card" href="' + esc(g.url) + '" data-open="' + esc(g.url) + '">' +
+    '<div class="ctop"><span class="kind">' + esc(g.kind) + '</span></div>' +
+    '<h3>' + esc(g.title) + '</h3>' +
+    '<p>' + esc(g.desc) + '</p>' +
+    '<span class="go">Open guide →</span></a>' +
+    '<button type="button" class="star" data-star="' + esc(g.url) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Remove star from " : "Star ") + esc(g.title) + '" title="' + (on ? "Starred. Click to remove" : "Star for quick access at the top") + '">' +
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button></div>';
 }
 
 function render(filter) {
   var q = (filter || "").trim().toLowerCase();
+  // Searching looks through every semester; otherwise you see the chosen semester (and course).
   var shown = GUIDES.filter(function (g) {
-    if (activeCourse !== "all" && g.course !== activeCourse) return false;
-    if (!q) return true;
-    var hay = (g.course + " " + g.title + " " + g.desc + " " + g.semester + " " + g.tags.join(" ")).toLowerCase();
-    return hay.indexOf(q) !== -1;
+    if (!q) return g.semester === activeSem && (activeCourse === "all" || g.course === activeCourse);
+    var hay = (g.course + " " + (COURSE_NAMES[g.course] || "") + " " + g.title + " " + g.desc + " " + g.semester + " " + groupOf(g) + " " + g.tags.join(" ")).toLowerCase();
+    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
   });
+  semtabsEl.hidden = !!q; filtersEl.hidden = !!q;
+  renderQuick();
 
   if (!shown.length) {
     resultsEl.innerHTML = '<p class="empty">No guides match "' + esc(q) + '". Try a course name or topic.</p>';
     return;
   }
 
-  // group by semester (newest first), then by course (first-appearance order)
-  var groups = {};
-  shown.forEach(function (g) { (groups[g.semester] = groups[g.semester] || { order: g.semOrder, items: [] }).items.push(g); });
-  var sems = Object.keys(groups).sort(function (a, b) { return groups[b].order - groups[a].order; });
-
   var html = "";
-  sems.forEach(function (sem) {
-    var items = groups[sem].items;
-    html += '<section class="sem-group"><div class="sem-head"><h2>' + esc(sem) + '</h2>' +
-      '<span class="count">' + items.length + ' guide' + (items.length > 1 ? "s" : "") + '</span></div>';
-
+  SEMS.forEach(function (sem) {
+    var items = shown.filter(function (g) { return g.semester === sem.name; });
+    if (!items.length) return;
+    html += '<section class="sem-group">' + (q ? '<div class="sem-head"><h2>' + esc(sem.name) + '</h2><span class="count">' + items.length + " match" + (items.length > 1 ? "es" : "") + "</span></div>" : "");
     courseOrder.forEach(function (course) {
       var ci = items.filter(function (g) { return g.course === course; });
       if (!ci.length) return;
-      var full = COURSE_NAMES[course] || "";
-      html += '<div class="course-group"><div class="course-head"><span class="cc">' + esc(course) + '</span>' +
-        (full ? '<span class="cn">' + esc(full) + '</span>' : "") + '</div><div class="cards">';
-      // starred guides first, most recently starred on top; the rest keep their order
-      ci = ci.filter(function (g) { return stars[g.url]; }).sort(function (a, b) { return stars[b.url] - stars[a.url]; })
-        .concat(ci.filter(function (g) { return !stars[g.url]; }));
-      ci.forEach(function (g) {
-        var on = !!stars[g.url];
-        html += '<div class="cardwrap' + (on ? " starred" : "") + '"><a class="card" href="' + g.url + '">' +
-          '<div class="ctop"><span class="kind">' + esc(g.kind) + '</span></div>' +
-          '<h3>' + esc(g.title) + '</h3>' +
-          '<p>' + esc(g.desc) + '</p>' +
-          '<span class="go">Open guide →</span></a>' +
-          '<button type="button" class="star" data-star="' + esc(g.url) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Remove star from " : "Star ") + esc(g.title) + '" title="' + (on ? "Starred. Click to remove" : "Star to keep at the top of " + esc(g.course)) + '">' +
-          '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button></div>';
+      var full = COURSE_NAMES[course] || "", key = sem.name + "|" + course;
+      var allGroups = GROUPS.concat(ci.map(groupOf).filter(function (x, i, a) { return GROUPS.indexOf(x) === -1 && a.indexOf(x) === i; }));
+      // Courses start folded, showing what is inside. Searching, choosing one course, or a
+      // semester with a single course opens them.
+      var single = activeCourse !== "all" || courseOrder.filter(function (c) { return items.some(function (g) { return g.course === c; }); }).length === 1;
+      var inside = allGroups.map(function (grp) { var n = ci.filter(function (g) { return groupOf(g) === grp; }).length; return n ? esc(grp) + " " + n : ""; }).filter(Boolean).join(" · ");
+      html += '<details class="course-group" data-key="' + esc(key) + '"' + (q || single || opened[key] ? " open" : "") + '><summary><span class="cc">' + esc(course) + '</span>' +
+        (full ? '<span class="cn">' + esc(full) + '</span>' : "") + '<span class="cnt">' + ci.length + " guide" + (ci.length > 1 ? "s" : "") + '</span><span class="inside">' + inside + '</span></summary><div class="course-body">';
+      allGroups.forEach(function (grp) {
+        var gi = ci.filter(function (g) { return groupOf(g) === grp; });
+        if (!gi.length) return;
+        // starred guides first, most recently starred on top; the rest keep their order
+        gi = gi.filter(function (g) { return stars[g.url]; }).sort(function (a, b) { return stars[b.url] - stars[a.url]; })
+          .concat(gi.filter(function (g) { return !stars[g.url]; }));
+        html += '<div class="grp"><h3 class="gh">' + esc(grp) + '</h3><div class="cards">' + gi.map(cardHTML).join("") + "</div></div>";
       });
-      html += "</div></div>";
+      html += "</div></details>";
     });
     html += "</section>";
   });
   resultsEl.innerHTML = html;
 }
 
+// remember which courses are folded
+resultsEl.addEventListener("toggle", function (e) {
+  var d = e.target; if (!d.classList || !d.classList.contains("course-group") || searchEl.value.trim() || activeCourse !== "all") return;
+  var k = d.getAttribute("data-key"); if (d.open) opened[k] = true; else delete opened[k];
+  store("guides:opened", opened);
+}, true);
+// remember what was opened, for "Recently opened"
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("[data-open]"); if (!a) return;
+  recent[a.getAttribute("data-open")] = Date.now();
+  var keep = Object.keys(recent).sort(function (x, y) { return recent[y] - recent[x]; }).slice(0, 12), next = {};
+  keep.forEach(function (u) { next[u] = recent[u]; }); recent = next; store(RECENTKEY, recent);
+});
 resultsEl.addEventListener("click", function (e) {
   var b = e.target.closest && e.target.closest(".star"); if (!b) return;
   e.preventDefault();
@@ -565,11 +676,12 @@ resultsEl.addEventListener("click", function (e) {
 });
 window.addEventListener("storage", function (e) {
   if (e.key !== STARKEY) return;
-  try { stars = JSON.parse(e.newValue || "{}") || {}; } catch (x) { stars = {}; }
+  stars = store(STARKEY) || {};
   render(searchEl.value);
 });
+window.addEventListener("pageshow", function () { recent = store(RECENTKEY) || {}; renderQuick(); });
 
-buildChips();
+buildTabs(); buildChips();
 searchEl.addEventListener("input", function () { render(searchEl.value); });
 render("");
 // theme toggle handled site-wide by assets/js/theme.js
