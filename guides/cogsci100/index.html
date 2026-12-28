@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CogSci C100 · Saba Feilizadeh</title>
+<meta name="description" content="A self-paced learning app for CogSci C100, Basic Issues in Cognition: step-through lessons, quick checks and exam-style questions.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='18' fill='%23E9A400'/><text x='50' y='66' font-size='44' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2316193A'>SF</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/tokens.css?v=1">
+<link rel="stylesheet" href="../study-app/app.css?v=1">
+</head>
+<body>
+<header class="appbar">
+  <div class="wrap bar">
+    <button type="button" class="iconbtn sidebtn" id="sideBtn" aria-controls="side" aria-expanded="false" aria-label="Course contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <a class="mark" href="#/" aria-label="CogSci C100 course map">CogSci C100</a>
+    <span class="prog" id="prog" aria-live="polite"></span>
+    <span class="spacer"></span>
+    <a class="barlink" id="resume" href="#/" hidden>Resume</a>
+    <a class="barlink" href="#/">Map</a>
+    <a class="barlink" href="#/progress">Progress</a>
+    <button type="button" class="barbtn" id="nbBtn" data-act="nbtoggle" aria-expanded="false" title="Notes, labels and the running note (press N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6zM6 3.5v17M9.5 8h5.5M9.5 12h5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bt">Notebook</span><span id="nbCount" hidden></span></button>
+    <button type="button" id="themeBtn" class="iconbtn"></button>
+    <a class="barlink exit" href="../">Exit to site</a>
+  </div>
+</header>
+
+<div class="shell">
+<aside class="navside" id="side" aria-label="Course contents"></aside>
+<div class="side-scrim" id="sideScrim" aria-hidden="true"></div>
+<main class="wrap" id="view" tabindex="-1">
+  <noscript><p class="empty">This app needs JavaScript turned on.</p></noscript>
+</main>
+</div>
+
+<script src="/assets/js/guidesync.js?v=3"></script>
+<script src="course.js?v=1"></script>
+<!--LESSONS-->
+<script src="../study-app/app.js?v=1"></script>
+<script src="../../assets/js/theme.js?v=1"></script>
+</body>
+</html>
