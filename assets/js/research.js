@@ -230,7 +230,7 @@
           '<div class="what">' + md(m.what) + (label[m.status] || "") + "</div></li>";
       }).join("") + "</ul>");
     }
-    var facts = (D.meta || []).concat(o.facts || []);
+    var facts = (D.eyebrow ? [{ label: "Program", value: D.eyebrow }] : []).concat(D.meta || []).concat(o.facts || []);
     if (facts.length) sec("glance", "Details", '<dl class="deets">' + facts.map(function (f) {
       return "<div><dt>" + esc(f.label) + "</dt><dd>" + md(f.value) + (f.note ? "<span>" + md(f.note) + "</span>" : "") + "</dd></div>";
     }).join("") + "</dl>");
