@@ -15,26 +15,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/css/research.css?v=10">
+<link rel="stylesheet" href="../../assets/css/research.css?v=11">
 </head>
 <body>
 <header class="topbar"><nav class="nav wrap" aria-label="Main"></nav></header>
 
-<div class="rgrid wrap" id="rgrid">
-  <aside class="side" id="side" aria-label="Project contents"></aside>
-  <button type="button" class="srail" id="sideRail" aria-label="Expand the sidebar" aria-expanded="false" title="Expand">»</button>
-  <div class="sscrim" id="sideScrim"></div>
-  <main class="rmain">
-    <header class="page" id="head"></header>
-    <nav class="tabs" id="tabs" aria-label="Project sections"></nav>
-    <div class="panel" id="app" aria-live="polite"></div>
-    <footer class="foot">Updated after each weekly meeting. Transcripts are encrypted and readable only by the team.</footer>
-  </main>
-</div>
+<main class="rpage wrap">
+  <header class="page" id="head"></header>
+  <nav class="tabs" id="tabs" aria-label="Project sections"></nav>
+  <div class="panel" id="app"></div>
+  <footer class="foot">Private to the team. Updated after each meeting. <span id="lockRow"></span></footer>
+</main>
 <div class="modal" id="modal" hidden></div>
 
 <script src="data.js?v=2"></script>
-<script src="../../assets/js/research.js?v=14"></script>
+<script src="../../assets/js/research.js?v=15"></script>
 <script src="../../assets/js/nav.js?v=7"></script>
 <script src="../../assets/js/tts.js?v=2"></script>
 <script src="../../assets/js/theme.js?v=1"></script>
