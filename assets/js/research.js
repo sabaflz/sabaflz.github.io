@@ -11,9 +11,9 @@
     To-dos    #todos, #solo                       the team list, and Saba's own plan
     Meetings  #meetings, #meetings/<id>, #presentations
     Learn     #reading, #glossary, #learned       papers, key terms, notes
-    Project   #overview                           question, approach, timeline, proposal
+    Project   #overview, #overview/<part>         question, approach, timeline, details, proposal: one at a time
   Every view is a link, so the back button and shared links work. A part of a page is
-  #<view>/<part> (e.g. #overview/timeline); folded parts open when linked to.
+  #<view>/<part> (e.g. #todos/done); folded parts open when linked to.
 
   Transcripts: visitors see a lock. You and your teammate unlock with the team
   passphrase (AES-GCM, PBKDF2 600k rounds, same scheme as the planner). Adding one
@@ -63,6 +63,16 @@
     if (!iso) return "";
     var p = iso.split("-").map(Number), d = new Date(p[0], p[1] - 1, p[2] || 1);
     return (withDay ? DAYS[d.getDay()] + ", " : "") + MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+  }
+  // "Jan 4", with the year only when it isn't obvious (more than about 9 months away)
+  function shortDate(iso, withDay) {
+    var p = iso.split("-").map(Number), d = new Date(p[0], p[1] - 1, p[2] || 1);
+    return Math.abs(daysTo(iso)) > 270 ? fmtDate(iso, withDay) : (withDay ? DAYS[d.getDay()] + ", " : "") + MONTHS[d.getMonth()] + " " + d.getDate();
+  }
+  function daysTo(iso) { var p = iso.split("-").map(Number), n = new Date(); return Math.round((Date.UTC(p[0], p[1] - 1, p[2] || 1) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); }
+  function dueText(iso) {
+    var n = daysTo(iso);
+    return n === 0 ? "Due today" : n === 1 ? "Due tomorrow" : n < 0 ? "Due " + shortDate(iso) + ", " + -n + (n === -1 ? " day late" : " days late") : "Due " + shortDate(iso, n < 7);
   }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
@@ -183,16 +193,23 @@
     var ms = (D.overview && D.overview.milestones) || [], now = -1;
     ms.forEach(function (m, i) { if (now < 0 && m.status === "now") now = i; });
     if (now < 0) ms.forEach(function (m, i) { if (now < 0 && m.status !== "done") now = i; });
-    var after = now >= 0 ? ms[now + 1] : null, end = ms[ms.length - 1];
 
+    // the whole project on one line: what's done, where we are, what we're heading for
+    var strip = "";
+    if (now >= 0) {
+      var stops = [["Now", ms[now]]];
+      if (ms[now + 1]) stops.push(["Next", ms[now + 1]]);
+      if (ms.length - 1 > now + 1) stops.push(["Goal", ms[ms.length - 1]]);
+      strip = '<section class="strip" aria-label="Where the project stands"><div class="bar" role="img" aria-label="Step ' + (now + 1) + " of " + ms.length + '">' +
+        ms.map(function (m, i) { return '<i class="' + (i === now ? "now" : m.status === "done" ? "done" : "") + '"></i>'; }).join("") + "</div>" +
+        "<dl>" + stops.map(function (x) {
+          return "<div" + (x[0] === "Now" ? ' class="now"' : "") + "><dt>" + x[0] + "</dt><dd>" + md(x[1].what) + "<span>" + esc(x[1].when) + "</span></dd></div>";
+        }).join("") + "</dl>" + '<a class="more" href="#overview/timeline">Full timeline</a></section>';
+    }
     var side = "";
-    if (now >= 0) side += '<section class="hcard"><h3>Where we are</h3><p class="big">' + md(ms[now].what) + '</p><p class="when">' + esc(ms[now].when) + "</p>" +
-      (after ? '<p class="then"><b>Then:</b> ' + md(after.what) + " · " + esc(after.when) + "</p>" : "") +
-      (end && end !== after && end !== ms[now] ? '<p class="then"><b>Goal:</b> ' + md(end.what) + " · " + esc(end.when) + "</p>" : "") +
-      '<a class="more" href="#overview/timeline">See the timeline</a></section>';
-    if (next) side += '<section class="hcard"><h3>Next meeting</h3><p class="big">' + esc(next.title) + '</p><p class="when">' + esc(fmtDate(next.date, true)) + "</p>" +
+    if (next) side += '<section class="hcard"><h3>Next meeting</h3><p class="big">' + esc(next.title) + '</p><p class="when">' + esc(shortDate(next.date, true)) + "</p>" +
       '<a class="more" href="#meetings/' + esc(next.id) + '">See the agenda</a></section>';
-    if (last) side += '<section class="hcard"><h3>Last meeting</h3><p class="big">' + esc(last.title) + '</p><p class="when">' + esc(fmtDate(last.date, true)) + "</p>" +
+    if (last) side += '<section class="hcard"><h3>Last meeting</h3><p class="big">' + esc(last.title) + '</p><p class="when">' + esc(shortDate(last.date, true)) + "</p>" +
       (last.oneLine ? '<p class="then">' + md(last.oneLine) + "</p>" : "") +
       '<a class="more" href="#meetings/' + esc(last.id) + '">Read the notes</a></section>';
 
@@ -200,14 +217,14 @@
     if ((D.glossary || []).length) steps.push(["glossary", "Look up the key terms", "Short definitions, no background needed"]);
     steps.push(["reading", "Skim the papers", "Each one has a one-sentence summary"]);
 
-    app.innerHTML = '<p class="lede">' + md(D.lede || "") + "</p>" +
-      '<div class="home"><section class="hmain"><div class="hhead"><h2>To do next</h2>' +
+    app.innerHTML = '<p class="lede">' + md(D.lede || "") + "</p>" + strip +
+      '<div class="home' + (side ? "" : " solo") + '"><section class="hmain"><div class="hhead"><h2>To do next</h2>' +
         '<label class="whosel">For <select id="hwho">' + WHO.map(function (w) {
           return '<option value="' + w[0] + '"' + (who === w[0] ? " selected" : "") + ">" + esc(w[1]) + "</option>";
         }).join("") + "</select></label></div>" +
         (open.length ? todoList(open.slice(0, 5), true, today) : '<p class="empty">Nothing open. Nice work.</p>') +
         '<a class="more" href="#todos">' + (open.length > 5 ? "See all " + open.length + " to-dos" : "Open the to-do list") + "</a></section>" +
-      '<div class="hside">' + side + "</div></div>" +
+      (side ? '<div class="hside">' + side + "</div>" : "") + "</div>" +
       '<section class="starthere"><h2>New to the project?</h2><ol>' + steps.map(function (x) {
         return '<li><a href="#' + x[0] + '"><b>' + esc(x[1]) + "</b><span>" + esc(x[2]) + "</span></a></li>";
       }).join("") + "</ol></section>";
@@ -215,45 +232,61 @@
     setActive("home");
   }
 
-  // ---------- project: the parts that rarely change ----------
-  function renderOverview() {
-    var o = D.overview || {}, h = "", toc = [];
-    function sec(id, title, html) { toc.push([id, title]); h += '<h2 class="sec" id="s-' + id + '">' + esc(title) + "</h2>" + html; }
-    if (o.question) sec("question", "Research question", '<div class="box question">' + paras(o.question) + "</div>");
-    if (o.why) sec("why", "Why it matters", '<div class="prose">' + paras(o.why) + "</div>");
-    if (o.approach && o.approach.length) sec("approach", "Approach", '<ol class="steps">' + o.approach.map(function (s) {
-      return "<li><b>" + md(s.title) + "</b>" + md(s.text) + "</li>"; }).join("") + "</ol>");
+  // ---------- project: one part at a time, with its own menu ----------
+  // short steps are shown in full; long ones become a list of headings to open
+  function stepList(items) {        // items: [title, text]
+    var long = items.some(function (x) { return String(x[1] || "").length > 220; });
+    return long
+      ? '<div class="folds steps">' + items.map(function (x, i) { return fold("step-" + (i + 1), x[0].replace(/[*`]/g, ""), paras(x[1])); }).join("") + "</div>"
+      : '<ol class="steps">' + items.map(function (x) { return "<li><b>" + md(x[0]) + "</b>" + md(x[1]) + "</li>"; }).join("") + "</ol>";
+  }
+  function projectParts() {
+    var o = D.overview || {}, out = [];
+    var add = function (id, title, html) { if (html) out.push({ id: id, title: title, html: html }); };
+    add("question", "Question", (o.question ? '<div class="box question">' + paras(o.question) + "</div>" : "") +
+      (o.why ? '<h3 class="sub" id="s-why">Why it matters</h3><div class="prose">' + paras(o.why) + "</div>" : ""));
+    add("approach", "Approach", o.approach && o.approach.length ? stepList(o.approach.map(function (x) { return [x.title, x.text]; })) : "");
     if (o.milestones && o.milestones.length) {
-      var label = { done: '<span class="pill ok st">Done</span>', now: '<span class="pill st">In progress</span>' };
-      sec("timeline", "Timeline", '<ul class="timeline">' + o.milestones.map(function (m) {
-        return '<li class="' + esc(m.status || "") + '"><div class="when">' + esc(m.when) + "</div>" +
-          '<div class="what">' + md(m.what) + (label[m.status] || "") + "</div></li>";
-      }).join("") + "</ul>");
+      var line = function (list) {
+        return '<ul class="timeline">' + list.map(function (m) {
+          return '<li class="' + esc(m.status || "") + '"><div class="when">' + esc(m.when) + "</div>" +
+            '<div class="what">' + md(m.what) + (m.status === "now" ? '<span class="pill st">In progress</span>' : "") + "</div></li>";
+        }).join("") + "</ul>";
+      };
+      var done = o.milestones.filter(function (m) { return m.status === "done"; }), left = o.milestones.filter(function (m) { return m.status !== "done"; });
+      add("timeline", "Timeline", (left.length ? line(left) : "") + (done.length ? '<div class="folds">' + fold("finished", "Finished (" + done.length + ")", line(done), !left.length) + "</div>" : ""));
     }
     var facts = (D.eyebrow ? [{ label: "Program", value: D.eyebrow }] : []).concat(D.meta || []).concat(o.facts || []);
-    if (facts.length) sec("glance", "Details", '<dl class="deets">' + facts.map(function (f) {
+    add("glance", "Details", facts.length ? '<dl class="deets">' + facts.map(function (f) {
       return "<div><dt>" + esc(f.label) + "</dt><dd>" + md(f.value) + (f.note ? "<span>" + md(f.note) + "</span>" : "") + "</dd></div>";
-    }).join("") + "</dl>");
-    if (o.proposal && o.proposal.items) {
-      var P = o.proposal;
-      sec("proposal", "Proposal", (P.intro ? '<p class="small muted">' + md(P.intro) + "</p>" : "") +
-        ((P.view || P.edit) ? '<p class="btnrow">' +
-          (P.view ? '<button type="button" class="btn" data-view="' + esc(P.view.path) + '">' + esc(P.view.label || "Open") + "</button> " : "") +
-          (P.edit ? '<a class="btn ghost" href="' + esc(P.edit.url) + '" target="_blank" rel="noopener">' + esc(P.edit.label) + "</a>" : "") + "</p>" : "") +
-        fold("proposal-parts", "Read it here, section by section", '<ol class="steps">' + P.items.map(function (s) { return "<li><b>" + md(s.h) + "</b>" + md(s.b) + "</li>"; }).join("") + "</ol>"));
-    }
-    app.innerHTML = pageTop("Project", "What we're studying, how, and by when.") +
-      (toc.length > 2 ? '<nav class="toc" aria-label="On this page"><span>On this page</span>' + toc.map(function (t) {
-        return '<a href="#overview/' + t[0] + '">' + esc(t[1]) + "</a>"; }).join("") + "</nav>" : "") + h;
-    wireViews(app);
+    }).join("") + "</dl>" : "");
+    var P = o.proposal;
+    if (P && P.items) add("proposal", "Proposal", (P.intro ? '<p class="muted intro">' + md(P.intro) + "</p>" : "") +
+      ((P.view || P.edit) ? '<p class="btnrow">' +
+        (P.view ? '<button type="button" class="btn" data-view="' + esc(P.view.path) + '">' + esc(P.view.label || "Open") + "</button> " : "") +
+        (P.edit ? '<a class="btn ghost" href="' + esc(P.edit.url) + '" target="_blank" rel="noopener">' + esc(P.edit.label) + "</a>" : "") + "</p>" : "") +
+      stepList(P.items.map(function (x) { return [x.h, x.b]; })));
+    return out;
+  }
+  function renderOverview(id) {
+    var parts = projectParts(), at = 0;
+    if (id === "why") id = "question";
+    parts.forEach(function (x, i) { if (x.id === id) at = i; });
+    var cur = parts[at], next = parts[at + 1];
     setActive("overview");
+    if (!cur) { app.innerHTML = pageTop("Project") + '<p class="empty">Nothing here yet.</p>'; return; }
+    app.innerHTML = '<div class="proj"><nav class="pnav" aria-label="Project parts">' + parts.map(function (x, i) {
+        return '<a href="#overview/' + x.id + '"' + (i === at ? ' aria-current="page"' : "") + ">" + esc(x.title) + "</a>";
+      }).join("") + '</nav><section class="ppart"><div class="ptop"><h2>' + esc(cur.title) + "</h2></div>" + cur.html +
+      (next ? '<p class="pnext"><a href="#overview/' + next.id + '">Next: ' + esc(next.title) + " →</a></p>" : "") + "</section></div>";
+    wireViews(app);
   }
 
   // ---------- meetings ----------
   function meetingRow(m) {
     var open = (m.actions || []).filter(function (a) { return !a.done; }).length;
     var tail = m.status === "upcoming" ? "" : !m.summary ? "Notes coming" : open ? open + " open to-do" + (open > 1 ? "s" : "") : "";
-    return '<li><a class="mrowlink" href="#meetings/' + esc(m.id) + '"><span class="mdate">' + esc(fmtDate(m.date)) + "</span>" +
+    return '<li><a class="mrowlink" href="#meetings/' + esc(m.id) + '"><span class="mdate">' + esc(shortDate(m.date, true)) + "</span>" +
       '<span class="mmain"><b>' + esc(m.title) + "</b>" + (m.oneLine ? "<span>" + md(m.oneLine).replace(/<\/?a\b[^>]*>/g, "") + "</span>" : "") + "</span>" +
       '<span class="mtail">' + tail + '</span><span class="pgo" aria-hidden="true">›</span></a></li>';
   }
@@ -314,13 +347,13 @@
       var meta = [];
       if (t.owner) meta.push('<span class="who">' + esc(t.owner) + "</span>");
       if (t.done) {
-        if (t.doneOn) meta.push('<span class="doneon">Done ' + esc(fmtDate(t.doneOn)) + "</span>");
-        if (t.due) meta.push("<span>Was due " + esc(fmtDate(t.due)) + "</span>");
+        if (t.doneOn) meta.push('<span class="doneon">Done ' + esc(shortDate(t.doneOn)) + "</span>");
+        if (t.due) meta.push("<span>Was due " + esc(shortDate(t.due)) + "</span>");
       } else if (t._ref) {
         var dcls = t.due ? (today && t.due < today ? "late" : today && t.due === today ? "today" : "") : "unplanned";
-        var dtxt = t.due ? (today && t.due === today ? "Due today" : "Due " + fmtDate(t.due)) : "Not planned yet";
+        var dtxt = t.due ? dueText(t.due) : "Not planned yet";
         meta.push('<button type="button" class="duebtn ' + dcls + '" data-due="' + esc(t._ref) + '" title="Change the due date">' + esc(dtxt) + "</button>");
-      } else if (t.due) meta.push("<span>Due " + esc(fmtDate(t.due)) + "</span>");
+      } else if (t.due) meta.push("<span>" + esc(dueText(t.due)) + "</span>");
       if (t.minutes) meta.push("<span>~" + t.minutes + " min</span>");
       if (!hideFrom && t.from) meta.push("<span>From " + fromLabel(t.from) + "</span>");
       if (t.note) meta.push("<span>" + md(t.note) + "</span>");
@@ -566,7 +599,7 @@
     if (v === "reading") { renderReading(a); return starts("s:") ? "r-" + a.slice(2) : h[2]; }
     if (v === "todos") { renderTodos(); return a; }
     if (v === "solo") { renderSolo(); return; }
-    if (v === "overview") { renderOverview(); return a; }
+    if (v === "overview") { renderOverview(a); return a === "why" ? a : undefined; }
     renderHome();
   }
   function route() {
