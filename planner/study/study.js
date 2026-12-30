@@ -7,25 +7,31 @@
 
   data = { v: 1, active: "<term id>", terms: { "<term id>": TERM }, done: { "<term id>": [block ids] },
            light: { "<term id>": ["YYYY-MM-DD"] },
-           moves: { "<term id>": { "<block id>": { k: "YYYY-MM-DD", s: "HH:MM", o: "<signature of the planned block>" } } } }
+           moves: { "<term id>": { "<block id>": { k: "YYYY-MM-DD", s: "HH:MM", o: "<signature of the planned block>" } } },
+           shelf: { "<term id>": true } }
+  Plans pile up over the years, so only the plans that haven't ended yet get a tab. The rest move to
+  the "Earlier plans" picker next to the tabs: one click away, nothing deleted, check-offs kept.
+  shelf overrides that by hand: true shelves a plan that hasn't ended, false keeps an ended one on the
+  tabs. A TERM may carry an optional kind ("finals", "midterms", "break", "semester") shown as a label.
   A move puts one block on another day or time without touching TERM.days, so "Put back" always works.
   If a restored plan changes the block a move points at, the signature no longer matches and the move is dropped.
   A TERM holds everything for one finals season (days, runway, notes, tips). It lives inside the
-  encrypted study.json, never in a public file. New semester: restore or import a new TERM,
+  encrypted study.json, never in a public file. New semester: use "Add a plan" in the admin bar with a file holding the new TERM,
   ask Claude to build one from the new calendar.
 */
 window.StudyApp = { start: function (D, OPTS) {
   "use strict";
   var editable = !!(OPTS && OPTS.editable), onChange = OPTS && OPTS.onChange;
-  D.terms = D.terms || {}; D.done = D.done || {}; D.light = D.light || {}; D.moves = D.moves || {};
+  D.terms = D.terms || {}; D.done = D.done || {}; D.light = D.light || {}; D.moves = D.moves || {}; D.shelf = D.shelf || {};
   var ids = Object.keys(D.terms).sort(function (a, b) { return D.terms[a].start < D.terms[b].start ? -1 : 1; });
   if (!ids.length) { $("viewArea").innerHTML = '<p class="sd-empty">No study plan yet. Log in as admin and use Restore to load a plan file.</p>'; return; }
-  if (!D.terms[D.active]) D.active = ids[ids.length - 1];
 
   var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var T, S, BASE, HOME, moves, START, END, done, light, filt, sel, view, weekStart, moveOpen = null, flash = null;
   var todayK = key(new Date());
+  // Needs todayK, so it runs after it: picks the plan that covers today, else the next one to start.
+  if (!D.terms[D.active]) D.active = pickDefault();
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -100,14 +106,48 @@ window.StudyApp = { start: function (D, OPTS) {
     weekStart = addD(parse(sel), -parse(sel).getDay());
   }
 
-  /* ---------- term tabs ---------- */
+  /* ---------- plan tabs and the earlier-plans picker ---------- */
+  // A plan is shelved once it has ended, unless shelf says otherwise. Shelved plans keep all their
+  // data and stay one click away in the picker; nothing here ever removes a plan.
+  function shelved(id) {
+    if (typeof D.shelf[id] === "boolean") return D.shelf[id];
+    return D.terms[id].end < todayK;
+  }
+  function pickDefault() {
+    var live = ids.filter(function (id) { return !shelved(id); });
+    var now = live.filter(function (id) { return inR(todayK, D.terms[id].start, D.terms[id].end); });
+    if (now.length) return now[0];
+    var next = live.filter(function (id) { return D.terms[id].start > todayK; });
+    if (next.length) return next[0];
+    if (live.length) return live[live.length - 1];
+    return ids[ids.length - 1];
+  }
+  function planLabel(id) {
+    var t = D.terms[id];
+    return t.name + (t.kind ? " \u00b7 " + t.kind : "");
+  }
   function renderTerms() {
     var el = $("termTabs");
     if (ids.length < 2) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = ids.map(function (id) {
-      return '<button type="button" role="tab" data-term="' + esc(id) + '" aria-selected="' + (id === T.id) + '">' + esc(D.terms[id].name) + "</button>";
+    // The active plan always gets a tab, even when it is shelved, so you can see where you are.
+    var tabs = ids.filter(function (id) { return !shelved(id) || id === T.id; });
+    var earlier = ids.filter(function (id) { return shelved(id) && id !== T.id; }).reverse();
+    var h = tabs.map(function (id) {
+      return '<button type="button" role="tab" data-term="' + esc(id) + '" aria-selected="' + (id === T.id) + '"' +
+        (shelved(id) ? ' class="past"' : "") + ">" + esc(planLabel(id)) + "</button>";
     }).join("");
+    if (earlier.length) {
+      h += '<label class="sd-pick"><span class="vh">Earlier plans</span>' +
+        '<select id="planPick"><option value="">Earlier plans (' + earlier.length + ")</option>" +
+        earlier.map(function (id) { return '<option value="' + esc(id) + '">' + esc(planLabel(id)) + "</option>"; }).join("") +
+        "</select></label>";
+    }
+    if (editable) {
+      h += '<button type="button" class="sd-shelfbtn" id="shelfBtn">' +
+        (shelved(T.id) ? "Keep on the tabs" : "Move to earlier plans") + "</button>";
+    }
+    el.innerHTML = h;
   }
 
   /* ---------- header ---------- */
@@ -120,8 +160,10 @@ window.StudyApp = { start: function (D, OPTS) {
       var dd = parse(c[0]), when = DOW[dd.getDay()] + " " + MON[dd.getMonth()] + " " + dd.getDate();
       return '<div class="sd-count' + (n >= 0 && n <= 7 ? " hot" : "") + '"><b>' + (n < 0 ? "Done" : n === 0 ? "Today" : n + (n === 1 ? " day" : " days")) + "</b><span>" + (n <= 0 ? esc(c[1]) : "until " + esc(c[1])) + " · " + when + "</span></div>";
     }).join("") + '<div class="sd-count"><b>' + Math.round(hrs) + ' hrs</b><span>of study planned</span></div>';
+    $("studyTitle").textContent = T.title || "Finals Runway";
     $("studyLede").textContent = T.lede || "";
     $("studyTerm").textContent = T.name + " · " + MON[START.getMonth()] + " " + START.getDate() + " → " + MON[END.getMonth()] + " " + END.getDate();
+    if (shelved(T.id)) $("studyTerm").textContent += " \u00b7 earlier plan";
   }
 
   function renderRunway() {
@@ -251,6 +293,11 @@ window.StudyApp = { start: function (D, OPTS) {
   root.addEventListener("click", function (e) {
     var t = e.target.closest("button"); if (!t) return;
     if (t.dataset.term) { load(t.dataset.term); renderTerms(); renderRunway(); render(); return; }
+    if (t.id === "shelfBtn" && editable) {
+      D.shelf[T.id] = !shelved(T.id);
+      if (D.shelf[T.id] === (D.terms[T.id].end < todayK)) delete D.shelf[T.id];
+      save(); renderTerms(); return;
+    }
     if (t.id === "vMonth" || t.id === "vWeek") { view = t.id === "vWeek" ? "week" : "month"; pref("view", view); render(); return; }
     if (t.dataset.c) { var c = t.dataset.c; filt.has(c) ? filt.delete(c) : filt.add(c); pref("filters_" + T.id, Array.from(filt)); render(); return; }
     if (t.dataset.mv) { moveOpen = t.dataset.mv; renderDay(); var f = $("mvDay"); if (f) f.focus(); return; }
@@ -276,6 +323,11 @@ window.StudyApp = { start: function (D, OPTS) {
     }
   });
   root.addEventListener("change", function (e) {
+    if (e.target.id === "planPick") {
+      var pid = e.target.value;
+      if (pid && D.terms[pid]) { load(pid); renderTerms(); renderRunway(); render(); }
+      return;
+    }
     var cb = e.target; if (!cb.dataset || !cb.dataset.id || !editable) return;
     cb.checked ? done.add(cb.dataset.id) : done.delete(cb.dataset.id); save(); render();
   });
