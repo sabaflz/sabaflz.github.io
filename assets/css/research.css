@@ -308,8 +308,6 @@ ul.pres{list-style:none; margin:0; padding:0; display:grid; gap:14px}
 .seg a{padding:9px 16px; border-radius:8px; text-decoration:none; font:600 14.5px/1 var(--body); color:var(--muted)}
 .seg a:hover{color:var(--ink)}
 .seg a[aria-current]{background:var(--ink); color:var(--bg)}
-.toc{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14.5px; margin:0 0 8px}
-.toc span{color:var(--muted)}
 .more{display:inline-block; font:600 14.5px var(--body); color:var(--saffron-ink)}
 
 /* home */
@@ -395,6 +393,38 @@ ul.rows li + li,.rpage .todo + .todo,.folds .fold + .fold{border-top:1px solid v
   .prow2{grid-template-columns:minmax(0,1fr) 12px}
   .prow2 .mtail{display:none}
   .deets > div{grid-template-columns:110px 1fr}
-  .toc a{padding:4px 0}
 }
 @media (prefers-reduced-motion:reduce){.fold summary::after{transition:none}}
+
+/* home: the whole project on one line */
+.strip{margin:24px 0 0; padding:20px 22px; background:var(--surface); border:1.5px solid var(--line); border-radius:16px}
+.strip .bar{display:flex; gap:5px}
+.strip .bar i{flex:1; height:8px; border-radius:4px; background:var(--line)}
+.strip .bar i.done{background:var(--ok)}
+.strip .bar i.now{background:var(--saffron)}
+.strip dl{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px 24px; margin:16px 0 10px}
+.strip dt{font-size:14px; color:var(--muted)}
+.strip dd{margin:0; font:600 1rem/1.35 var(--display)}
+.strip .now dd{font-size:1.2rem}
+.strip dd span{display:block; font:400 14.5px/1.5 var(--body); color:var(--muted)}
+.home.solo{grid-template-columns:minmax(0,1fr)}
+
+/* project: its own menu beside one part at a time */
+.proj{display:grid; grid-template-columns:168px minmax(0,1fr); gap:40px; align-items:start}
+.pnav{position:sticky; top:calc(env(safe-area-inset-top,0px) + var(--navh,67px) + 72px); display:grid; gap:2px}
+.pnav a{padding:10px 14px; border-radius:10px; text-decoration:none; font:600 15px/1.2 var(--body); color:var(--muted)}
+.pnav a:hover{background:var(--surface); color:var(--ink)}
+.pnav a[aria-current]{background:var(--saffron-soft); color:var(--ink)}
+h3.sub{font:600 1.15rem/1.3 var(--display); margin:28px 0 10px}
+.ppart .intro{max-width:62ch; margin:0 0 14px}
+.ppart .folds.steps{margin-top:0}
+.ppart .timeline + .folds{margin-top:10px}
+.pnext{margin:32px 0 0; padding:18px 0 0; border-top:1.5px solid var(--line); font-weight:600}
+.pnext a{text-decoration:none; color:var(--saffron-ink)}
+.pnext a:hover{text-decoration:underline}
+@media (max-width:720px){
+  .proj{grid-template-columns:minmax(0,1fr); gap:22px}
+  .pnav{position:static; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; background:var(--surface); border:1.5px solid var(--line); border-radius:12px}
+  .pnav a{text-align:center; padding:11px 4px; font-size:14.5px}
+  .strip{padding:16px 18px}
+}
