@@ -54,6 +54,8 @@ access → sabaflz.github.io and sabaflz/site-private; Contents: Read and write)
 
 **Add a study plan:** log in on Planner → Study, choose **Add a plan** in the admin bar, and pick the plan file (`{ "type": "sf-study-plan", "term": {…} }`). It becomes a new tab and your other plans and check-offs stay. Restore is different: it replaces everything. Never commit a plan file here, because this repo is public.
 
+**Where old study plans go:** the Study tab gives a tab only to plans that haven't ended. Once a plan's `end` date is past, it moves into the **Earlier plans** picker beside the tabs, one click away, with its check-offs, light days and moved blocks untouched. Nothing is ever deleted. While you have an earlier plan open it keeps a tab of its own, and the eyebrow line says "earlier plan". To override, use **Move to earlier plans** / **Keep on the tabs** in the tab row while logged in; that writes `shelf` in `study.json` and the date rule stops applying to that plan. A plan can also carry `kind` (`"finals"`, `"midterms"`, `"break"`, `"semester"`), shown next to its name, and `title`, used as the page heading.
+
 **Hide something without deleting it:** add `hidden: true` to that object in `content.js`.
 
 **Research 001 is private.** Its content is encrypted in `research/research-001/data.enc.json`, and the page asks for the team passphrase. To edit it, decrypt to a local file, change it, and encrypt again (the plain file is git-ignored):

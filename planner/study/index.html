@@ -138,6 +138,10 @@ footer{padding:36px 0 56px; color:var(--muted); font-size:13.5px; border-top:1.5
 .sd-terms{display:flex; gap:8px; flex-wrap:wrap}
 .sd-terms button{cursor:pointer; background:var(--surface); border:1.5px solid var(--line); border-radius:10px; padding:8px 14px; font:600 14px var(--display)}
 .sd-terms button[aria-selected="true"]{border-color:var(--saffron); background:var(--saffron-soft)}
+.sd-terms button.past{border-style:dashed; color:var(--muted, inherit)}
+.sd-pick select{cursor:pointer; background:var(--surface); border:1.5px solid var(--line); border-radius:10px; padding:8px 12px; font:600 14px var(--display); color:inherit}
+.sd-terms .sd-shelfbtn{font:600 13px var(--display); border-style:dashed; padding:8px 12px}
+.vh{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
 
 .sd-runway{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; margin:18px 0 0}
 .sd-lane{display:grid; grid-template-columns:76px minmax(0,1fr); gap:10px; align-items:center}
@@ -279,7 +283,7 @@ button.mlink{background:none; border:0; padding:0}
     <p class="lede" id="studyLede">My study blocks from now to my last final.</p>
     <div class="admin-bar" id="adminBar" hidden></div>
     <div class="sd-top" data-planner hidden>
-      <div class="sd-terms" id="termTabs" role="tablist" aria-label="Semesters" hidden></div>
+      <div class="sd-terms" id="termTabs" role="tablist" aria-label="Study plans" hidden></div>
       <div class="sd-counts" id="counts"></div>
     </div>
   </header>
@@ -329,8 +333,8 @@ button.mlink{background:none; border:0; padding:0}
   <div class="modal" id="modal" hidden></div>
 </main>
 
-<script src="config.js?v=2"></script>
-<script src="study.js?v=5"></script>
+<script src="config.js?v=3"></script>
+<script src="study.js?v=6"></script>
 <script src="../sync.js?v=22"></script>
 <script src="../../assets/js/nav.js?v=7"></script>
 <script src="../../assets/js/tts.js?v=2"></script>
