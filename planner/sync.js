@@ -8,6 +8,7 @@
     scenes, so during one-time setup you paste a token once; it's stored in
     planner/data/admin.json encrypted with your password (AES-GCM, PBKDF2 key, 600k rounds).
     After that, your password alone unlocks it on any device.
+  - On the Study tab, "Add a plan" adds one plan file as a new tab and keeps the others.
   - Admin bar has Download backup / Restore. A backup is your plan as a plain file on your
     own computer, so a forgotten password never means losing your work.
   - "Only me" encrypts state.json with the same password. Nothing unencrypted is stored,
@@ -211,6 +212,14 @@
       r.readAsText(fileObj);
     });
   }
+  // Add one plan (a TERM) next to the ones already here, unlike Restore, which replaces everything.
+  async function addPlanFile(fileObj) {
+    var t = null;
+    try { var j = JSON.parse(await fileObj.text()); t = j && j.type === PC.planType ? j.term : null; } catch (e) {}
+    if (!t || !/^[\w-]+$/.test(t.id || "") || !t.name || !t.start || !t.end || !t.days || !t.courses || !t.study || !t.filters) throw new Error("That file isn't a plan I can add.");
+    if (data.terms && Object.prototype.hasOwnProperty.call(data.terms, t.id) && !confirm("You already have a plan called " + t.name + ". Replace it with this file? Your other plans stay as they are.")) return;
+    await restoreInto(Object.assign({}, data, { terms: Object.assign({}, data.terms, { [t.id]: t }), active: t.id }));
+  }
   async function restoreInto(d) {
     data = d; await saveNow();
     if (document.querySelector(".ab-status.bad")) return;
@@ -240,7 +249,8 @@
         '<button type="button" data-vis="public" aria-pressed="' + (visibility === "public") + '">Everyone</button></span>' +
       '<span class="ab-status good">Saved</span>' +
       '<span class="ab-bk">Backup: ' + backupAge() + ' <button type="button" class="ab-out" id="bkBtn">Download</button>' +
-        '<label class="ab-out">Restore<input type="file" id="restoreIn" accept="application/json,.json" hidden></label></span>' +
+        '<label class="ab-out">Restore<input type="file" id="restoreIn" accept="application/json,.json" hidden></label>' +
+        (PC.planType ? '<label class="ab-out">Add a plan<input type="file" id="planIn" accept="application/json,.json" hidden></label>' : "") + "</span>" +
       '<button type="button" class="ab-out" id="pwBtn">Change password</button>' +
       '<button type="button" class="ab-out' + (hasRecovery === false ? " ab-warn" : "") + '" id="rkBtn">' + (hasRecovery === false ? "Make a recovery key" : "Recovery key") + "</button>" +
       '<button type="button" class="ab-out" id="logoutBtn">Log out</button>';
@@ -261,6 +271,12 @@
     if (e.target.id === "rkBtn") { openRecoveryKey(); return; }
     if (e.target.id === "bkBtn" && data) { downloadBackup(); return; }
     if (e.target.id === "adminLink" || e.target.id === "lockedLogin") { e.preventDefault(); if (!token) openLogin(); }
+  });
+
+  document.addEventListener("change", async function (e) {
+    if (e.target.id !== "planIn" || !e.target.files[0] || !token || !data) return;
+    try { await addPlanFile(e.target.files[0]); } catch (err) { alert(err.message); }
+    e.target.value = "";
   });
 
   document.addEventListener("change", async function (e) {

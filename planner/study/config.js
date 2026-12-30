@@ -8,6 +8,7 @@ window.PLANNER_CONFIG = {
   stateUrl: "../data/study.json",
   adminUrl: "../data/admin.json",
   backupType: "sf-study-backup",
+  planType: "sf-study-plan",      // "Add a plan" file: { type: "sf-study-plan", term: TERM }
   isBackup: function (d) { return !!d.terms; },
   empty: { v: 1, active: null, terms: {}, done: {}, light: {} },
   publicWarning: "Make the study plan visible to everyone? Your schedule, class times, events and check-offs will be readable by anyone with the link. They still can't change anything."

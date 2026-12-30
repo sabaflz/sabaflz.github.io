@@ -11,7 +11,7 @@
   A move puts one block on another day or time without touching TERM.days, so "Put back" always works.
   If a restored plan changes the block a move points at, the signature no longer matches and the move is dropped.
   A TERM holds everything for one finals season (days, runway, notes, tips). It lives inside the
-  encrypted study.json, never in a public file. New semester: restore or import a new TERM,
+  encrypted study.json, never in a public file. New semester: use "Add a plan" in the admin bar with a file holding the new TERM,
   ask Claude to build one from the new calendar.
 */
 window.StudyApp = { start: function (D, OPTS) {
@@ -120,6 +120,7 @@ window.StudyApp = { start: function (D, OPTS) {
       var dd = parse(c[0]), when = DOW[dd.getDay()] + " " + MON[dd.getMonth()] + " " + dd.getDate();
       return '<div class="sd-count' + (n >= 0 && n <= 7 ? " hot" : "") + '"><b>' + (n < 0 ? "Done" : n === 0 ? "Today" : n + (n === 1 ? " day" : " days")) + "</b><span>" + (n <= 0 ? esc(c[1]) : "until " + esc(c[1])) + " · " + when + "</span></div>";
     }).join("") + '<div class="sd-count"><b>' + Math.round(hrs) + ' hrs</b><span>of study planned</span></div>';
+    $("studyTitle").textContent = T.title || "Finals Runway";
     $("studyLede").textContent = T.lede || "";
     $("studyTerm").textContent = T.name + " · " + MON[START.getMonth()] + " " + START.getDate() + " → " + MON[END.getMonth()] + " " + END.getDate();
   }

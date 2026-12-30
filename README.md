@@ -52,6 +52,8 @@ access → sabaflz.github.io and sabaflz/site-private; Contents: Read and write)
 
 **Plan a new semester:** copy `planner/data/terms/_template.js` to e.g. `fall-2027.js`, list what's offered (times, rooms; course facts come from `catalog.js`), and add its `<script>` tag in `planner/index.html` above `planner.js`. At the end of each term, move the courses you passed into `done` in `planner/data/degree.js`.
 
+**Add a study plan:** log in on Planner → Study, choose **Add a plan** in the admin bar, and pick the plan file (`{ "type": "sf-study-plan", "term": {…} }`). It becomes a new tab and your other plans and check-offs stay. Restore is different: it replaces everything. Never commit a plan file here, because this repo is public.
+
 **Hide something without deleting it:** add `hidden: true` to that object in `content.js`.
 
 **Research 001 is private.** Its content is encrypted in `research/research-001/data.enc.json`, and the page asks for the team passphrase. To edit it, decrypt to a local file, change it, and encrypt again (the plain file is git-ignored):
