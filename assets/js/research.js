@@ -6,8 +6,14 @@
     data.js             everything shown: overview, meetings, learning log, to-dos
     private/transcripts.json   meeting transcripts, encrypted with the team passphrase
 
-  Tabs are links (#overview, #meetings, #meetings/<id>, #learned, #todos), so the
-  back button and shared links work.
+  Five sections, one menu:
+    Home      #home                               what's next, for whoever is looking
+    To-dos    #todos, #solo                       the team list, and Saba's own plan
+    Meetings  #meetings, #meetings/<id>, #presentations
+    Learn     #reading, #glossary, #learned       papers, key terms, notes
+    Project   #overview                           question, approach, timeline, proposal
+  Every view is a link, so the back button and shared links work. A part of a page is
+  #<view>/<part> (e.g. #overview/timeline); folded parts open when linked to.
 
   Transcripts: visitors see a lock. You and your teammate unlock with the team
   passphrase (AES-GCM, PBKDF2 600k rounds, same scheme as the planner). Adding one
@@ -83,32 +89,55 @@
     return from ? esc(from) : "";
   }
 
-  // ---------- header + tabs ----------
+  // ---------- header + menu ----------
+  var SECTION = { home: "home", todos: "todos", solo: "todos", meetings: "meetings", presentations: "meetings",
+    reading: "learn", glossary: "learn", learned: "learn", overview: "project" };
+  function openCount() { return allTodos().filter(function (t) { return !t.done; }).length; }
   function renderShell() {
     document.title = D.title + " · Research · Saba Feilizadeh";
-    var meta = (D.meta || []).map(function (x) { return "<li><b>" + esc(x.label) + ":</b> " + md(x.value) + "</li>"; }).join("");
-    var open = allTodos().filter(function (t) { return !t.done; }).length;
-    var learnedN = (D.learned || []).length;
     $("head").innerHTML =
-      '<p class="crumbs"><a href="../">Research</a> / ' + esc(D.short || D.title) + "</p>" +
-      '<p class="eyebrow">' + esc(D.eyebrow || "Research") + "</p>" +
-      "<h1>" + esc(D.title) + "</h1>" +
-      '<p class="lede">' + md(D.lede || "") + "</p>" +
-      (meta ? '<ul class="meta">' + meta + "</ul>" : "") +
-      (LOCKED ? '<p class="small muted" style="margin:14px 0 0">Private to the team · <button type="button" class="linkbtn" id="pageLock">Lock this page</button></p>' : "");
-    $("tabs").innerHTML = "<ul>" +
-      '<li class="tmenu"><button type="button" id="sideOpen" aria-label="Open contents">☰ Contents</button></li>' +
-      tab("overview", "Overview") +
-      tab("meetings", "Meetings", meetings.length) +
-      tab("learned", "Learning log", learnedN) +
-      ((D.glossary || []).length ? tab("glossary", "Glossary", (D.glossary || []).reduce(function (n, g) { return n + g.items.length; }, 0)) : "") +
-      tab("reading", "Reading", (D.reading || []).length) +
-      tab("presentations", "Presentations", (D.presentations || []).length) +
-      tab("todos", "To-dos", open) +
-      (soloVisible() ? tab("solo", "My plan") : "") +
-      "</ul>";
-    $("sideOpen").onclick = openDrawer;
-    if (LOCKED) $("pageLock").onclick = function () { ss(SS_TEAM, null); location.hash = ""; location.reload(); };
+      '<div class="headrow"><p class="crumbs"><a href="../">Research</a> / ' + esc(D.short || D.title) + "</p>" +
+      '<button type="button" class="findbtn" id="findBtn">Search</button></div>' +
+      '<h1><a href="#home">' + esc(D.title) + "</a></h1>";
+    $("tabs").innerHTML = "<ul>" + tab("home", "home", "Home") + tab("todos", "todos", "To-dos", openCount()) +
+      tab("meetings", "meetings", "Meetings") + tab("learn", "reading", "Learn") + tab("project", "overview", "Project") + "</ul>";
+    $("findBtn").onclick = openSearch;
+    if (LOCKED) {
+      $("lockRow").innerHTML = '<button type="button" class="linkbtn" id="pageLock">Lock this page</button>';
+      $("pageLock").onclick = function () { ss(SS_TEAM, null); location.hash = ""; location.reload(); };
+    }
+  }
+  function tab(id, href, label, n) {
+    return '<li><a href="#' + href + '" data-tab="' + id + '">' + esc(label) +
+      (n != null ? '<span class="n" title="Open to-dos">' + n + "</span>" : "") + "</a></li>";
+  }
+  function setActive(view) {
+    document.querySelectorAll("#tabs a").forEach(function (a) {
+      if (a.getAttribute("data-tab") === SECTION[view]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    var n = document.querySelector('#tabs [data-tab="todos"] .n'); if (n) n.textContent = openCount();
+  }
+  // the heading every section starts with, plus a switch when the section has more than one view
+  function pageTop(title, sub, views, cur) {
+    return '<div class="ptop"><h2>' + esc(title) + "</h2>" + (sub ? "<p>" + esc(sub) + "</p>" : "") + "</div>" +
+      (views && views.length > 1 ? '<nav class="seg" aria-label="' + esc(title) + ' views">' + views.map(function (v) {
+        return '<a href="#' + v[0] + '"' + (v[0] === cur ? ' aria-current="page"' : "") + ">" + esc(v[1]) + "</a>";
+      }).join("") + "</nav>" : "");
+  }
+  function learnTop(cur) {
+    return pageTop("Learn", "Background for the project: what to read, what the words mean, and what we've picked up.",
+      [["reading", "Papers"]].concat((D.glossary || []).length ? [["glossary", "Key terms"]] : [], [["learned", "Our notes"]]), cur);
+  }
+  function meetTop(cur) {
+    return pageTop("Meetings", "Notes from each meeting, and the slides we presented.",
+      [["meetings", "Notes"]].concat((D.presentations || []).length ? [["presentations", "Slides"]] : []), cur);
+  }
+  function todoTop(cur) {
+    return pageTop("To-dos", "", [["todos", "Team list"]].concat(soloVisible() ? [["solo", "My plan"]] : []), cur);
+  }
+  // a part of a page that stays folded until someone wants it
+  function fold(id, title, html, open) {
+    return '<details class="fold" id="s-' + id + '"' + (open ? " open" : "") + "><summary>" + esc(title) + '</summary><div class="foldin">' + html + "</div></details>";
   }
 
   // ---------- the lock screen (private projects) ----------
@@ -143,73 +172,99 @@
       renderLockScreen(silent ? "" : "That passphrase didn't work.");
     }
   }
-  function tab(id, label, n) {
-    return '<li><a href="#' + id + '" data-tab="' + id + '">' + esc(label) +
-      (n != null ? '<span class="n">' + n + "</span>" : "") + "</a></li>";
-  }
-  function setActive(id) {
-    document.querySelectorAll(".tabs a").forEach(function (a) {
-      if (a.getAttribute("data-tab") === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-    });
+
+  // ---------- home: what's next ----------
+  function renderHome() {
+    var today = localDay();
+    var open = allTodos().filter(function (t) { return !t.done && forWho(t, who); })
+      .sort(function (a, b) { return (a.due || "9999") < (b.due || "9999") ? -1 : 1; });
+    var next = meetings.filter(function (m) { return m.status === "upcoming" && m.date >= today; })[0];
+    var last = meetingsDesc.filter(function (m) { return m.status !== "upcoming"; })[0];
+    var ms = (D.overview && D.overview.milestones) || [], now = -1;
+    ms.forEach(function (m, i) { if (now < 0 && m.status === "now") now = i; });
+    if (now < 0) ms.forEach(function (m, i) { if (now < 0 && m.status !== "done") now = i; });
+    var after = now >= 0 ? ms[now + 1] : null, end = ms[ms.length - 1];
+
+    var side = "";
+    if (now >= 0) side += '<section class="hcard"><h3>Where we are</h3><p class="big">' + md(ms[now].what) + '</p><p class="when">' + esc(ms[now].when) + "</p>" +
+      (after ? '<p class="then"><b>Then:</b> ' + md(after.what) + " · " + esc(after.when) + "</p>" : "") +
+      (end && end !== after && end !== ms[now] ? '<p class="then"><b>Goal:</b> ' + md(end.what) + " · " + esc(end.when) + "</p>" : "") +
+      '<a class="more" href="#overview/timeline">See the timeline</a></section>';
+    if (next) side += '<section class="hcard"><h3>Next meeting</h3><p class="big">' + esc(next.title) + '</p><p class="when">' + esc(fmtDate(next.date, true)) + "</p>" +
+      '<a class="more" href="#meetings/' + esc(next.id) + '">See the agenda</a></section>';
+    if (last) side += '<section class="hcard"><h3>Last meeting</h3><p class="big">' + esc(last.title) + '</p><p class="when">' + esc(fmtDate(last.date, true)) + "</p>" +
+      (last.oneLine ? '<p class="then">' + md(last.oneLine) + "</p>" : "") +
+      '<a class="more" href="#meetings/' + esc(last.id) + '">Read the notes</a></section>';
+
+    var steps = [["overview", "Read the question", "What we're asking and why it matters"]];
+    if ((D.glossary || []).length) steps.push(["glossary", "Look up the key terms", "Short definitions, no background needed"]);
+    steps.push(["reading", "Skim the papers", "Each one has a one-sentence summary"]);
+
+    app.innerHTML = '<p class="lede">' + md(D.lede || "") + "</p>" +
+      '<div class="home"><section class="hmain"><div class="hhead"><h2>To do next</h2>' +
+        '<label class="whosel">For <select id="hwho">' + WHO.map(function (w) {
+          return '<option value="' + w[0] + '"' + (who === w[0] ? " selected" : "") + ">" + esc(w[1]) + "</option>";
+        }).join("") + "</select></label></div>" +
+        (open.length ? todoList(open.slice(0, 5), true, today) : '<p class="empty">Nothing open. Nice work.</p>') +
+        '<a class="more" href="#todos">' + (open.length > 5 ? "See all " + open.length + " to-dos" : "Open the to-do list") + "</a></section>" +
+      '<div class="hside">' + side + "</div></div>" +
+      '<section class="starthere"><h2>New to the project?</h2><ol>' + steps.map(function (x) {
+        return '<li><a href="#' + x[0] + '"><b>' + esc(x[1]) + "</b><span>" + esc(x[2]) + "</span></a></li>";
+      }).join("") + "</ol></section>";
+    $("hwho").onchange = function () { setWho(this.value); rerender(); var el = $("hwho"); if (el) el.focus(); };
+    setActive("home");
   }
 
-  // ---------- overview ----------
+  // ---------- project: the parts that rarely change ----------
   function renderOverview() {
-    var o = D.overview || {};
-    var h = "";
-    if (o.question) h += '<h2 class="sec" id="s-question">Research question</h2><div class="box question">' + paras(o.question) + "</div>";
-    if (o.facts && o.facts.length) {
-      h += '<h2 class="sec" id="s-glance">At a glance</h2><dl class="facts">' + o.facts.map(function (f) {
-        return '<div class="fact"><dt>' + esc(f.label) + "</dt><dd>" + md(f.value) + (f.note ? "<span>" + md(f.note) + "</span>" : "") + "</dd></div>";
-      }).join("") + "</dl>";
-    }
-    if (o.why) h += '<h2 class="sec" id="s-why">Why it matters</h2><div class="box">' + paras(o.why) + "</div>";
-    if (o.approach && o.approach.length) {
-      h += '<h2 class="sec" id="s-approach">Approach</h2><ol class="steps">' + o.approach.map(function (s) {
-        return "<li><b>" + md(s.title) + "</b>" + md(s.text) + "</li>";
-      }).join("") + "</ol>";
-    }
-    if (o.proposal && o.proposal.items) {
-      h += '<h2 class="sec" id="s-proposal">Proposal</h2>' + (o.proposal.intro ? '<p class="small muted">' + md(o.proposal.intro) + "</p>" : "") +
-        ((o.proposal.view || o.proposal.edit) ? '<p class="btnrow">' +
-          (o.proposal.view ? '<button type="button" class="btn" data-view="' + esc(o.proposal.view.path) + '">' + esc(o.proposal.view.label || "Open") + "</button> " : "") +
-          (o.proposal.edit ? '<a class="btn ghost" href="' + esc(o.proposal.edit.url) + '" target="_blank" rel="noopener">' + esc(o.proposal.edit.label) + "</a>" : "") + "</p>" : "") +
-        '<ol class="steps">' + o.proposal.items.map(function (s) { return "<li><b>" + md(s.h) + "</b>" + md(s.b) + "</li>"; }).join("") + "</ol>";
-    }
+    var o = D.overview || {}, h = "", toc = [];
+    function sec(id, title, html) { toc.push([id, title]); h += '<h2 class="sec" id="s-' + id + '">' + esc(title) + "</h2>" + html; }
+    if (o.question) sec("question", "Research question", '<div class="box question">' + paras(o.question) + "</div>");
+    if (o.why) sec("why", "Why it matters", '<div class="prose">' + paras(o.why) + "</div>");
+    if (o.approach && o.approach.length) sec("approach", "Approach", '<ol class="steps">' + o.approach.map(function (s) {
+      return "<li><b>" + md(s.title) + "</b>" + md(s.text) + "</li>"; }).join("") + "</ol>");
     if (o.milestones && o.milestones.length) {
       var label = { done: '<span class="pill ok st">Done</span>', now: '<span class="pill st">In progress</span>' };
-      h += '<h2 class="sec" id="s-timeline">Timeline</h2><ul class="timeline">' + o.milestones.map(function (m) {
+      sec("timeline", "Timeline", '<ul class="timeline">' + o.milestones.map(function (m) {
         return '<li class="' + esc(m.status || "") + '"><div class="when">' + esc(m.when) + "</div>" +
           '<div class="what">' + md(m.what) + (label[m.status] || "") + "</div></li>";
-      }).join("") + "</ul>";
+      }).join("") + "</ul>");
     }
-    var recent = meetingsDesc[0];
-    if (recent) {
-      h += '<h2 class="sec" id="s-latest">Latest meeting</h2><div class="cards">' + meetingCard(recent) + "</div>";
+    var facts = (D.eyebrow ? [{ label: "Program", value: D.eyebrow }] : []).concat(D.meta || []).concat(o.facts || []);
+    if (facts.length) sec("glance", "Details", '<dl class="deets">' + facts.map(function (f) {
+      return "<div><dt>" + esc(f.label) + "</dt><dd>" + md(f.value) + (f.note ? "<span>" + md(f.note) + "</span>" : "") + "</dd></div>";
+    }).join("") + "</dl>");
+    if (o.proposal && o.proposal.items) {
+      var P = o.proposal;
+      sec("proposal", "Proposal", (P.intro ? '<p class="small muted">' + md(P.intro) + "</p>" : "") +
+        ((P.view || P.edit) ? '<p class="btnrow">' +
+          (P.view ? '<button type="button" class="btn" data-view="' + esc(P.view.path) + '">' + esc(P.view.label || "Open") + "</button> " : "") +
+          (P.edit ? '<a class="btn ghost" href="' + esc(P.edit.url) + '" target="_blank" rel="noopener">' + esc(P.edit.label) + "</a>" : "") + "</p>" : "") +
+        fold("proposal-parts", "Read it here, section by section", '<ol class="steps">' + P.items.map(function (s) { return "<li><b>" + md(s.h) + "</b>" + md(s.b) + "</li>"; }).join("") + "</ol>"));
     }
-    app.innerHTML = h;
+    app.innerHTML = pageTop("Project", "What we're studying, how, and by when.") +
+      (toc.length > 2 ? '<nav class="toc" aria-label="On this page"><span>On this page</span>' + toc.map(function (t) {
+        return '<a href="#overview/' + t[0] + '">' + esc(t[1]) + "</a>"; }).join("") + "</nav>" : "") + h;
     wireViews(app);
     setActive("overview");
   }
 
   // ---------- meetings ----------
-  function meetingCard(m) {
-    var n = (m.actions || []).length;
-    var chips = "";
-    if (m.status === "upcoming") chips += '<span class="pill muted">Upcoming</span>';
-    else if (!m.summary) chips += '<span class="pill muted">Notes coming</span>';
-    if (n) chips += '<span class="pill">' + n + " action item" + (n > 1 ? "s" : "") + "</span>";
-    if (privHas(m.id)) chips += '<span class="pill lock">Transcript · team only</span>';
-    return '<a class="card" href="#meetings/' + esc(m.id) + '">' +
-      '<div class="ctop"><span class="tag">Meeting ' + m.n + '</span><span class="date">' + esc(fmtDate(m.date)) + "</span></div>" +
-      "<h3>" + esc(m.title) + "</h3>" +
-      (m.oneLine ? "<p>" + md(m.oneLine) + "</p>" : "") +
-      (chips ? '<div class="chips">' + chips + "</div>" : "") + "</a>";
+  function meetingRow(m) {
+    var open = (m.actions || []).filter(function (a) { return !a.done; }).length;
+    var tail = m.status === "upcoming" ? "" : !m.summary ? "Notes coming" : open ? open + " open to-do" + (open > 1 ? "s" : "") : "";
+    return '<li><a class="mrowlink" href="#meetings/' + esc(m.id) + '"><span class="mdate">' + esc(fmtDate(m.date)) + "</span>" +
+      '<span class="mmain"><b>' + esc(m.title) + "</b>" + (m.oneLine ? "<span>" + md(m.oneLine).replace(/<\/?a\b[^>]*>/g, "") + "</span>" : "") + "</span>" +
+      '<span class="mtail">' + tail + '</span><span class="pgo" aria-hidden="true">›</span></a></li>';
   }
   function renderMeetings() {
-    app.innerHTML = meetings.length
-      ? '<h2 class="sec">All meetings · newest first</h2><div class="cards">' + meetingsDesc.map(meetingCard).join("") + "</div>"
-      : '<p class="empty">No meetings yet.</p>';
+    var up = meetings.filter(function (m) { return m.status === "upcoming"; });
+    var past = meetingsDesc.filter(function (m) { return m.status !== "upcoming"; });
+    var list = function (a) { return '<ul class="rows">' + a.map(meetingRow).join("") + "</ul>"; };
+    app.innerHTML = meetTop("meetings") +
+      (up.length ? '<h2 class="sec">Coming up</h2>' + list(up) : "") +
+      (past.length ? '<h2 class="sec">Past meetings, newest first</h2>' + list(past) : "") +
+      (meetings.length ? "" : '<p class="empty">No meetings yet.</p>');
     setActive("meetings");
   }
   function renderMeeting(id) {
@@ -225,26 +280,24 @@
         (m.attendees ? "<li><b>With:</b> " + esc(m.attendees.join(", ")) + "</li>" : "") +
       "</ul></div>";
 
-    if (m.agenda && m.agenda.length) h += '<h2 class="sec" id="s-agenda">Agenda</h2><div class="box"><ul class="points">' + m.agenda.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul></div>";
-    if (m.summary) h += '<h2 class="sec" id="s-summary">Summary</h2><div class="box">' + paras(m.summary) + "</div>";
-    else if (m.status !== "upcoming") h += '<h2 class="sec" id="s-summary">Summary</h2><div class="box"><p class="muted">Notes are coming once the recording is transcribed.</p></div>';
-
-    var hasKP = m.keyPoints && m.keyPoints.length, hasDec = m.decisions && m.decisions.length;
-    if (hasKP || hasDec) {
-      h += '<div class="cols">';
-      if (hasKP) h += '<div><h2 class="sec" id="s-keypoints">Key points</h2><div class="box"><ul class="points">' + m.keyPoints.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul></div></div>";
-      if (hasDec) h += '<div><h2 class="sec" id="s-decisions">Decisions</h2><div class="box"><ul class="points">' + m.decisions.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul></div></div>";
-      h += "</div>";
-    }
-    if (m.analysis) h += '<h2 class="sec" id="s-analysis">Analysis · what this means for us</h2><div class="box">' + paras(m.analysis) + "</div>";
-    if (m.actions && m.actions.length) h += '<h2 class="sec" id="s-actions">Action items</h2>' + todoList(m.actions.map(function (a, i) { return Object.assign({ _ref: "m:" + m.id + ":" + i }, a); }), true);
-    if (m.learned && m.learned.length) {
-      h += '<h2 class="sec" id="s-learned">What we learned</h2><div class="box"><ul class="points">' + m.learned.map(function (lid) {
-        var L = (D.learned || []).filter(function (x) { return x.id === lid; })[0];
-        return L ? '<li><a href="#learned/' + esc(L.id) + '">' + esc(L.title) + "</a></li>" : "";
-      }).join("") + "</ul></div>";
-    }
-    if (m.status !== "upcoming") h += '<h2 class="sec" id="s-transcript">Transcript</h2><div id="tx"></div>';
+    var list = function (a) { return '<ul class="points">' + a.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul>"; };
+    var has = function (a) { return a && a.length; }, up = m.status === "upcoming";
+    // first what came out of it, then the detail folded underneath
+    if (up && has(m.agenda)) h += '<h2 class="sec" id="s-agenda">Agenda</h2>' + list(m.agenda);
+    if (m.summary) h += '<h2 class="sec" id="s-summary">Summary</h2><div class="prose">' + paras(m.summary) + "</div>";
+    else if (!up) h += '<h2 class="sec" id="s-summary">Summary</h2><p class="muted">Notes are coming once the recording is transcribed.</p>';
+    if (has(m.decisions)) h += '<h2 class="sec" id="s-decisions">What we decided</h2>' + list(m.decisions);
+    if (has(m.actions)) h += '<h2 class="sec" id="s-actions">To-dos from this meeting</h2>' + todoList(m.actions.map(function (a, i) { return Object.assign({ _ref: "m:" + m.id + ":" + i }, a); }), true, localDay());
+    var more = "";
+    if (has(m.keyPoints)) more += fold("keypoints", "Key points", list(m.keyPoints));
+    if (m.analysis) more += fold("analysis", "What this means for us", paras(m.analysis));
+    if (has(m.learned)) more += fold("learned", "What we learned", '<ul class="points">' + m.learned.map(function (lid) {
+      var L = (D.learned || []).filter(function (x) { return x.id === lid; })[0];
+      return L ? '<li><a href="#learned/' + esc(L.id) + '">' + esc(L.title) + "</a></li>" : "";
+    }).join("") + "</ul>");
+    if (!up && has(m.agenda)) more += fold("agenda", "Agenda", list(m.agenda));
+    if (!up) more += fold("transcript", "Transcript", '<div id="tx"></div>');
+    if (more) h += '<h2 class="sec">More from this meeting</h2><div class="folds">' + more + "</div>";
 
     var i = meetings.indexOf(m), prev = meetings[i - 1], next = meetings[i + 1];
     h += '<div class="mnav"><span>' + (prev ? '<a href="#meetings/' + esc(prev.id) + '">← Meeting ' + prev.n + "</a>" : "") + "</span>" +
@@ -278,9 +331,11 @@
         (meta.length ? '<span class="tmeta">' + meta.join("") + "</span>" : "") + "</li>";
     }).join("") + "</ul>";
   }
-  // who's looking: All, Saba (Saba + Both), Mobin (Mobin + Both), or only shared tasks. Remembered per browser.
+  // who's looking: everyone, Saba (Saba + Both), Mobin (Mobin + Both), or only shared tasks. Remembered per browser.
   var WHO_KEY = "sf_research_who";
-  var who = (function () { try { return localStorage.getItem(WHO_KEY) || "all"; } catch (e) { return "all"; } })();
+  var WHO = [["all", "Everyone"], ["saba", "Saba"], ["mobin", "Mobin"], ["both", "Shared"]];
+  var who = store(WHO_KEY) || "all";
+  function setWho(w) { who = w; store(WHO_KEY, w); }
   function forWho(t, w) {
     var o = (t.owner || "").toLowerCase();
     if (w === "all") return true;
@@ -294,103 +349,74 @@
     var open = mine.filter(function (t) { return !t.done; }).sort(byDue);
     var done = mine.filter(function (t) { return t.done; }).sort(function (a, b) { return (b.doneOn || "") < (a.doneOn || "") ? -1 : (b.doneOn || "") > (a.doneOn || "") ? 1 : 0; });
     var openFor = function (w) { return all.filter(function (t) { return !t.done && forWho(t, w); }).length; };
-    var chips = [["all", "Everyone"], ["saba", "Saba"], ["mobin", "Mobin"], ["both", "Shared"]].map(function (c) {
+    var chips = WHO.map(function (c) {
       return '<button type="button" class="chip' + (who === c[0] ? " active" : "") + '" data-who="' + c[0] + '" aria-pressed="' + (who === c[0]) + '">' +
         esc(c[1]) + " · " + openFor(c[0]) + "</button>";
     }).join("");
-    var today = new Date(); today = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
-    var late = open.filter(function (t) { return t.due && t.due < today; }).length;
-    app.innerHTML =
+    var today = localDay(), wk = new Date(); wk.setDate(wk.getDate() + 7); wk = localDay(wk);
+    var groups = [
+      ["Past due", function (t) { return t.due && t.due < today; }],
+      ["Next 7 days", function (t) { return t.due && t.due >= today && t.due <= wk; }],
+      ["Later", function (t) { return t.due && t.due > wk; }],
+      ["Not planned yet", function (t) { return !t.due; }]
+    ].map(function (g) {
+      var L = open.filter(g[1]);
+      return L.length ? '<h2 class="sec">' + g[0] + ' <span class="cnt">' + L.length + "</span></h2>" + todoList(L, false, today) : "";
+    }).join("");
+    app.innerHTML = todoTop("todos") +
       '<div class="toolbar"><div class="chiprow" id="whochips" role="group" aria-label="Show to-dos for">' + chips + "</div>" +
-      '<p class="small muted" style="margin:0">' + (who === "saba" || who === "mobin" ? "Showing your tasks plus shared ones." : who === "both" ? "Showing tasks you're doing together." : "Showing everyone's tasks.") +
-      (late ? " " + late + " open task" + (late > 1 ? "s are" : " is") + " past due." : "") + "</p></div>" +
+      (who === "saba" || who === "mobin" ? '<p class="small muted" style="margin:0">Includes shared tasks.</p>' : "") + "</div>" +
       addForm(false) +
-      '<h2 class="sec" id="s-open">Open · ' + open.length + "</h2>" + todoList(open, false, today) +
-      '<h2 class="sec" id="s-done">Done · ' + done.length + "</h2>" + todoList(done) +
-      (teamKey ? "" : teamSetupBox());
+      '<div id="s-open">' + (groups || '<p class="empty">Nothing open.</p>') + "</div>" +
+      (done.length ? '<div class="folds">' + fold("done", "Done (" + done.length + ")", todoList(done)) + "</div>" : "") +
+      (teamKey || !keyChecked ? "" : teamSetupBox());
     wireAdd(false);
     wireTeamSetup();
     $("whochips").onclick = function (e) {
       var b = e.target.closest(".chip"); if (!b) return;
-      who = b.getAttribute("data-who");
-      try { localStorage.setItem(WHO_KEY, who); } catch (er) {}
-      renderTodos();
+      setWho(b.getAttribute("data-who"));
+      rerender();
     };
     setActive("todos");
   }
 
   // ---------- reading list: a compact, filterable list + one page per paper ----------
   var RSTATUS = { "to-read": "To read", "reading": "Reading now", "read": "Read" };
-  var rq = "", rstatus = "all", rkind = "all", rsort = "added";
+  var RORDER = ["reading", "to-read", "read"], rq = "";
+  function rstat(x) { return RSTATUS[x.status] ? x.status : "to-read"; }
+  // reading now first, then to read, then read; newest added first within each
   function rlist() {
-    var R = (D.reading || []).map(function (x, i) { return Object.assign({ _i: i }, x); });
     var q = rq.trim().toLowerCase();
-    R = R.filter(function (x) {
-      if (rstatus !== "all" && (x.status || "to-read") !== rstatus) return false;
-      if (rkind !== "all" && x.kind !== rkind) return false;
-      if (!q) return true;
-      return [x.title, x.short, x.authors, x.venue, x.tldr, (x.tags || []).join(" "), (x.summary || []).join(" ")].join(" ").toLowerCase().indexOf(q) !== -1;
+    return (D.reading || []).map(function (x, i) { return Object.assign({ _i: i }, x); }).filter(function (x) {
+      return !q || [x.title, x.short, x.authors, x.venue, x.kind, x.year, x.tldr, (x.tags || []).join(" "), (x.summary || []).join(" ")].join(" ").toLowerCase().indexOf(q) !== -1;
+    }).sort(function (a, b) {
+      return RORDER.indexOf(rstat(a)) - RORDER.indexOf(rstat(b)) || ((a.added || "") === (b.added || "") ? a._i - b._i : ((a.added || "") < (b.added || "") ? 1 : -1));
     });
-    var by = {
-      added: function (a, b) { return (a.added || "") === (b.added || "") ? a._i - b._i : (a.added < b.added ? 1 : -1); },
-      year: function (a, b) { return (b.year || 0) - (a.year || 0) || a._i - b._i; },
-      title: function (a, b) { return (a.short || a.title).localeCompare(b.short || b.title); },
-      status: function (a, b) { var o = { "reading": 0, "to-read": 1, "read": 2 }; return (o[a.status] - o[b.status]) || a._i - b._i; }
-    };
-    return R.sort(by[rsort] || by.added);
   }
   function renderReading(arg) {
-    if (arg && arg.indexOf("s:") === 0) { rstatus = arg.slice(2); arg = null; }
-    if (arg) return renderPaper(arg);
-    var R = D.reading || [];
-    var count = function (st) { return R.filter(function (x) { return (x.status || "to-read") === st; }).length; };
-    var kinds = [];
-    R.forEach(function (x) { if (x.kind && kinds.indexOf(x.kind) === -1) kinds.push(x.kind); });
-    var chips = [["all", "All", R.length]].concat(["reading", "to-read", "read"].map(function (st) { return [st, RSTATUS[st], count(st)]; }))
-      .filter(function (c) { return c[0] === "all" || c[2]; });
-    app.innerHTML =
-      '<div class="toolbar">' +
-        '<div class="search"><input id="rq" type="search" placeholder="Search titles, authors, tags, summaries" aria-label="Search the reading list" value="' + esc(rq) + '"></div>' +
-        '<div class="rbar"><div class="chiprow" id="rchips">' + chips.map(function (c) {
-          return '<button type="button" class="chip' + (rstatus === c[0] ? " active" : "") + '" data-s="' + c[0] + '">' + esc(c[1]) + " · " + c[2] + "</button>";
-        }).join("") + "</div>" +
-        '<div class="rsel"><label>Type <select id="rkind"><option value="all">All</option>' + kinds.map(function (k) {
-          return '<option' + (rkind === k ? " selected" : "") + ">" + esc(k) + "</option>";
-        }).join("") + '</select></label>' +
-        '<label>Sort <select id="rsort">' + [["added", "Newest added"], ["status", "Status"], ["year", "Year"], ["title", "Title"]].map(function (o) {
-          return '<option value="' + o[0] + '"' + (rsort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
-        }).join("") + "</select></label></div></div></div>" +
-      '<ul class="plist" id="plist"></ul>';
+    if (arg && arg.indexOf("s:") !== 0) return renderPaper(arg);
+    app.innerHTML = learnTop("reading") +
+      '<div class="toolbar"><div class="search"><input id="rq" type="search" placeholder="Search papers" aria-label="Search papers" value="' + esc(rq) + '"></div></div>' +
+      '<div id="plist"></div>';
     function draw() {
       var L = rlist();
-      $("plist").innerHTML = L.length ? L.map(function (x) {
-        var st = x.status || "to-read";
-        var meta = [x.authors, x.venue && x.year ? x.venue + " " + x.year : (x.venue || x.year)].filter(Boolean).join(" · ");
-        return '<li><a class="prow" href="#reading/' + esc(x.id) + '">' +
-          '<span class="pdot ' + st + '" role="img" aria-label="' + RSTATUS[st] + '"></span>' +
-          '<span class="pmain"><span class="ptitle">' + esc(x.short || x.title) + '</span>' +
-          (x.short && x.short !== x.title ? '<span class="pfull">' + esc(x.title) + "</span>" : "") +
-          '<span class="pmeta">' + esc(meta) + "</span></span>" +
-          '<span class="pkind">' + esc(x.kind || "") + "</span>" +
-          '<span class="pgo" aria-hidden="true">›</span></a></li>';
-      }).join("") : '<li class="empty">Nothing matches. Try another word or filter.</li>';
+      $("plist").innerHTML = RORDER.map(function (st) {
+        var G = L.filter(function (x) { return rstat(x) === st; });
+        return G.length ? '<h2 class="sec" id="s-r-' + st + '">' + RSTATUS[st] + ' <span class="cnt">' + G.length + '</span></h2><ul class="rows">' + G.map(function (x) {
+          return '<li><a class="prow2" href="#reading/' + esc(x.id) + '"><span class="mmain"><b>' + esc(x.short || x.title) + "</b>" +
+            "<span>" + esc(x.short && x.short !== x.title ? x.title : [x.authors, x.year].filter(Boolean).join(" · ")) + "</span></span>" +
+            '<span class="mtail">' + esc([x.kind, x.year].filter(Boolean).join(" · ")) + '</span><span class="pgo" aria-hidden="true">›</span></a></li>';
+        }).join("") + "</ul>" : "";
+      }).join("") || '<p class="empty">' + (rq ? "Nothing matches. Try another word." : "No papers yet.") + "</p>";
     }
     draw();
     $("rq").addEventListener("input", function () { rq = this.value; draw(); });
-    $("rchips").addEventListener("click", function (e) {
-      var b = e.target.closest(".chip"); if (!b) return;
-      rstatus = b.getAttribute("data-s");
-      this.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("active", c === b); });
-      draw(); renderSide();
-    });
-    $("rkind").onchange = function () { rkind = this.value; draw(); };
-    $("rsort").onchange = function () { rsort = this.value; draw(); };
     setActive("reading");
   }
   function renderPaper(id) {
     var x = (D.reading || []).filter(function (p) { return p.id === id; })[0];
     if (!x) { location.hash = "#reading"; return; }
-    var st = x.status || "to-read";
+    var st = rstat(x);
     var L = rlist(), i = -1;
     L.forEach(function (p, k) { if (p.id === id) i = k; });
     var prev = i > 0 ? L[i - 1] : null, next = i >= 0 && i < L.length - 1 ? L[i + 1] : null;
@@ -426,12 +452,13 @@
     var topics = [];
     L.forEach(function (x) { if (x.topic && topics.indexOf(x.topic) === -1) topics.push(x.topic); });
     app.innerHTML =
-      '<div class="toolbar"><div class="search"><input id="lq" type="search" placeholder="Search what we\'ve learned" aria-label="Search the learning log" value="' + esc(lq) + '"></div>' +
+      learnTop("learned") +
+      '<div class="toolbar"><div class="search"><input id="lq" type="search" placeholder="Search our notes" aria-label="Search our notes" value="' + esc(lq) + '"></div>' +
       '<div class="chiprow" id="lchips">' + ['all'].concat(topics).map(function (t) {
         var n = t === "all" ? L.length : L.filter(function (x) { return x.topic === t; }).length;
         return '<button type="button" class="chip' + (t === ltopic ? " active" : "") + '" data-t="' + esc(t) + '">' + esc(t === "all" ? "All" : t) + " · " + n + "</button>";
       }).join("") + "</div></div>" +
-      '<div class="cards" id="lgrid"></div>';
+      '<div class="folds" id="lgrid"></div>';
     function draw() {
       var q = lq.trim().toLowerCase();
       var shown = L.filter(function (x) {
@@ -440,12 +467,12 @@
         return (x.title + " " + x.body + " " + (x.topic || "") + " " + (x.tags || []).join(" ")).toLowerCase().indexOf(q) !== -1;
       });
       $("lgrid").innerHTML = shown.length ? shown.map(function (x) {
-        return '<article class="learn" id="L-' + esc(x.id) + '"><span class="tag">' + esc(x.topic || "") + "</span>" +
-          "<h3>" + esc(x.title) + "</h3>" + paras(x.body) +
+        return '<details class="fold note" id="L-' + esc(x.id) + '"><summary><span>' + esc(x.title) + '</span><span class="mtail">' + esc(x.topic || "") + "</span></summary>" +
+          '<div class="foldin">' + paras(x.body) +
           '<div class="lfoot"><span>' + esc(fmtDate(x.date)) + "</span>" +
-          (x.from ? "<span>" + fromLabel(x.from) + "</span>" : "") +
+          (x.from ? "<span>From " + fromLabel(x.from) + "</span>" : "") +
           (x.source ? '<span><a href="' + esc(x.source.url) + '" target="_blank" rel="noopener">' + esc(x.source.label) + "</a></span>" : "") +
-          "</div></article>";
+          "</div></div></details>";
       }).join("") : '<p class="empty">Nothing matches. Try another word.</p>';
     }
     draw();
@@ -459,7 +486,7 @@
     setActive("learned");
     if (focus) {
       var el = $("L-" + focus);
-      if (el) { el.scrollIntoView({ block: "center" }); el.style.borderColor = "var(--saffron)"; }
+      if (el) { el.open = true; el.scrollIntoView({ block: "center" }); el.classList.add("hit"); }
     }
   }
 
@@ -490,6 +517,7 @@
     var G = D.glossary || [];
     var total = G.reduce(function (n, g) { return n + g.items.length; }, 0);
     app.innerHTML =
+      learnTop("glossary") +
       '<div class="toolbar"><div class="search"><input id="gq" type="search" placeholder="Search terms, like ClinVar or AUROC" aria-label="Search the glossary" value="' + esc(gq) + '"></div>' +
       '<div class="chiprow" id="gchips">' + [{ group: "all", items: { length: total } }].concat(G).map(function (g) {
         return '<button type="button" class="chip' + (g.group === ggroup ? " active" : "") + '" data-g="' + esc(g.group) + '">' + esc(g.group === "all" ? "All" : g.group) + " · " + g.items.length + "</button>";
@@ -518,131 +546,85 @@
   }
 
   // ---------- router ----------
-  function route() {
-    var h = (location.hash || "#overview").slice(1).split("/").map(decodeURIComponent);
-    var sub = null;
-    if (h[0] === "meetings" && h[1]) { renderMeeting(h[1]); sub = h[2]; }
-    else if (h[0] === "meetings") renderMeetings();
-    else if (h[0] === "learned") {
-      if (h[1] && h[1].indexOf("t:") === 0) { ltopic = h[1].slice(2); renderLearned(); }
-      else { if (!h[1]) ltopic = "all"; renderLearned(h[1]); }
-    }
-    else if (h[0] === "glossary") { ggroup = h[1] && h[1].indexOf("g:") === 0 ? h[1].slice(2) : "all"; renderGlossary(); }
-    else if (h[0] === "todos") { renderTodos(); sub = h[1]; }
-    else if (h[0] === "solo") { renderSolo(); }
-    else if (h[0] === "presentations") { renderPresentations(); sub = h[1]; }
-    else if (h[0] === "reading") { renderReading(h[1]); sub = h[2]; }
-    else { renderOverview(); sub = h[1]; }
-    if (sub) {
-      var el = document.getElementById("s-" + sub);
-      if (el) setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 0);
-    } else if (h[0] !== "learned" || !h[1] || h[1].indexOf("t:") === 0) {
-      window.scrollTo({ top: 0 });
-    }
-    renderSide();
-    closeDrawer();
-  }
-
-  // ---------- sidebar: every section, collapsible ----------
-  var SIDE_KEY = "sf_research_side";
-  var sideOpen = {};          // which groups are expanded
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  function sideLink(href, label, n, cur, cls) {
-    return '<a class="slink' + (cls ? " " + cls : "") + '" href="' + href + '"' + (cur ? ' aria-current="location"' : "") + ">" +
-      '<span class="sl">' + esc(label) + "</span>" + (n != null ? '<span class="n">' + n + "</span>" : "") + "</a>";
-  }
-  function renderSide() {
-    var side = $("side"); if (!side || !D) return;
-    var hash = location.hash || "#overview";
-    var top = hash.slice(1).split("/")[0] || "overview";
-    var o = D.overview || {};
-    var groups = [];
-    groups.push({ id: "overview", label: "Overview", kids: [
-      o.question && ["#overview/question", "Research question"],
-      o.facts && ["#overview/glance", "At a glance"],
-      o.why && ["#overview/why", "Why it matters"],
-      o.approach && ["#overview/approach", "Approach"],
-      o.proposal && ["#overview/proposal", "Proposal"],
-      o.milestones && ["#overview/timeline", "Timeline"]
-    ].filter(Boolean) });
-    groups.push({ id: "meetings", label: "Meetings", n: meetings.length, meetingKids: true });
-    var topics = [];
-    (D.learned || []).forEach(function (x) { if (x.topic && topics.indexOf(x.topic) === -1) topics.push(x.topic); });
-    groups.push({ id: "learned", label: "Learning log", n: (D.learned || []).length,
-      kids: topics.map(function (t) { return ["#learned/t:" + encodeURIComponent(t), t, (D.learned || []).filter(function (x) { return x.topic === t; }).length]; }) });
-    if ((D.glossary || []).length) groups.push({ id: "glossary", label: "Glossary", n: (D.glossary || []).reduce(function (n, g) { return n + g.items.length; }, 0),
-      kids: D.glossary.map(function (g) { return ["#glossary/g:" + encodeURIComponent(g.group), g.group, g.items.length]; }) });
-    var R = D.reading || [];
-    var rkids = ["reading", "to-read", "read"].map(function (st) {
-      var c = R.filter(function (x) { return (x.status || "to-read") === st; }).length;
-      return c ? ["#reading/s:" + st, RSTATUS[st], c] : null;
-    }).filter(Boolean);
-    var hp = hash.split("/");
-    if (hp[0] === "#reading" && hp[1] && hp[1].indexOf("s:") !== 0) {
-      var cur = R.filter(function (x) { return x.id === decodeURIComponent(hp[1]); })[0];
-      if (cur) rkids.push(["#reading/" + cur.id, "▸ " + (cur.short || cur.title)]);
+  function draw() {            // renders the view in the address bar; returns the part of it to scroll to
+    var h = (location.hash || "#home").slice(1).split("/").map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    var v = h[0], a = h[1] || "", starts = function (p) { return a.indexOf(p) === 0; };
+    if (v === "meetings" && a) { renderMeeting(a); return h[2]; }
+    if (v === "meetings") { renderMeetings(); return; }
+    if (v === "presentations") { renderPresentations(); return a; }
+    if (v === "learned") {
+      if (starts("t:")) { ltopic = a.slice(2); renderLearned(); return; }
+      if (a) { ltopic = "all"; lq = ""; }
+      renderLearned(a); return a ? false : undefined;   // false: it scrolled itself
     }
-    groups.push({ id: "reading", label: "Reading", n: R.length, kids: rkids });
-    groups.push({ id: "presentations", label: "Presentations", n: (D.presentations || []).length,
-      kids: (D.presentations || []).slice().sort(function (a, b) { return a.n - b.n; }).map(function (x) { return ["#presentations/p" + x.n, "#" + x.n + " · " + MONTHS[+x.date.slice(5, 7) - 1] + " " + (+x.date.slice(8, 10))]; }) });
-    var all = allTodos(), open = all.filter(function (t) { return !t.done; }).length;
-    groups.push({ id: "todos", label: "To-dos", n: open, kids: [["#todos/open", "Open", open], ["#todos/done", "Done", all.length - open]] });
-    if (soloVisible()) groups.push({ id: "solo", label: "My plan", n: S ? (S.todos || []).filter(function (t) { return !t.done; }).length : null, kids: [] });
+    if (v === "glossary") {
+      if (starts("q:")) gq = a.slice(2);
+      ggroup = starts("g:") ? a.slice(2) : "all";
+      renderGlossary(); return;
+    }
+    if (v === "reading") { renderReading(a); return starts("s:") ? "r-" + a.slice(2) : h[2]; }
+    if (v === "todos") { renderTodos(); return a; }
+    if (v === "solo") { renderSolo(); return; }
+    if (v === "overview") { renderOverview(); return a; }
+    renderHome();
+  }
+  function route() {
+    var part = draw();
+    if (part === false) return;
+    var el = part && $("s-" + part);
+    if (!el) { window.scrollTo({ top: 0, behavior: "instant" }); return; }
+    if (el.tagName === "DETAILS") el.open = true;
+    setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 0);
+  }
+  // same view, new data: keep the reader's place, their open folds and the keyboard focus
+  function rerender() {
+    var y = window.scrollY, folds = {}, f = document.activeElement;
+    var ref = f && f.getAttribute && f.getAttribute("data-ref"), chip = f && f.getAttribute && f.getAttribute("data-who");
+    app.querySelectorAll("details[id]").forEach(function (d) { folds[d.id] = d.open; });
+    draw();
+    app.querySelectorAll("details[id]").forEach(function (d) { if (d.id in folds) d.open = folds[d.id]; });
+    window.scrollTo({ top: y, behavior: "instant" });
+    app.querySelectorAll("[data-ref],[data-who]").forEach(function (b) {
+      if ((ref && b.getAttribute("data-ref") === ref) || (chip && b.getAttribute("data-who") === chip)) b.focus({ preventScroll: true });
+    });
+  }
 
-    var html = '<div class="shead"><span class="stitle">' + esc(D.short || "Contents") + '</span>' +
-      '<button type="button" class="sbtn" id="sideFold" aria-label="Collapse the sidebar" title="Collapse">«</button>' +
-      '<button type="button" class="sbtn sclose" id="sideClose" aria-label="Close contents">×</button></div><ul class="stree">';
-    groups.forEach(function (g) {
-      if (sideOpen[g.id] === undefined) sideOpen[g.id] = true;   // all open until you fold one
-      var isOpen = sideOpen[g.id];
-      var kids = "";
-      if (g.meetingKids) {
-        kids = meetingsDesc.map(function (m) {
-          var base = "#meetings/" + m.id, here = hash.indexOf(base) === 0;
-          var inner = "";
-          if (here) {
-            var secs = [["agenda", "Agenda", m.agenda && m.agenda.length], ["summary", "Summary", m.status !== "upcoming"],
-              ["keypoints", "Key points", m.keyPoints && m.keyPoints.length], ["decisions", "Decisions", m.decisions && m.decisions.length],
-              ["analysis", "Analysis", m.analysis], ["actions", "Action items", m.actions && m.actions.length],
-              ["learned", "What we learned", m.learned && m.learned.length], ["transcript", "Transcript", m.status !== "upcoming"]];
-            inner = '<ul class="ssub3">' + secs.filter(function (x) { return x[2]; }).map(function (x) {
-              return "<li>" + sideLink(base + "/" + x[0], x[1], null, hash === base + "/" + x[0]) + "</li>";
-            }).join("") + "</ul>";
-          }
-          var label = "Meeting " + m.n + " · " + MONTHS[+m.date.slice(5, 7) - 1] + " " + (+m.date.slice(8, 10));
-          return "<li>" + sideLink(base, label, null, hash === base, here ? "on" : "") + inner + "</li>";
-        }).join("");
-      } else {
-        kids = (g.kids || []).map(function (k) { return "<li>" + sideLink(k[0], k[1], k[2], hash === k[0] || decodeURIComponent(hash) === decodeURIComponent(k[0])) + "</li>"; }).join("");
-      }
-      html += '<li class="sgroup' + (top === g.id ? " on" : "") + '"><div class="srow">' +
-        sideLink("#" + g.id, g.label, g.n, hash === "#" + g.id, "top") +
-        (kids ? '<button type="button" class="chev" data-g="' + g.id + '" aria-expanded="' + isOpen + '" aria-label="' + (isOpen ? "Hide" : "Show") + " " + esc(g.label) + ' sections">›</button>' : "") +
-        "</div>" + (kids ? '<ul class="ssub"' + (isOpen ? "" : " hidden") + ">" + kids + "</ul>" : "") + "</li>";
-    });
-    html += "</ul>";
-    side.innerHTML = html;
-    side.querySelectorAll(".chev").forEach(function (b) {
-      b.onclick = function () { var g = b.getAttribute("data-g"); sideOpen[g] = !sideOpen[g]; renderSide(); };
-    });
-    $("sideFold").onclick = function () { setFolded(true); };
-    $("sideClose").onclick = closeDrawer;
-  }
-  function setFolded(f) {
-    var grid = $("rgrid"); if (!grid) return;
-    grid.classList.toggle("folded", f);
-    store(SIDE_KEY, f ? "folded" : "open");
-    var rail = $("sideRail"); if (rail) rail.setAttribute("aria-expanded", String(!f));
-  }
-  function openDrawer() { var g = $("rgrid"); if (g) { g.classList.add("drawer"); var c = $("sideClose"); if (c) c.focus(); } }
-  function closeDrawer() { var g = $("rgrid"); if (g) g.classList.remove("drawer"); }
-  function setupSide() {
-    var grid = $("rgrid"); if (!grid) return;
-    grid.classList.add("hasside");
-    if (store(SIDE_KEY) === "folded") grid.classList.add("folded");
-    $("sideRail").onclick = function () { setFolded(false); };
-    $("sideScrim").onclick = closeDrawer;
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
+  // ---------- search everything ----------
+  function openSearch() {
+    var plainText = function (x) { return (Array.isArray(x) ? x.join(" ") : String(x || "")).replace(/[*`]/g, ""); };
+    var items = [];
+    var add = function (kind, title, note, href, body) { items.push({ kind: kind, title: plainText(title), note: plainText(note), href: href, all: (plainText(title) + " " + plainText(note) + " " + plainText(body)).toLowerCase() }); };
+    (D.glossary || []).forEach(function (g) { g.items.forEach(function (x) { add("Key terms", x.term, x.def, "#glossary/q:" + encodeURIComponent(x.term)); }); });
+    meetingsDesc.forEach(function (m) { add("Meetings", m.title, fmtDate(m.date), "#meetings/" + m.id, [m.oneLine, plainText(m.summary), plainText(m.keyPoints), plainText(m.decisions), plainText(m.analysis)]); });
+    (D.reading || []).forEach(function (x) { add("Papers", x.short || x.title, x.tldr || x.title, "#reading/" + x.id, [x.title, x.authors, plainText(x.tags), plainText(x.summary)]); });
+    (D.learned || []).forEach(function (x) { add("Our notes", x.title, x.topic, "#learned/" + x.id, x.body); });
+    allTodos().forEach(function (t) { add("To-dos", t.task, t.done ? "Done" : t.due ? "Due " + fmtDate(t.due) : "Not planned yet", "#todos" + (t.done ? "/done" : "")); });
+    (D.presentations || []).forEach(function (x) { add("Slides", x.title, fmtDate(x.date), "#presentations/p" + x.n, x.summary); });
+    var el = modal('<h2 id="fTitle">Search the project</h2><input id="fq" type="search" placeholder="A term, paper, meeting or to-do" aria-labelledby="fTitle"><div id="fres" aria-live="polite"></div>' +
+      '<div class="mrow"><button type="button" class="btn ghost" id="fClose">Close</button></div>');
+    var close = function () { closeModal(); document.removeEventListener("keydown", esckey); var b = $("findBtn"); if (b) b.focus(); };
+    var esckey = function (e) { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", esckey);
+    el.onclick = function (e) { if (e.target === el) close(); };
+    $("fClose").onclick = close;
+    $("fres").onclick = function (e) { if (e.target.closest("a")) { close(); if (e.target.closest("a").getAttribute("href") === location.hash) route(); } };
+    $("fq").oninput = function () {
+      var q = this.value.trim().toLowerCase(), kinds = [], by = {};
+      if (q.length < 2) { $("fres").innerHTML = ""; return; }
+      items.forEach(function (x) {
+        if (x.all.indexOf(q) === -1) return;
+        if (!by[x.kind]) { by[x.kind] = []; kinds.push(x.kind); }
+        by[x.kind].push(x);
+      });
+      $("fres").innerHTML = kinds.map(function (k) {
+        var L = by[k].sort(function (a, b) { return (b.title.toLowerCase().indexOf(q) !== -1) - (a.title.toLowerCase().indexOf(q) !== -1); });
+        return "<h3>" + k + "</h3><ul>" + L.slice(0, 4).map(function (x) {
+          return '<li><a href="' + esc(x.href) + '"><b>' + esc(x.title) + "</b><span>" + esc(x.note) + "</span></a></li>";
+        }).join("") + "</ul>" + (L.length > 4 ? '<p class="small">' + (L.length - 4) + " more. Add a word to narrow it down.</p>" : "");
+      }).join("") || '<p class="empty">Nothing matches. Try another word.</p>';
+    };
+    $("fq").focus();
   }
 
   // =====================================================================
@@ -805,7 +787,7 @@
   // ---------- presentations: numbered, dated, with the slides to download ----------
   function renderPresentations() {
     var P = (D.presentations || []).slice().sort(function (a, b) { return b.n - a.n; });
-    app.innerHTML = P.length ? '<ul class="pres">' + P.map(function (x) {
+    app.innerHTML = meetTop("presentations") + (P.length ? '<ul class="pres">' + P.map(function (x) {
       var m = meetingById(x.meeting);
       var btns = "";
       if (x.view) btns += '<button type="button" class="btn" data-view="' + esc(x.view.path) + '">View ' + esc(x.view.label || "slides") + "</button>";
@@ -818,7 +800,7 @@
         '<ul class="meta">' + (x.slides ? "<li><b>Slides:</b> " + x.slides + "</li>" : "") + (x.presenters ? "<li><b>Presented by:</b> " + esc(x.presenters) + "</li>" : "") + "</ul>" +
         (x.note ? '<p class="small muted">' + md(x.note) + "</p>" : "") +
         (btns ? '<div class="pactions">' + btns + "</div>" : "") + "</div></li>";
-    }).join("") + "</ul>" : '<p class="empty">No presentations yet.</p>';
+    }).join("") + "</ul>" : '<p class="empty">No slides yet.</p>');
     wireViews(app);
     app.querySelectorAll("[data-dl]").forEach(function (b) {
       b.onclick = async function () {
@@ -863,7 +845,7 @@
     if (!S) {
       var saved = ss(SS_SOLO);
       if (saved && !err) { app.innerHTML = '<p class="muted small">Unlocking…</p>'; unlockSolo(saved).then(function () { renderShell(); renderSolo(); }, function () { ss(SS_SOLO, null); renderSolo(" "); }); return; }
-      app.innerHTML = '<div class="vault"><h3>Only you</h3><p>This plan uses your personal passphrase, not the team one, so only you can open it.</p>' +
+      app.innerHTML = todoTop("solo") + '<div class="vault"><h3>Only you</h3><p>This plan uses your personal passphrase, not the team one, so only you can open it.</p>' +
         '<div class="vrow"><input id="soloPass" type="password" autocomplete="current-password" placeholder="Personal passphrase" aria-label="Personal passphrase">' +
         '<button type="button" class="btn" id="soloGo">Unlock</button></div>' + (err && err.trim() ? '<p class="err">' + esc(err) + "</p>" : "") + "</div>";
       var go = async function () {
@@ -878,8 +860,8 @@
     var items = (S.todos || []).map(function (t, i) { return Object.assign({ _ref: "s:" + i }, t); });
     var open = items.filter(function (t) { return !t.done; }), done = items.filter(function (t) { return t.done; });
     var mins = open.reduce(function (a, t) { return a + (t.minutes || 0); }, 0);
-    var today = new Date(); today = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
-    app.innerHTML =
+    var today = localDay();
+    app.innerHTML = todoTop("solo") +
       '<div class="box tldr"><span class="tag">' + esc(S.title || "My plan") + "</span>" + paras(S.intro || "") +
       (mins ? '<p class="small muted">About ' + (mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60 ? (mins % 60) + " min" : "") : mins + " min") + " of work left.</p>" : "") + "</div>" +
       addForm(true) +
@@ -933,7 +915,7 @@
       if (done) item.doneOn = localDay(); else delete item.doneOn;
     }, done ? "done" : "reopened");
   }
-  function localDay() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function localDay(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function saveChange(ref, task, change, what) {
     return saveData(ref.indexOf("s:") === 0, function (data) {
       var item = findTodo(data, ref);
@@ -945,7 +927,7 @@
   // private/team-token.json (in this site) = { token, repo, path }, encrypted with the team passphrase.
   var TEAM_KEY_URL = "private/team-token.json", TEAM_KEY_PATH = "research/" + ID + "/private/team-token.json";
   var teamKey = null;          // { token, repo, path } once unlocked
-  var storeLoaded = false;
+  var storeLoaded = false, keyChecked = false;
   async function loadTeamKey() {
     try {
       var r = await fetch(TEAM_KEY_URL + "?t=" + Date.now(), { cache: "no-store" });
@@ -1124,7 +1106,6 @@
       });
     };
   }
-  function rerender() { if ((location.hash || "").indexOf("#solo") === 0) renderSolo(); else route(); }
   function editDue(btn) {
     var ref = btn.getAttribute("data-due"), solo = ref.indexOf("s:") === 0;
     var item = findTodo(solo ? S : D, ref); if (!item) return;
@@ -1173,7 +1154,6 @@
   var started = false;
   function start() {
     prep();
-    if (!started) setupSide();
     renderShell();
     route();
     if (started) return;
@@ -1181,9 +1161,9 @@
     window.addEventListener("hashchange", route);
     loadPriv().then(function () {
       var h = (location.hash || "").slice(1).split("/");
-      if (h[0] === "meetings" || h[0] === "overview" || !h[0]) route();
+      if (h[0] === "meetings" && h[1]) { if (h[2]) route(); else rerender(); }
     });
-    if (LOCKED) loadStore().then(function () { if (storeLoaded) { prep(); renderShell(); rerender(); renderSide(); } });
+    if (LOCKED) loadStore().then(function () { keyChecked = true; if (storeLoaded) prep(); renderShell(); rerender(); });
   }
   if (!LOCKED) start();
   else {

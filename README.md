@@ -58,6 +58,8 @@ access → sabaflz.github.io and sabaflz/site-private; Contents: Read and write)
 
 **Hide something without deleting it:** add `hidden: true` to that object in `content.js`.
 
+**How a research project page is laid out:** one menu with five sections. Home (what's next), To-dos, Meetings (notes and slides), Learn (papers, key terms, our notes) and Project (question, approach, timeline, proposal). It's all drawn from the same data file, so there's nothing to arrange by hand. For Home to be right, keep one timeline milestone marked `"status": "now"` and add the next meeting early with `"status": "upcoming"`.
+
 **Research 001 is private.** Its content is encrypted in `research/research-001/data.enc.json`, and the page asks for the team passphrase. To edit it, decrypt to a local file, change it, and encrypt again (the plain file is git-ignored):
 
 ```
